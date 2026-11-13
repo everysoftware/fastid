@@ -195,3 +195,38 @@ async def test_uncommitted_client_state_is_not_published(oauth_app: AppDTO) -> N
         await uow.rollback()
     grant = AuthorizationCodeGrant(get_test_uow(), cache, "http://testserver")
     assert (await grant.authenticate_client(oauth_app.client_id, oauth_app.client_secret)).id == oauth_app.id
+
+
+async def test_expired_client_fill_does_not_serialize_waiter_redis_reads(
+    oauth_app: AppDTO, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+
+    from fastid.auth.grants import AuthorizationCodeGrant
+    from fastid.cache.storage import RedisStorage
+    from tests.dependencies import get_test_cache, get_test_uow
+
+    readers = 50
+    reads = 0
+    started = asyncio.Event()
+    resume = asyncio.Event()
+    original = RedisStorage.get
+
+    async def gated_get(self: RedisStorage, key: str) -> Any:
+        nonlocal reads
+        reads += 1
+        if reads == 1:
+            started.set()
+            await resume.wait()
+        return await original(self, key)
+
+    monkeypatch.setattr(RedisStorage, "get", gated_get)
+    grants = [AuthorizationCodeGrant(get_test_uow(), get_test_cache(), "http://testserver") for _ in range(readers)]
+    tasks = [asyncio.create_task(grant.validate_client(oauth_app.client_id)) for grant in grants]
+    await asyncio.wait_for(started.wait(), timeout=2)
+    await asyncio.sleep(0)
+    resume.set()
+    snapshots = await asyncio.wait_for(asyncio.gather(*tasks), timeout=5)
+    assert all(snapshot.id == oauth_app.id for snapshot in snapshots)
+    # Overlapping lookups share one Redis read and the fill's two checks.
+    assert reads <= 3

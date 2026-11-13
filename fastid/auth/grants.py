@@ -46,7 +46,7 @@ from fastid.security.jwt import jwt_backend
 from fastid.security.schemas import JWTPayload
 
 
-_CLIENT_CACHE_LOCKS: dict[str, asyncio.Lock] = {}
+_CLIENT_CACHE_FILLS: dict[tuple[int, str, str], asyncio.Task[ClientSnapshot]] = {}
 
 
 class Grant(UseCase):
@@ -60,6 +60,27 @@ class Grant(UseCase):
     async def authorize(self, form: Any) -> AuthorizationResponse: ...
 
     async def validate_client(self, client_id: str) -> ClientSnapshot:
+        if self.uow.is_active and self.uow.session.in_transaction():
+            return await self._validate_client(client_id)
+        cache_key = f"apps:{client_id}"
+        # Share overlapping lookups instead of issuing a Redis round-trip for
+        # every waiter after expiry. Shield it from individual request cancellation.
+        key = (id(self.cache.client), str(getattr(self.cache, "key", "")), cache_key)
+        task = _CLIENT_CACHE_FILLS.get(key)
+        if task is None or task.done():
+            task = asyncio.create_task(self._validate_client(client_id))
+            _CLIENT_CACHE_FILLS[key] = task
+
+            def completed(done: asyncio.Task[ClientSnapshot]) -> None:
+                if _CLIENT_CACHE_FILLS.get(key) is done:
+                    del _CLIENT_CACHE_FILLS[key]
+                if not done.cancelled():
+                    done.exception()  # Retrieve failures even if all callers disconnected.
+
+            task.add_done_callback(completed)
+        return await asyncio.shield(task)
+
+    async def _validate_client(self, client_id: str) -> ClientSnapshot:
         cache_key = f"apps:{client_id}"
         try:
             return ClientSnapshot.model_validate(await self.cache.get(cache_key))
@@ -74,48 +95,47 @@ class Grant(UseCase):
         if self.uow.is_active and self.uow.session.in_transaction():
             return await self._read_client(self.uow, client_id)
 
-        # Coalesce cold/expired cache misses inside this worker before they
-        # reach Redis, so a burst performs one lock acquisition and DB read.
-        local_lock = _CLIENT_CACHE_LOCKS.setdefault(cache_key, asyncio.Lock())
-        async with local_lock:
-            try:
-                return ClientSnapshot.model_validate(await self.cache.get(cache_key))
-            except KeyNotFoundError:
-                pass
-            except (RedisConnectionError, RedisTimeoutError) as exc:
-                if not self._redis_pool_exhausted(exc):
-                    raise
-                return await self._read_client_fresh(client_id)
-            try:
-                async with self.cache.lock(cache_key, blocking=True, blocking_timeout=10, timeout=120) as lock:
-                    try:
-                        return ClientSnapshot.model_validate(await self.cache.get(cache_key))
-                    except KeyNotFoundError:
-                        pass
-                    except (RedisConnectionError, RedisTimeoutError) as exc:
-                        if not self._redis_pool_exhausted(exc):
-                            raise
-                        return await self._read_client_fresh(client_id)
-                    async with SQLAlchemyUOW(self.uow.session_factory) as read_uow:
-                        snapshot = await self._read_client(read_uow, client_id)
-                    try:
-                        await self.cache.set(
-                            cache_key,
-                            snapshot.model_dump(mode="json"),
-                            expire=auth_settings.app_expires_in_seconds,
-                            lock=lock,
-                        )
-                    except LockLostError:
-                        return await self._read_client_fresh(client_id)
-                    return snapshot
-            except LockError:
-                # Another worker may be filling this key. Preserve token
-                # issuance if its distributed lock exceeds our bounded wait.
-                return await self._read_client_fresh(client_id)
-            except (RedisConnectionError, RedisTimeoutError) as exc:
-                if not self._redis_pool_exhausted(exc):
-                    raise
-                return await self._read_client_fresh(client_id)
+        return await self._fill_client_cache(client_id, cache_key)
+
+    async def _fill_client_cache(self, client_id: str, cache_key: str) -> ClientSnapshot:
+        try:
+            return ClientSnapshot.model_validate(await self.cache.get(cache_key))
+        except KeyNotFoundError:
+            pass
+        except (RedisConnectionError, RedisTimeoutError) as exc:
+            if not self._redis_pool_exhausted(exc):
+                raise
+            return await self._read_client_fresh(client_id)
+        try:
+            async with self.cache.lock(cache_key, blocking=True, blocking_timeout=10, timeout=120) as lock:
+                try:
+                    return ClientSnapshot.model_validate(await self.cache.get(cache_key))
+                except KeyNotFoundError:
+                    pass
+                except (RedisConnectionError, RedisTimeoutError) as exc:
+                    if not self._redis_pool_exhausted(exc):
+                        raise
+                    return await self._read_client_fresh(client_id)
+                async with SQLAlchemyUOW(self.uow.session_factory) as read_uow:
+                    snapshot = await self._read_client(read_uow, client_id)
+                try:
+                    await self.cache.set(
+                        cache_key,
+                        snapshot.model_dump(mode="json"),
+                        expire=auth_settings.app_expires_in_seconds,
+                        lock=lock,
+                    )
+                except LockLostError:
+                    return await self._read_client_fresh(client_id)
+                return snapshot
+        except LockError:
+            # Another worker may be filling this key. Preserve token
+            # issuance if its distributed lock exceeds our bounded wait.
+            return await self._read_client_fresh(client_id)
+        except (RedisConnectionError, RedisTimeoutError) as exc:
+            if not self._redis_pool_exhausted(exc):
+                raise
+            return await self._read_client_fresh(client_id)
 
     @staticmethod
     def _redis_pool_exhausted(error: RedisConnectionError | RedisTimeoutError) -> bool:
