@@ -7,7 +7,7 @@ from uvicorn_worker import UvicornWorker
 class MyUvicornWorker(UvicornWorker):  # type: ignore[misc]  # pragma: nocover
     ACCESS_LOG = os.getenv("FASTID_GUNICORN_ACCESS_LOG", "true").lower() in {"1", "true", "yes", "on"}
     CONFIG_KWARGS = {
-        "loop": "uvloop",
+        "loop": os.getenv("FASTID_UVICORN_LOOP", "asyncio"),
         "http": "httptools",
         "proxy_headers": True,
         "forwarded_allow_ips": "*",

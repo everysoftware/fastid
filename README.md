@@ -186,3 +186,16 @@ After logging in, you will be redirected to the `/callback` route, where you can
 ![Test Response](img/oauth_callback.png)
 
 **Made with ❤️**
+
+### ASGI event loop
+
+The Gunicorn worker uses `asyncio` by default. Set `FASTID_UVICORN_LOOP=uvloop`
+for an explicit comparison with uvloop. On the recorded local container benchmark,
+asyncio avoided read timeouts observed with uvloop under high concurrency; validate
+transport settings against your own workload before overriding the default.
+
+The standalone configuration checks do not require a database:
+
+```sh
+python -m unittest discover -s tests/runtime -p test_workers.py
+```
