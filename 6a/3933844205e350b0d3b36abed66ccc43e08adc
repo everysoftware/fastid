@@ -1,0 +1,28 @@
+README.md
+  s_ac81191cbb5152::t_f01fc5e40107fa 189-201
+fastid/core/workers.py
+  s_ac81191cbb5152::t_c774f18f2108d4 10
+tests/runtime/test_workers.py
+  s_ac81191cbb5152::t_6116412ff60fac 1-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6a3933844205e350b0d3b36abed66ccc43e08adc",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  },
+  "sessions": {
+    "s_ac81191cbb5152": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20e59-05dd-75a0-8caf-22b97e5106f6",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
