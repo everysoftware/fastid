@@ -1,0 +1,25 @@
+tests/unit/test_routing_dependencies.py
+  s_ac81191cbb5152::t_513b05a71e587b 1-2,7-8
+  s_ac81191cbb5152::t_85a7efd0dc45d4 3-6,9-22
+  s_ac81191cbb5152::t_098276b9d709e2 23-24
+tests/unit/__init__.py
+  s_ac81191cbb5152::t_1e794ca40438e8 1
+fastid/api/routing.py
+  s_ac81191cbb5152::t_2566c72ea4a921 30
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2e4baa113b81ac25b95a2a2651820342d49d96ea",
+  "prompts": {},
+  "sessions": {
+    "s_ac81191cbb5152": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20e59-05dd-75a0-8caf-22b97e5106f6",
+        "model": "gpt-6-luna"
+      },
+      "human_author": null
+    }
+  }
+}
