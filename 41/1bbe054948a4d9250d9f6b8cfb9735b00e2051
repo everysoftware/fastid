@@ -1,0 +1,23 @@
+tests/api/apps/test_update_app.py
+  s_b669c6202d1469::t_7185294fe946c5 1-2,4,7-9,11,14
+tests/cache/test_pool_backpressure.py
+  s_b669c6202d1469::t_7185294fe946c5 5,9
+tests/api/auth/test_client_credentials_lifecycle.py
+  s_b669c6202d1469::t_7185294fe946c5 1,8-9,12,14,16,18-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "411bbe054948a4d9250d9f6b8cfb9735b00e2051",
+  "prompts": {},
+  "sessions": {
+    "s_b669c6202d1469": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a245f6-0e5d-7a91-b4e3-0af5103e3a46",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
