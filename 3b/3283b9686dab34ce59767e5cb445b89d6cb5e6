@@ -1,0 +1,26 @@
+fastid/auth/router.py
+  s_ac81191cbb5152::t_170441c85ac9bb 82-87,92-94,107,109-111,113-122
+tests/unit/test_routing_dependencies.py
+  s_ac81191cbb5152::t_08f9098c7a7667 10,24-34,40-41,43-45
+  s_ac81191cbb5152::t_3d08719711c124 1,4-5,42
+fastid/database/config.py
+  s_ac81191cbb5152::t_b8d3a7da983078 14
+notes/adr/ADR-0007-token-form-validation.md
+  s_ac81191cbb5152::t_61a2555f41ef58 1-7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3b3283b9686dab34ce59767e5cb445b89d6cb5e6",
+  "prompts": {},
+  "sessions": {
+    "s_ac81191cbb5152": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20e59-05dd-75a0-8caf-22b97e5106f6",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
