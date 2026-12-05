@@ -21,11 +21,11 @@ api_router = APIRouter(
 )
 
 secured_router = APIRouter(dependencies=[Depends(f) for f in auth_flows])
-secured_router.include_router(auth_router)
 secured_router.include_router(oauth_router)
 secured_router.include_router(notify_router)
 secured_router.include_router(profile_router)
 secured_router.include_router(superuser_router)
 secured_router.include_router(app_router)
 
+api_router.include_router(auth_router)
 api_router.include_router(secured_router)
