@@ -15,15 +15,14 @@ MINIMUM_WAIT_SECONDS = 0.05
 async def test_saturated_application_pool(outcome: str) -> None:
     # Exercise the application's chosen pool policy against the isolated test
     # Redis, with one connection held to deterministically exhaust the budget.
-    pool = type(application_pool).from_url(test_settings.redis_url, max_connections=1)
-    pool.timeout = 0.15
+    pool = type(application_pool).from_url(test_settings.redis_url, max_connections=1, timeout=0.15)
     client = Redis(connection_pool=pool)
     held = await pool.get_connection()
     started = asyncio.Event()
 
     async def ping() -> bool:
         started.set()
-        return await client.ping()
+        return bool(await client.ping())
 
     task = asyncio.create_task(ping())
     try:

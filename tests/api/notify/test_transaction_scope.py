@@ -1,6 +1,7 @@
 from typing import Any
 from unittest.mock import AsyncMock
 
+import pytest
 from sqlalchemy import select
 
 from fastid.auth.schemas import UserDTO
@@ -10,7 +11,7 @@ from fastid.notify.use_cases import NotificationUseCases
 from tests.dependencies import get_test_cache, get_test_uow
 
 
-async def test_email_delivery_releases_read_transaction(user: UserDTO) -> None:
+async def test_email_delivery_releases_read_transaction(user: UserDTO, monkeypatch: pytest.MonkeyPatch) -> None:
     uow = get_test_uow()
     async with uow:
         user_orm = await uow.users.get(user.id)
@@ -20,7 +21,7 @@ async def test_email_delivery_releases_read_transaction(user: UserDTO) -> None:
         assert not service.uow.is_active
         assert not service.uow.session.in_transaction()
 
-    service.mail.send = deliver
+    monkeypatch.setattr(service.mail, "send", deliver)
     await service.push_email(user_orm, PushNotificationRequest(template="welcome", context={"scope_test": True}))
     async with get_test_uow() as check:
         rows = (

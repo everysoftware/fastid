@@ -5,11 +5,12 @@ import jwt
 import pytest
 from httpx import AsyncClient
 from starlette import status
+from starlette.concurrency import run_in_threadpool
 
 from fastid.apps.schemas import AppDTO
 from fastid.auth.schemas import TokenResponse
 
-ROTATED_SECRET = "fixture-rotated-secret"  # noqa: S105 - synthetic test credential
+ROTATED_SECRET = "fixture-rotated-secret"  # pragma: allowlist secret  # noqa: S105 - synthetic test credential
 
 
 async def issue(client: AsyncClient, app: AppDTO, **changes: Any) -> Any:
@@ -57,7 +58,7 @@ async def test_token_only_resolves_selected_grant(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls = []
-    original = fastapi.dependencies.utils.run_in_threadpool
+    original = run_in_threadpool
 
     async def record(func: Any, *args: Any, **kwargs: Any) -> Any:
         calls.append(func.__name__)
@@ -133,8 +134,8 @@ async def test_admin_secret_change_revokes_cached_credentials(
     monkeypatch.setattr("fastid.cache.dependencies.redis_client", test_redis)
     assert (await issue(client, oauth_app)).status_code == status.HTTP_200_OK
     view = AppAdmin()
-    view.session_maker = test_session_factory
-    view.is_async = True
+    monkeypatch.setattr(view, "session_maker", test_session_factory)
+    monkeypatch.setattr(view, "is_async", True)
     await view.update_model(Request({"type": "http"}), str(oauth_app.id), {"client_secret": ROTATED_SECRET})
     assert (await issue(client, oauth_app)).status_code == status.HTTP_401_UNAUTHORIZED
 
@@ -198,7 +199,8 @@ async def test_uncommitted_client_state_is_not_published(oauth_app: AppDTO) -> N
 
 
 async def test_expired_client_fill_does_not_serialize_waiter_redis_reads(
-    oauth_app: AppDTO, monkeypatch: pytest.MonkeyPatch,
+    oauth_app: AppDTO,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     import asyncio
 
@@ -229,4 +231,4 @@ async def test_expired_client_fill_does_not_serialize_waiter_redis_reads(
     snapshots = await asyncio.wait_for(asyncio.gather(*tasks), timeout=5)
     assert all(snapshot.id == oauth_app.id for snapshot in snapshots)
     # Overlapping lookups share one Redis read and the fill's two checks.
-    assert reads <= 3
+    assert reads <= 3  # noqa: PLR2004 - one lookup and two cache-fill checks

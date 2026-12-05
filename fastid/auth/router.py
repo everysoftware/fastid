@@ -84,7 +84,7 @@ async def login(
     status_code=status.HTTP_200_OK,
     response_model=TokenResponse,
 )
-async def authorize(
+async def authorize(  # noqa: PLR0913 - FastAPI-injected request dependencies
     form: Annotated[OAuth2TokenRequest, Form()],
     uow: UOWRawDep,
     cache: CacheDep,

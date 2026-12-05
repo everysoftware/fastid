@@ -2,6 +2,9 @@ import asyncio
 from abc import abstractmethod
 from typing import Any
 
+from redis.exceptions import ConnectionError as RedisConnectionError
+from redis.exceptions import TimeoutError as RedisTimeoutError
+
 from fastid.apps.exceptions import (
     InvalidAuthorizationCodeError,
     InvalidClientCredentialsError,
@@ -33,8 +36,6 @@ from fastid.auth.schemas import (
 from fastid.auth.server import ServerURLDep
 from fastid.cache.dependencies import CacheDep
 from fastid.cache.exceptions import KeyNotFoundError, LockError, LockLostError
-from redis.exceptions import ConnectionError as RedisConnectionError
-from redis.exceptions import TimeoutError as RedisTimeoutError
 from fastid.core.base import UseCase
 from fastid.database.dependencies import UOWDep
 from fastid.database.exceptions import NoResultFoundError
@@ -44,7 +45,6 @@ from fastid.security.crypto import generate_otp
 from fastid.security.exceptions import JWTError
 from fastid.security.jwt import jwt_backend
 from fastid.security.schemas import JWTPayload
-
 
 _CLIENT_CACHE_FILLS: dict[tuple[int, str, str], asyncio.Task[ClientSnapshot]] = {}
 
@@ -97,7 +97,7 @@ class Grant(UseCase):
 
         return await self._fill_client_cache(client_id, cache_key)
 
-    async def _fill_client_cache(self, client_id: str, cache_key: str) -> ClientSnapshot:
+    async def _fill_client_cache(self, client_id: str, cache_key: str) -> ClientSnapshot:  # noqa: PLR0911 - explicit cache/lock fallback paths
         try:
             return ClientSnapshot.model_validate(await self.cache.get(cache_key))
         except KeyNotFoundError:

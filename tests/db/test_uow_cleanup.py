@@ -9,7 +9,7 @@ from fastid.database.uow import SQLAlchemyUOW
 
 @pytest.mark.parametrize("operation", ["commit", "rollback"])
 async def test_cleanup_after_transaction_failure(
-    operation: str, session_factory: async_sessionmaker[AsyncSession]
+    operation: str, session_factory: async_sessionmaker[AsyncSession], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     uow = SQLAlchemyUOW(session_factory)
     await uow.begin()
@@ -24,7 +24,7 @@ async def test_cleanup_after_transaction_failure(
         await original_close()
         closed = True
 
-    session.close = close
+    monkeypatch.setattr(session, "close", close)
     with pytest.raises(RuntimeError, match="transaction failed"):
         await uow.__aexit__(None if operation == "commit" else ValueError, None, None)
     assert closed
