@@ -1,0 +1,40 @@
+tests/api/auth/test_client_credentials_lifecycle.py
+  s_ac81191cbb5152::t_9e8568beb9d43f 61
+  s_ac81191cbb5152::t_443ddaf042d5db 8,13,137-138,202-203,234
+.codespell-whitelist.txt
+  s_ac81191cbb5152::t_86274fec316d61 4
+fastid/auth/grants.py
+  s_ac81191cbb5152::t_8d2b20a10b5537 5-7,100
+fastid/auth/router.py
+  s_ac81191cbb5152::t_a2f5da3eb0b1fe 87
+fastid/cache/locks.py
+  s_ac81191cbb5152::t_a035c20993f12d 4,103
+fastid/database/uow.py
+  s_ac81191cbb5152::t_b5b987e0fe3b21 4,90
+tests/api/webhooks/test_transaction_scope.py
+  s_ac81191cbb5152::t_f1c1a81fa90a5c 4,15-17,25
+tests/cache/test_pool_backpressure.py
+  s_ac81191cbb5152::t_3f2c78661d7a7c 18,25
+tests/db/test_uow_cleanup.py
+  s_ac81191cbb5152::t_7b566119c6ef91 12,27
+tests/dependencies.py
+  s_ac81191cbb5152::t_cb626e619586ee 6,29
+tests/unit/test_routing_dependencies.py
+  s_ac81191cbb5152::t_17c5a532ccb5ac 5,12-13,26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3eab0c3a9f01ba9b1bef7a5b765bdcbdb9b0c994",
+  "prompts": {},
+  "sessions": {
+    "s_ac81191cbb5152": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20e59-05dd-75a0-8caf-22b97e5106f6",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
