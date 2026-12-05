@@ -11,6 +11,7 @@ class DBSettings(BaseSettings):
         validation_alias=AliasChoices(
             f"{ENV_PREFIX}db_url",
             f"{ENV_PREFIX}test_db_url",
+            "url",
         ),
     )
     echo: bool = False

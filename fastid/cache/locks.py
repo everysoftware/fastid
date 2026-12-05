@@ -1,7 +1,7 @@
 import asyncio
 import uuid
 from types import TracebackType
-from typing import Self
+from typing import Literal, Self
 
 from redis.asyncio import Redis
 
@@ -100,6 +100,6 @@ class DistributedLock:
         exc_type: type[BaseException] | None,
         exc_val: BaseException | None,
         exc_tb: TracebackType | None,
-    ) -> bool:
+    ) -> Literal[False]:
         await self.release()
         return False

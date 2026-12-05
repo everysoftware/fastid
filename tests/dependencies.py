@@ -3,7 +3,7 @@ from sqlalchemy import pool
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from fastid.cache.config import redis_settings
-from fastid.cache.storage import CacheStorage, RedisStorage
+from fastid.cache.storage import RedisStorage
 from fastid.core.dependencies import log_provider
 from fastid.database.uow import SQLAlchemyUOW
 from tests.config import test_settings
@@ -26,5 +26,5 @@ def get_test_uow() -> SQLAlchemyUOW:
     return SQLAlchemyUOW(test_session_factory)
 
 
-def get_test_cache() -> CacheStorage:
+def get_test_cache() -> RedisStorage:
     return RedisStorage(test_redis, key=redis_settings.major_key)
