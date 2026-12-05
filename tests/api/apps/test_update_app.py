@@ -1,10 +1,17 @@
+import asyncio
+
 from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from starlette import status
 
-from fastid.apps.schemas import AppDTO
+from fastid.apps.schemas import AppDTO, AppUpdate
+from fastid.apps.use_cases import AppUseCases
+from fastid.auth.grants import ClientCredentialsGrant
 from fastid.auth.schemas import TokenResponse
+from fastid.database.uow import SQLAlchemyUOW
 from fastid.database.utils import uuid
 from tests import mocks
+from tests.dependencies import get_test_cache, test_engine
 
 
 async def test_update_app(client: AsyncClient, oauth_app: AppDTO, user_su_token: TokenResponse) -> None:
@@ -37,16 +44,6 @@ async def test_update_app_not_su(client: AsyncClient, oauth_app: AppDTO, user_to
 
 
 async def test_cold_fill_and_mutation_share_single_connection(oauth_app: AppDTO) -> None:
-    import asyncio
-
-    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-
-    from fastid.apps.schemas import AppUpdate
-    from fastid.apps.use_cases import AppUseCases
-    from fastid.auth.grants import ClientCredentialsGrant
-    from fastid.database.uow import SQLAlchemyUOW
-    from tests.dependencies import get_test_cache, test_engine
-
     rotated = "fixture-rotated-secret"
     engine = create_async_engine(test_engine.url, pool_size=1, max_overflow=0, pool_timeout=0.5)
     factory = async_sessionmaker(engine, expire_on_commit=False)

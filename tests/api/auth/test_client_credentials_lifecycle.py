@@ -1,14 +1,24 @@
+import asyncio
 from typing import Any
 
 import fastapi.dependencies.utils
 import jwt
 import pytest
 from httpx import AsyncClient
+from sqlalchemy import event
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from starlette import status
 from starlette.concurrency import run_in_threadpool
+from starlette.requests import Request
 
+from fastid.admin.views.settings import AppAdmin
 from fastid.apps.schemas import AppDTO
+from fastid.auth.grants import AuthorizationCodeGrant
 from fastid.auth.schemas import TokenResponse
+from fastid.cache.exceptions import KeyNotFoundError
+from fastid.cache.storage import RedisStorage
+from fastid.database.uow import SQLAlchemyUOW
+from tests.dependencies import get_test_cache, get_test_uow, test_engine, test_redis, test_session_factory
 
 ROTATED_SECRET = "fixture-rotated-secret"  # pragma: allowlist secret  # noqa: S105 - synthetic test credential
 
@@ -86,11 +96,6 @@ async def test_expired_fill_cannot_restore_old_credentials(
     user_su_token: TokenResponse,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import asyncio
-
-    from fastid.cache.storage import RedisStorage
-    from tests.dependencies import get_test_cache
-
     started, resume = asyncio.Event(), asyncio.Event()
     original = RedisStorage.set
     first = True
@@ -126,11 +131,6 @@ async def test_admin_secret_change_revokes_cached_credentials(
     oauth_app: AppDTO,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from starlette.requests import Request
-
-    from fastid.admin.views.settings import AppAdmin
-    from tests.dependencies import test_redis, test_session_factory
-
     monkeypatch.setattr("fastid.cache.dependencies.redis_client", test_redis)
     assert (await issue(client, oauth_app)).status_code == status.HTTP_200_OK
     view = AppAdmin()
@@ -141,10 +141,6 @@ async def test_admin_secret_change_revokes_cached_credentials(
 
 
 async def test_cached_token_does_not_checkout_database(client: AsyncClient, oauth_app: AppDTO) -> None:
-    from sqlalchemy import event
-
-    from tests.dependencies import test_engine
-
     assert (await issue(client, oauth_app)).status_code == status.HTTP_200_OK
     checkouts = []
 
@@ -161,12 +157,6 @@ async def test_cached_token_does_not_checkout_database(client: AsyncClient, oaut
 
 
 async def test_client_validation_reuses_caller_transaction_with_single_connection(oauth_app: AppDTO) -> None:
-    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-
-    from fastid.auth.grants import AuthorizationCodeGrant
-    from fastid.database.uow import SQLAlchemyUOW
-    from tests.dependencies import get_test_cache, test_engine
-
     engine = create_async_engine(test_engine.url, pool_size=1, max_overflow=0, pool_timeout=0.2)
     factory = async_sessionmaker(engine, expire_on_commit=False)
     try:
@@ -181,10 +171,6 @@ async def test_client_validation_reuses_caller_transaction_with_single_connectio
 
 
 async def test_uncommitted_client_state_is_not_published(oauth_app: AppDTO) -> None:
-    from fastid.auth.grants import AuthorizationCodeGrant
-    from fastid.cache.exceptions import KeyNotFoundError
-    from tests.dependencies import get_test_cache, get_test_uow
-
     cache = get_test_cache()
     async with get_test_uow() as uow:
         app = await uow.apps.get(oauth_app.id)
@@ -202,12 +188,6 @@ async def test_expired_client_fill_does_not_serialize_waiter_redis_reads(
     oauth_app: AppDTO,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import asyncio
-
-    from fastid.auth.grants import AuthorizationCodeGrant
-    from fastid.cache.storage import RedisStorage
-    from tests.dependencies import get_test_cache, get_test_uow
-
     readers = 50
     reads = 0
     started = asyncio.Event()

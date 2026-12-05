@@ -2,9 +2,11 @@ import asyncio
 import time
 
 import pytest
+from pydantic import ValidationError
 from redis.asyncio import Redis
 from redis.exceptions import ConnectionError as RedisConnectionError
 
+from fastid.cache.config import RedisSettings
 from fastid.cache.dependencies import pool as application_pool
 from tests.config import test_settings
 
@@ -56,9 +58,5 @@ async def test_saturated_application_pool(outcome: str) -> None:
 
 @pytest.mark.parametrize("timeout", [0, -1, float("inf"), float("nan"), None])
 def test_pool_wait_requires_finite_positive_timeout(timeout: float | None) -> None:
-    from pydantic import ValidationError
-
-    from fastid.cache.config import RedisSettings
-
     with pytest.raises(ValidationError):
         RedisSettings(_env_file=None, pool_timeout=timeout)
