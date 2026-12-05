@@ -1,4 +1,3 @@
-from collections.abc import AsyncIterator
 from typing import Annotated, Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, status
@@ -80,12 +79,19 @@ async def login(
     return cookie_transport.get_login_response(auth_data.token)
 
 
-async def get_token_grant(
+@router.post(
+    "/token",
+    status_code=status.HTTP_200_OK,
+    response_model=TokenResponse,
+)
+async def authorize(
     form: Annotated[OAuth2TokenRequest, Form()],
     uow: UOWRawDep,
     cache: CacheDep,
     server_url: ServerURLDep,
-) -> AsyncIterator[Grant]:
+    sender: SenderDep,
+    background: BackgroundTasks,
+) -> Any:
     grant_types: dict[
         OAuth2Grant,
         type[PasswordGrant | AuthorizationCodeGrant | RefreshTokenGrant | ClientCredentialsGrant],
@@ -98,37 +104,22 @@ async def get_token_grant(
     grant_type = grant_types.get(form.grant_type)
     if grant_type is None:
         raise NotSupportedGrantError
-    grant = grant_type(uow, cache, server_url)
-    if isinstance(grant, ClientCredentialsGrant):
-        yield grant
-    else:
-        async with uow:
-            yield grant
+    grant: Grant = grant_type(uow, cache, server_url)
 
+    if form.grant_type == OAuth2Grant.client_credentials:
+        assert isinstance(grant, ClientCredentialsGrant)
+        return await grant.authorize_token(OAuth2ClientCredentialsRequest.model_validate(form))
 
-@router.post(
-    "/token",
-    status_code=status.HTTP_200_OK,
-    response_model=TokenResponse,
-)
-async def authorize(
-    form: Annotated[OAuth2TokenRequest, Form()],
-    grant: Annotated[Grant, Depends(get_token_grant)],
-    sender: SenderDep,
-    background: BackgroundTasks,
-) -> Any:
-    match form.grant_type:
-        case OAuth2Grant.password:
-            auth_data = await grant.authorize(OAuth2PasswordRequest.model_validate(form))
-        case OAuth2Grant.authorization_code:
-            auth_data = await grant.authorize(OAuth2AuthorizationCodeRequest.model_validate(form))
-        case OAuth2Grant.refresh_token:
-            auth_data = await grant.authorize(OAuth2RefreshTokenRequest.model_validate(form))
-        case OAuth2Grant.client_credentials:
-            assert isinstance(grant, ClientCredentialsGrant)
-            return await grant.authorize_token(OAuth2ClientCredentialsRequest.model_validate(form))
-        case _:
-            raise NotSupportedGrantError
+    async with uow:
+        match form.grant_type:
+            case OAuth2Grant.password:
+                auth_data = await grant.authorize(OAuth2PasswordRequest.model_validate(form))
+            case OAuth2Grant.authorization_code:
+                auth_data = await grant.authorize(OAuth2AuthorizationCodeRequest.model_validate(form))
+            case OAuth2Grant.refresh_token:
+                auth_data = await grant.authorize(OAuth2RefreshTokenRequest.model_validate(form))
+            case _:
+                raise NotSupportedGrantError
     if auth_data.sub_type == SubscriberType.user and auth_data.user is not None:
         webhook = SendWebhookRequest(
             type=WebhookType.user_login, payload={"user": auth_data.user.model_dump(mode="json")}
