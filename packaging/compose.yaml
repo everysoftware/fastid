@@ -1,0 +1,77 @@
+name: fastid
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fastid
+      POSTGRES_DB: fastid
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set database password in .env}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U fastid -d fastid']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set Redis password in .env}
+    command: [sh, -c, 'exec redis-server --appendonly yes --requirepass "$$REDIS_PASSWORD"']
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -q PONG']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  mailpit:
+    image: axllent/mailpit:v1.30.1
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:8025:8025'
+  fastid-app:
+    image: '@FASTID_IMAGE@'
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      FASTID_DB_URL: postgresql+asyncpg://fastid:${POSTGRES_PASSWORD:?set database password}@postgres:5432/fastid
+      FASTID_REDIS_URL: redis://:${REDIS_PASSWORD:?set Redis password}@redis:6379/0
+      FASTID_SMTP_ENABLED: ${FASTID_SMTP_ENABLED:-true}
+      FASTID_SMTP_HOST: ${FASTID_SMTP_HOST:-mailpit}
+      FASTID_SMTP_PORT: ${FASTID_SMTP_PORT:-1025}
+      FASTID_GUNICORN_WORKERS: ${FASTID_GUNICORN_WORKERS:-2}
+    ports:
+      - '${FASTID_BIND:-127.0.0.1}:8012:8000'
+    volumes:
+      - ./certs:/opt/fastid/certs:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: [CMD, python, -c, 'import urllib.request; urllib.request.urlopen("http://localhost:8000/readiness", timeout=5)']
+      interval: 10s
+      timeout: 6s
+      retries: 12
+      start_period: 30s
+  playground:
+    image: '@PLAYGROUND_IMAGE@'
+    profiles: [playground]
+    restart: unless-stopped
+    env_file: .env.demo
+    environment:
+      FASTID_DEMO_INTERNAL_PROVIDER_URL: http://fastid-app:8000
+    depends_on:
+      fastid-app:
+        condition: service_healthy
+    ports:
+      - '${FASTID_BIND:-127.0.0.1}:8742:8000'
+volumes:
+  pg_data:
+  redis_data:

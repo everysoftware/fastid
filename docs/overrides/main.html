@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block extrahead %}
+  {{ super() }}
+  <script>
+    (function () {
+      var key = "fastid_docs_lang";
+      var path = window.location.pathname || "/";
+      var isRu = path === "/ru" || path.indexOf("/ru/") === 0;
+      var saved = null;
+      try { saved = window.localStorage.getItem(key); } catch (e) {}
+      if (saved === "en" || saved === "ru" || isRu) return;
+      var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""];
+      var preferred = null;
+      for (var i = 0; i < langs.length; i++) {
+        var base = String(langs[i] || "").toLowerCase().split("-")[0];
+        if (base === "ru" || base === "en") {
+          preferred = base;
+          break;
+        }
+      }
+      if (preferred === "ru") {
+        var target = "/ru" + (path.charAt(0) === "/" ? path : "/" + path);
+        window.location.replace(target + window.location.search + window.location.hash);
+      }
+    })();
+  </script>
+{% endblock %}

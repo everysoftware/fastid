@@ -25,40 +25,33 @@ FastID is a self-hosted authentication service built with FastAPI, SQLAlchemy, P
 
 ## Run locally
 
-You need Docker with Compose and OpenSSL. Clone the repository, create local secrets, and start the development Compose stack:
+Install Docker with Compose, curl and OpenSSL. Download a versioned [release](https://github.com/everysoftware/fastid/releases) into an empty directory; no source checkout or image build is required:
 
 ```bash
-git clone https://github.com/everysoftware/fastid.git
-cd fastid
-mkdir -p certs
-openssl rand -hex 32 > certs/secret.key
-openssl genrsa -out certs/jwt-private.pem 2048
-openssl rsa -in certs/jwt-private.pem -pubout -out certs/jwt-public.pem
-cat > .env <<EOF
-POSTGRES_PASSWORD=$(openssl rand -hex 24)
-REDIS_PASSWORD=$(openssl rand -hex 24)
-FASTID_ADMIN_EMAIL=admin@example.com
-FASTID_ADMIN_PASSWORD=$(openssl rand -hex 24)
-FASTID_PUBLIC_URL=http://localhost:8012
-EOF
-chmod 600 .env certs/*
-docker compose -f compose.yml -f compose-dev.yml up -d --build --wait
+mkdir fastid && cd fastid
+# Set this to a published release tag (including prereleases when testing).
+VERSION=v0.1.0-rc.2
+curl -fL "https://github.com/everysoftware/fastid/releases/download/$VERSION/install.sh" -o install.sh
+sh install.sh "$VERSION"
+docker compose pull
+docker compose up -d --wait
 ```
 
-Open [FastID](http://localhost:8012), the [admin panel](http://localhost:8012/admin/) and [API reference](http://localhost:8012/api/v1/docs). Use the admin credentials from `.env`. Local notification email is captured in [Mailpit](http://localhost:8025). The container applies database migrations on startup.
+The installer checks release asset checksums, creates `.env` and signing keys, and preserves existing credentials on upgrades. Each release Compose file pins FastID and playground images by immutable digest. Review `.env` before starting: set the public URL and administrator email; use an SMTP provider for real email delivery.
 
-For the published image, `docker compose up -d --wait` uses the base Compose file. See the [setup guide](https://fastid.evsoft.dev/tutorial/setup/) for source execution, configuration and storage details.
+Open [FastID](http://localhost:8012), the [admin panel](http://localhost:8012/admin/) and [API reference](http://localhost:8012/api/v1/docs). Administrator credentials are in `.env`; local email appears in [Mailpit](http://localhost:8025). The container applies database migrations on startup. PostgreSQL and Redis use persistent volumes.
+
+To upgrade, back up PostgreSQL and signing keys, rerun the installer with the new release tag in the same directory, then run `docker compose pull && docker compose up -d --wait`. See the [setup guide](https://fastid.evsoft.dev/tutorial/setup/) for the optional playground, source development and storage details.
 
 ## Connect an application
 
 Create an app under **Admin → Settings → Apps** and register its exact callback URL. For the interactive demo, use `http://localhost:8742/callback`. Copy the app's client ID and secret into `.env.demo`:
 
 ```bash
-poetry install
-cp examples/demo/.env.example .env.demo
+cp .env.demo.example .env.demo
 chmod 600 .env.demo
 # Set FASTID_DEMO_CLIENT_ID and FASTID_DEMO_CLIENT_SECRET in .env.demo
-poetry run uvicorn examples.demo.app:app --host localhost --port 8742
+docker compose --profile playground up -d
 ```
 
 Open [the local demo](http://localhost:8742). Request optional permissions and choose which ones to allow in FastID. The demo compares requested and granted scopes, fetches userinfo, verifies ID tokens through JWKS, refreshes tokens and displays discovery and session diagnostics.
@@ -79,6 +72,10 @@ Configure providers and application identity in the admin panel. Change notifica
 FastID serves its own `/terms` and `/privacy` pages separately from each client's documents. They are marked as drafts by default: configure the operator, contact and policy content for your installation before publishing them.
 
 Learn more: [account management](https://fastid.evsoft.dev/tutorial/accounts/) · [OAuth integration](https://fastid.evsoft.dev/tutorial/oauth/) · [configuration](https://fastid.evsoft.dev/tutorial/configuration/) · [security boundaries](https://fastid.evsoft.dev/tutorial/security/).
+
+## Performance
+
+Published [M2M token measurements](https://fastid.evsoft.dev/performance/) include source data, trial counts and limitations. In the December 4, 2026 local ARM64 study, FastID recorded 3,803 successful token requests/s at a one-CPU IAM quota (one included trial), and 10,706 at four CPUs (median of two trials). These fixed-concurrency HS256 `client_credentials` observations do not measure interactive login or maximum capacity. The [full comparison](https://fastid.evsoft.dev/performance/) includes Keycloak, Authentik's observed failure condition, native token-policy differences and reproducible evidence.
 
 ## Development
 

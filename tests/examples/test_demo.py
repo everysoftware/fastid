@@ -1,3 +1,4 @@
+# ruff: noqa: RUF001
 import base64
 import hashlib
 from urllib.parse import parse_qs, urlsplit
@@ -136,7 +137,7 @@ async def test_denial_and_expiry() -> None:
         assert response.status_code == status.HTTP_303_SEE_OTHER
         assert session.pending is None
         response = await browser.get("/")
-        assert "Доступ не предоставлен" in response.text
+        assert "Access was not granted" in response.text
         session.pending = PendingAuthorization("state", "verifier", ["openid"], time.monotonic() - 601)
         response = await browser.get("/callback", params={"state": "state", "code": "code"})
         assert response.status_code == status.HTTP_400_BAD_REQUEST
@@ -168,14 +169,14 @@ async def test_configuration_and_post_guards() -> None:
     app = create_app(DemoSettings(_env_file=None, client_id="", client_secret=""))
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://localhost:8742") as browser:
         response = await browser.get("/")
-        assert "Осталось подключить приложение" in response.text
+        assert "Connect your application" in response.text
         session = app.state.sessions.get(browser.cookies["fastid_demo"])
         for path in ("/refresh", "/userinfo", "/logout"):
             response = await browser.post(path, data={"csrf_token": "wrong"})
             assert response.status_code == status.HTTP_403_FORBIDDEN
         response = await browser.post("/refresh", data={"csrf_token": session.csrf})
         assert response.status_code == status.HTTP_400_BAD_REQUEST
-        assert "Нет refresh token" in response.text
+        assert "No refresh token" in response.text
         response = await browser.post("/login", data={"csrf_token": session.csrf})
         assert response.status_code == status.HTTP_400_BAD_REQUEST
 
@@ -211,6 +212,146 @@ async def test_playground_views_are_separate_and_errors_do_not_stick() -> None:
         assert 'id="permissions"' not in tokens.text
         error = await browser.get("/callback", params={"state": "used", "code": "used"})
         assert error.status_code == status.HTTP_400_BAD_REQUEST
-        assert "Запрос входа истёк" in error.text
+        assert "The sign-in request has expired" in error.text
         fresh = await browser.get("/")
-        assert "Запрос входа истёк" not in fresh.text
+        assert "The sign-in request has expired" not in fresh.text
+
+
+async def test_container_provider_transport_preserves_public_issuer_and_browser_url() -> None:
+    config = DemoSettings(
+        _env_file=None,
+        provider_url="http://localhost:8012",
+        internal_provider_url="http://fastid-app:8000",
+        client_id="demo",
+    )
+    calls: list[httpx.Request] = []
+
+    def provider(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        assert request.url.host == "fastid-app"
+        assert request.url.port == urlsplit(config.internal_provider_url).port
+        if request.url.path.endswith("openid-configuration"):
+            return httpx.Response(
+                200,
+                json={
+                    "issuer": config.provider_url,
+                    "authorization_endpoint": config.provider_url + "/authorize",
+                    "token_endpoint": config.provider_url + "/token",
+                    "userinfo_endpoint": config.provider_url + "/userinfo",
+                    "jwks_uri": config.provider_url + "/jwks",
+                },
+            )
+        return httpx.Response(200, json={"sub": "demo-user"})
+
+    async with AsyncClient(transport=httpx.MockTransport(provider)) as client:
+        oauth = OAuthClient(config, client)
+        url = await oauth.authorization_url("state", "verifier", ["openid"])
+        assert url.startswith(config.provider_url + "/authorize?")
+        assert (await oauth.discovery())["issuer"] == config.provider_url
+        assert (await oauth.userinfo("token"))["sub"] == "demo-user"
+        assert [request.url.path for request in calls] == ["/.well-known/openid-configuration", "/userinfo"]
+
+
+@pytest.mark.parametrize("language", ["en", "ru"])
+async def test_playground_localizes_all_views_and_preserves_language(language: str) -> None:
+    app = create_app(settings())
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://localhost:8742") as browser:
+        response = await browser.get("/", params={"lang": language, "view": "tokens"})
+        assert response.headers["content-language"] == language
+        assert f'<html lang="{language}">' in response.text
+        assert 'href="/?view=tokens&amp;lang=en"' in response.text
+        assert 'href="/?view=tokens&amp;lang=ru"' in response.text
+        assert browser.cookies["fastid_demo_language"] == language
+        labels = {
+            "en": [
+                "What to request from FastID",
+                "Your account will appear here",
+                "Show token",
+                "SESSION ACTIVITY",
+                "AUTHORIZATION FLOW",
+            ],
+            "ru": [
+                "Что запросить у FastID",
+                "Здесь появится ваш аккаунт",
+                "Показать токен",
+                "ЖУРНАЛ СЕССИИ",
+                "ПОТОК АВТОРИЗАЦИИ",
+            ],
+        }
+        session = app.state.sessions.get(browser.cookies["fastid_demo"])
+        for view, label in zip(("connect", "account", "tokens", "diagnostics", "flow"), labels[language], strict=True):
+            # Keep account empty, then populate tokens to exercise the token drawers.
+            if view == "tokens":
+                session.tokens = {"access_token": "private-test-token", "scope": "email"}
+                session.userinfo = {"sub": "user-1", "first_name": "Алексей", "email": "demo@example.com"}
+            response = await browser.get("/", params={"view": view})
+            assert label in response.text
+            assert response.headers["content-language"] == language
+            assert 'href="/?view=account"' in response.text
+            assert 'href="/?view=tokens"' in response.text
+            if session.tokens:
+                assert "Алексей" in response.text
+        error = await browser.post("/refresh", data={"csrf_token": "wrong"})
+        assert error.status_code == status.HTTP_403_FORBIDDEN
+        assert ("CSRF validation failed." if language == "en" else "Проверка CSRF не пройдена.") in error.text
+        response = await browser.post("/logout", data={"csrf_token": session.csrf})
+        assert response.status_code == status.HTTP_303_SEE_OTHER
+        response = await browser.get("/")
+        assert response.headers["content-language"] == language
+        assert ("Signed out of the demo." if language == "en" else "Вы вышли из демо.") in response.text
+
+
+async def test_playground_defaults_to_english_and_rejects_unsupported_language() -> None:
+    app = create_app(settings())
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://localhost:8742") as browser:
+        for params in ({}, {"lang": "unsupported"}, {"lang": "<script>"}):
+            response = await browser.get("/", params=params)
+            assert response.headers["content-language"] == "en"
+            assert '<html lang="en">' in response.text
+            assert "What to request from FastID" in response.text
+        await browser.get("/", params={"lang": "ru"})
+        response = await browser.get("/", params={"lang": "en"})
+        assert "What to request from FastID" in response.text
+        assert browser.cookies["fastid_demo_language"] == "en"
+
+
+@pytest.mark.parametrize("language", ["en", "ru"])
+async def test_playground_localizes_provider_errors_without_exposing_response(language: str) -> None:
+    async with AsyncClient(
+        transport=httpx.MockTransport(lambda _request: httpx.Response(500, text="private-secret"))
+    ) as upstream:
+        app = create_app(settings(), upstream)
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://localhost:8742") as browser:
+            await browser.get("/", params={"lang": language})
+            session = app.state.sessions.get(browser.cookies["fastid_demo"])
+            response = await browser.post("/login", data={"csrf_token": session.csrf})
+            assert response.status_code == status.HTTP_400_BAD_REQUEST
+            message = "FastID did not respond correctly." if language == "en" else "FastID не ответил корректно."
+            assert message in response.text
+            assert "private-secret" not in response.text
+
+
+async def test_playground_serves_favicon() -> None:
+    app = create_app(settings())
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://localhost:8742") as browser:
+        page = await browser.get("/")
+        assert '<link rel="icon" type="image/svg+xml" href="/static/playground.svg?v=2">' in page.text
+        for path in ("/favicon.ico", "/static/playground.svg"):
+            icon = await browser.get(path)
+            assert icon.status_code == status.HTTP_200_OK
+            assert "image/svg+xml" in icon.headers["content-type"]
+            assert "<svg" in icon.text
+
+
+async def test_playground_detects_accept_language_and_allows_manual_override() -> None:
+    app = create_app(settings())
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://localhost:8742") as browser:
+        ru_response = await browser.get("/", headers={"Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8"})
+        assert ru_response.headers["content-language"] == "ru"
+        assert "Что запросить у FastID" in ru_response.text
+        override = await browser.get("/", params={"lang": "en"}, headers={"Accept-Language": "ru-RU,ru;q=0.9"})
+        assert override.headers["content-language"] == "en"
+        assert "What to request from FastID" in override.text
+        persisted = await browser.get("/", headers={"Accept-Language": "ru-RU,ru;q=0.9"})
+        assert persisted.headers["content-language"] == "en"
+        assert "What to request from FastID" in persisted.text

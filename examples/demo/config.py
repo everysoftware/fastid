@@ -6,6 +6,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class DemoSettings(BaseSettings):
     provider_url: str = "http://localhost:8012"
+    internal_provider_url: str = ""
     redirect_uri: str = "http://localhost:8742/callback"
     client_id: str = ""
     client_secret: str = ""
@@ -24,6 +25,11 @@ class DemoSettings(BaseSettings):
             msg = "URL не должен содержать credentials"
             raise ValueError(msg)
         return value.rstrip("/")
+
+    @field_validator("internal_provider_url")
+    @classmethod
+    def validate_internal_url(cls, value: str) -> str:
+        return cls.validate_url(value) if value else value
 
     @property
     def configured(self) -> bool:

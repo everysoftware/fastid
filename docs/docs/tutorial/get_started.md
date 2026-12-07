@@ -2,7 +2,9 @@
 
 ## Register a client
 
-Sign in at `http://localhost:8012/admin/`, then open **Settings → Apps → Create**. Give the app a name and unique slug. Set **Redirect URIs** to `http://localhost:8742/callback` for the demo. Multiple exact callback URLs are separated by semicolons. Save and copy the generated client ID and client secret.
+Sign in at `http://localhost:8012/admin/`, then open **Settings → Apps → Create**. Give the app a name. FastID suggests a URL-friendly slug as you type, transliterating Cyrillic names and removing accents. You can edit the slug directly; clearing it enables automatic suggestions again. The slug must be unique.
+
+Add `http://localhost:8742/callback` as a **Redirect URI** for the demo. Use **Add redirect URI** for another exact callback URL and the remove button to delete a row. Save and copy the generated client ID and client secret.
 
 Optionally add a logo, description, homepage, privacy policy and terms of service. These help users identify your app on the [consent page](oauth.md#consent). Keep the client secret on your backend.
 

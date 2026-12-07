@@ -40,4 +40,10 @@ jobs:
         working-directory: ./docs
         run: |
           test "$(cat docs/CNAME)" = fastid.evsoft.dev
-          poetry run mkdocs gh-deploy --strict --force
+          poetry run mkdocs build --strict -f mkdocs.yml --site-dir site
+          poetry run mkdocs build --strict -f mkdocs.ru.yml --site-dir site/ru
+          test "$(cat site/CNAME)" = fastid.evsoft.dev
+          test -f site/ru/index.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          poetry run ghp-import --no-jekyll --force --push --branch gh-pages -m "Deploy documentation for ${{ github.sha }}" site
