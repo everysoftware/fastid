@@ -83,6 +83,7 @@ jobs:
             ':(exclude).github/workflows/docs.yml' \
             ':(exclude).github/workflows/codeql.yml' \
             ':(exclude).github/workflows/release-please.yml' \
+            ':(exclude).github/workflows/dockerhub.yml' \
             ':(exclude).github/workflows/deploy.yml')
           runs=0
           for candidate in "$target_sha" "$tested_sha"; do
@@ -96,8 +97,8 @@ jobs:
           done
           test "$runs" -gt 0
           if [ "$ATTACH_EXISTING" = true ]; then
-            assets=$(gh release view "$REQUESTED_TAG" --json assets --jq '[.assets[].name] | index("release.json")')
-            if [ "$assets" != null ]; then
+            has_manifest=$(gh release view "$REQUESTED_TAG" --json assets --jq '[.assets[].name] | any(. == "release.json")')
+            if [ "$has_manifest" = true ]; then
               echo 'Release assets already published; version releases are immutable.' >&2
               exit 1
             fi
