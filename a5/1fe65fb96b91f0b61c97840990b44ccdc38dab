@@ -1,0 +1,14 @@
+.github/workflows/dockerhub.yml
+  h_529fe6ff27bd38 86,100-101
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a51fe65fb96b91f0b61c97840990b44ccdc38dab",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
