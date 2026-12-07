@@ -1,0 +1,298 @@
+static/apps/playground.svg
+  h_529fe6ff27bd38 1-9
+.github/workflows/dockerhub.yml
+  h_529fe6ff27bd38 22-23,42
+templates/sqladmin/modals/delete.html
+  h_529fe6ff27bd38 1-29
+docs/docs/tutorial/customization.md
+  h_529fe6ff27bd38 1-43
+templates/pages/verify-action.html
+  h_529fe6ff27bd38 2,4,8,11,26,28,50,54,57
+fastid/locales/en.json
+  h_529fe6ff27bd38 1
+templates/sqladmin/login.html
+  h_529fe6ff27bd38 1-54
+fastid/auth/models.py
+  h_529fe6ff27bd38 6,32-37
+uv.lock
+  h_529fe6ff27bd38 1-3
+examples/demo/static/playground.svg
+  h_529fe6ff27bd38 1-9
+tests/api/apps/test_branding.py
+  h_529fe6ff27bd38 1-38
+tests/api/auth/test_callback_authorization_code_grant.py
+  h_529fe6ff27bd38 18
+fastid/auth/grants.py
+  h_529fe6ff27bd38 2-6,22-23,167-169,171,177-181,184-186,188-194,224-227,233-236,242-245,248-253,278-290,296,299-306,318-333,348-350
+fastid/auth/use_cases.py
+  h_529fe6ff27bd38 31,36-37
+fastid/core/config.py
+  h_529fe6ff27bd38 27
+templates/pages/legal/privacy.ru.html
+  h_529fe6ff27bd38 1-8
+templates/sqladmin/modals/list_action_confirmation.html
+  h_529fe6ff27bd38 1-29
+fastid/auth/dependencies.py
+  h_529fe6ff27bd38 65-71
+static/js/change_email.js
+  h_529fe6ff27bd38 27-28
+fastid/frontend/dependencies.py
+  h_529fe6ff27bd38 22,27,30-32
+docs/docs/tutorial/webhooks.md
+  h_529fe6ff27bd38 1-26
+.github/workflows/deploy.yml
+  h_529fe6ff27bd38 9-15,18-21,23,25-30,32-38
+templates/pages/authorize.html
+  h_529fe6ff27bd38 2-3,20,23,28,31-33,35-36,38,42,47,55,59-60,65,80-81
+fastid/apps/models.py
+  h_529fe6ff27bd38 14-19
+templates/pages/change-email.html
+  h_529fe6ff27bd38 3,7,10,26,28,34,39,45,63,69,72
+fastid/oauth/router.py
+  h_529fe6ff27bd38 63,85,102
+fastid/security/schemas.py
+  h_529fe6ff27bd38 20
+fastid/profile/router.py
+  h_529fe6ff27bd38 13,20
+templates/pages/restore-account.html
+  h_529fe6ff27bd38 2,4,8,11,25,27,32,37,43,61,67,70
+docs/docs/tutorial/api.md
+  h_529fe6ff27bd38 1-26
+fastid/apps/schemas.py
+  h_529fe6ff27bd38 2-4,11-29,58
+docs/docs/tutorial/admin.md
+  h_529fe6ff27bd38 1-45
+docs/docs/tutorial/notifications.md
+  h_529fe6ff27bd38 1,3,5,7,9-12,14-18,21,23,25,27-29,32-44
+fastid/admin/factory.py
+  h_529fe6ff27bd38 1,5-8,10-11,14,24,36-99,115-116,120,122-126,128,133
+CITATION.cff
+  h_529fe6ff27bd38 15
+examples/demo/templates/icons.html
+  h_529fe6ff27bd38 1-25
+templates/sqladmin/_macros.html
+  h_529fe6ff27bd38 1-105
+fastid/notify/templating.py
+  h_529fe6ff27bd38 4,8
+templates/sqladmin/modals/details_action_confirmation.html
+  h_529fe6ff27bd38 1-29
+templates/pages/ui-icons.html
+  h_529fe6ff27bd38 1-23
+templates/pages/change-password.html
+  h_529fe6ff27bd38 2,4,9,12,16,19,36,38,43,47,51,56,59,62,65
+docs/docs/tutorial/index.md
+  h_529fe6ff27bd38 1,3-7,9
+templates/sqladmin/user_tools.html
+  h_529fe6ff27bd38 1-423
+templates/sqladmin/list.html
+  h_529fe6ff27bd38 1-297
+templates/pages/legal/terms.ru.html
+  h_529fe6ff27bd38 1-7
+docs/docs/tutorial/configuration.md
+  h_529fe6ff27bd38 1-81
+README.md
+  h_529fe6ff27bd38 2,5,7,9,11,13,15-22,24,26,28,31-34,37-45,48,50,52,54,57-61,64,66-67,69,71,73,75,77,79,81,83,85,87
+docs/docs/tutorial/oauth.md
+  h_529fe6ff27bd38 1-99
+examples/demo/__init__.py
+  h_529fe6ff27bd38 1
+.github/workflows/docs.yml
+  h_529fe6ff27bd38 5,9-11,16-19,22,26-27,30,33,35-43
+templates/pages/terms.html
+  h_529fe6ff27bd38 1-14
+examples/demo/templates/index.html
+  h_529fe6ff27bd38 1-642
+examples/basic/config.py
+  h_529fe6ff27bd38 1-17
+tests/conftest.py
+  h_529fe6ff27bd38 7,12,16,158,161-180
+templates/pages/register.html
+  h_529fe6ff27bd38 2-3,20,23,28,31-34,37,41,46,51,57-58,62-65,69,73-74,79,94
+docs/docs/tutorial/observability.md
+  h_529fe6ff27bd38 3,5,7-13,15,17-34,36
+tests/examples/test_demo.py
+  h_529fe6ff27bd38 1-216
+.pre-commit-config.yaml
+  h_529fe6ff27bd38 45-47,55-57
+fastid/admin/views/versioning.py
+  h_529fe6ff27bd38 67
+docs/docs/tutorial/get_started.md
+  h_529fe6ff27bd38 1,3,5,7,9,11,13-17,19-23,25,27,29,31-35,37,39,41,43-47,50,52-54,56,58
+fastid/admin/views/app_tools.py
+  h_529fe6ff27bd38 1-315
+templates/sqladmin/index.html
+  h_529fe6ff27bd38 1-173
+examples/demo/static/fonts/Inter-LICENSE.txt
+  h_529fe6ff27bd38 1-92
+docker/Dockerfile
+  h_529fe6ff27bd38 35,86-93
+examples/basic/fastlink_client.py
+  h_529fe6ff27bd38 1-64
+docs/docs/tutorial/social.md
+  h_529fe6ff27bd38 1,3,5,7,9-13,15,17,19,21,23,25
+fastid/profile/avatars.py
+  h_529fe6ff27bd38 1-83
+pyproject.toml
+  h_529fe6ff27bd38 35
+templates/pages/privacy.html
+  h_529fe6ff27bd38 1-15
+static/js/verify_action.js
+  h_529fe6ff27bd38 13
+docs/docs/overview.md
+  h_529fe6ff27bd38 1,3,5,7-8,10,12,14-30
+templates/pages/legal-base.html
+  h_529fe6ff27bd38 1-14
+templates/sqladmin/create.html
+  h_529fe6ff27bd38 1-35
+fastid/security/manager.py
+  h_529fe6ff27bd38 25,37-39,60,72-74
+static/fonts/inter.css
+  h_529fe6ff27bd38 1-63
+examples/config.py
+  h_529fe6ff27bd38 1,3,5
+docs/docs/tutorial/accounts.md
+  h_529fe6ff27bd38 1-27
+examples/basic/httpx_client.py
+  h_529fe6ff27bd38 1-69
+templates/pages/base.html
+  h_529fe6ff27bd38 2,8,15,17,32-37,44,46-47,49-58,65-66
+examples/demo/.env.example
+  h_529fe6ff27bd38 1-7
+examples/demo/static/fonts/inter.css
+  h_529fe6ff27bd38 1-63
+tests/utils/auth.py
+  h_529fe6ff27bd38 3,66-74,76,78,97
+.dockerignore
+  h_529fe6ff27bd38 1-13
+fastid/frontend/legal.py
+  h_529fe6ff27bd38 1-16
+templates/sqladmin/base.html
+  h_529fe6ff27bd38 1-49
+examples/demo/static/demo.css
+  h_529fe6ff27bd38 1-1849
+migrations/versions/2026_12_05_1600-c714af92d603_add_app_branding.py
+  h_529fe6ff27bd38 1-29
+templates/pages/settings.html
+  h_529fe6ff27bd38 1-21
+examples/demo/app.py
+  h_529fe6ff27bd38 1-278
+fastid/frontend/factory.py
+  h_529fe6ff27bd38 9-10,48,59-63
+examples/basic/__init__.py
+  h_529fe6ff27bd38 1
+templates/sqladmin/edit.html
+  h_529fe6ff27bd38 1-41
+fastid/auth/exceptions.py
+  h_529fe6ff27bd38 57-68
+static/js/base_client.js
+  h_529fe6ff27bd38 35,41,51
+tests/api/auth/test_consent.py
+  h_529fe6ff27bd38 1-325
+templates/sqladmin/error.html
+  h_529fe6ff27bd38 1-11
+fastid/auth/schemas.py
+  h_529fe6ff27bd38 10,24,170,211-218
+fastid/database/dependencies.py
+  h_529fe6ff27bd38 32
+docs/docs/tutorial/setup.md
+  h_529fe6ff27bd38 1-69
+tests/api/test_admin.py
+  h_529fe6ff27bd38 1-311
+templates/sqladmin/details.html
+  h_529fe6ff27bd38 1-100
+docs/docs/CNAME
+  h_529fe6ff27bd38 1
+static/js/profile.js
+  h_529fe6ff27bd38 4-47,49-84
+templates/sqladmin/layout.html
+  h_529fe6ff27bd38 1-100
+.gitignore
+  h_529fe6ff27bd38 173-175
+static/js/base.js
+  h_529fe6ff27bd38 49-63
+examples/httpx.py
+  h_529fe6ff27bd38 1,3,5
+templates/sqladmin/app_tools.html
+  h_529fe6ff27bd38 1-179
+poetry.lock
+  h_529fe6ff27bd38 1,1290,1311,1318,1547,3092-3192,3583,5252
+examples/fastlink.py
+  h_529fe6ff27bd38 1,3,5
+examples/README.md
+  h_529fe6ff27bd38 1-70
+fastid/admin/views/tools.py
+  h_529fe6ff27bd38 1-475
+Makefile
+  h_529fe6ff27bd38 1-2,75-79,83
+fastid/admin/views/settings.py
+  h_529fe6ff27bd38 2,4-5,9,13,28,39-56
+fastid/auth/router.py
+  h_529fe6ff27bd38 4,6,33,134-143
+tests/api/profile/test_avatar.py
+  h_529fe6ff27bd38 1-111
+static/js/delete_account.js
+  h_529fe6ff27bd38 22
+migrations/versions/2026_12_05_1700-d83be107f9a2_add_user_avatar.py
+  h_529fe6ff27bd38 1-21
+AGENTS.md
+  h_529fe6ff27bd38 1-9
+static/js/change_password.js
+  h_529fe6ff27bd38 13,19,29-30
+static/fonts/Inter-LICENSE.txt
+  h_529fe6ff27bd38 1-92
+tests/api/test_app_tools.py
+  h_529fe6ff27bd38 1-265
+fastid/admin/views/entities.py
+  h_529fe6ff27bd38 1-6,8-12,16,26-36,41,58-144
+templates/pages/consent.html
+  h_529fe6ff27bd38 1-58
+docs/docs/tutorial/security.md
+  h_529fe6ff27bd38 1-27
+examples/demo/config.py
+  h_529fe6ff27bd38 1-30
+static/css/fastid.css
+  h_529fe6ff27bd38 1-313
+static/js/admin.js
+  h_529fe6ff27bd38 1-305
+static/css/admin.css
+  h_529fe6ff27bd38 1-1391
+examples/demo/sessions.py
+  h_529fe6ff27bd38 1-68
+templates/pages/delete-account.html
+  h_529fe6ff27bd38 3,7,10,25,29,32,35,40,45,49
+tests/api/auth/test_legal_pages.py
+  h_529fe6ff27bd38 1-21
+static/js/auth.js
+  h_529fe6ff27bd38 29,34
+fastid/core/logging/config.py
+  h_529fe6ff27bd38 51
+docs/mkdocs.yml
+  h_529fe6ff27bd38 2-3,9,126-139
+fastid/frontend/router.py
+  h_529fe6ff27bd38 1-2,4,6,10,15-16,23,30,61,67,69-70,77,79-165,169-174,183,277-286
+examples/demo/oauth.py
+  h_529fe6ff27bd38 1-140
+fastid/locales/ru.json
+  h_529fe6ff27bd38 1-449
+fastid/core/i18n.py
+  h_529fe6ff27bd38 1-112
+templates/pages/account-avatar.html
+  h_529fe6ff27bd38 1-5
+tests/unit/test_i18n.py
+  h_529fe6ff27bd38 1-68
+docs/docs/index.md
+  h_529fe6ff27bd38 1-16
+templates/pages/profile.html
+  h_529fe6ff27bd38 2-5,7-29,31-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "ffd8af20d4fe41ac89d0b9b6886be4859f0e4512",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
