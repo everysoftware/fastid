@@ -6,21 +6,25 @@ on:
     paths:
       - docs/**
       - .github/workflows/docs.yml
-      - pyproject.toml
-      - uv.lock
+  pull_request:
+    branches: [master]
+    paths:
+      - docs/**
+      - .github/workflows/docs.yml
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: fastid-documentation
-  cancel-in-progress: false
+  group: fastid-documentation-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  deploy:
-    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master'
+  docs:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,7 +43,7 @@ jobs:
       - name: Install documentation dependencies
         run: |
           uv sync --locked --only-group docs
-      - name: Publish documentation and custom-domain CNAME
+      - name: Build bilingual documentation strictly
         working-directory: ./docs
         run: |
           test "$(cat docs/CNAME)" = fastid.evsoft.dev
@@ -47,6 +51,10 @@ jobs:
           uv run --locked --only-group docs mkdocs build --strict -f mkdocs.ru.yml --site-dir site/ru
           test "$(cat site/CNAME)" = fastid.evsoft.dev
           test -f site/ru/index.html
+      - name: Publish documentation to GitHub Pages
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/master')
+        working-directory: ./docs
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           uv run --locked --only-group docs ghp-import --no-jekyll --force --push --branch gh-pages -m "Deploy documentation for ${{ github.sha }}" site

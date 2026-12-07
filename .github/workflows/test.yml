@@ -4,10 +4,39 @@ on:
   push:
     branches:
       - master
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'notes/**'
+      - '.release-please-manifest.json'
+      - 'release-please-config.json'
+      - 'CITATION.cff'
+      - 'LICENSE'
+      - '.github/workflows/docs.yml'
+      - '.github/workflows/codeql.yml'
+      - '.github/workflows/release-please.yml'
+      - '.github/workflows/deploy.yml'
   pull_request:
     types:
       - opened
       - synchronize
+      - reopened
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+      - 'notes/**'
+      - '.release-please-manifest.json'
+      - 'release-please-config.json'
+      - 'CITATION.cff'
+      - 'LICENSE'
+      - '.github/workflows/docs.yml'
+      - '.github/workflows/codeql.yml'
+      - '.github/workflows/release-please.yml'
+      - '.github/workflows/deploy.yml'
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:

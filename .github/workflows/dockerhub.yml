@@ -65,8 +65,30 @@ jobs:
           if [[ "$version" != *-* ]]; then
             git merge-base --is-ancestor "$target_sha" origin/master
           fi
-          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs?head_sha=$target_sha&status=success" \
-            --jq "[.workflow_runs[] | select(.head_repository.full_name == \"$GITHUB_REPOSITORY\")] | length")
+          # Verify CI passed for target_sha or the latest commit that changed tested files
+          # (release/docs-only commits skip Run all tests because runtime code is unchanged).
+          tested_sha=$(git rev-list -n 1 "$target_sha" -- . \
+            ':(glob,exclude)**/*.md' \
+            ':(exclude)docs/**' \
+            ':(exclude)notes/**' \
+            ':(exclude).release-please-manifest.json' \
+            ':(exclude)release-please-config.json' \
+            ':(exclude)CITATION.cff' \
+            ':(exclude)LICENSE' \
+            ':(exclude).github/workflows/docs.yml' \
+            ':(exclude).github/workflows/codeql.yml' \
+            ':(exclude).github/workflows/release-please.yml' \
+            ':(exclude).github/workflows/deploy.yml')
+          runs=0
+          for candidate in "$target_sha" "$tested_sha"; do
+            [ -n "$candidate" ] || continue
+            found=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs?head_sha=$candidate&status=success" \
+              --jq "[.workflow_runs[] | select(.head_repository.full_name == \"$GITHUB_REPOSITORY\")] | length")
+            if [ "$found" -gt 0 ]; then
+              runs=$found
+              break
+            fi
+          done
           test "$runs" -gt 0
           if [ "$ATTACH_EXISTING" = true ]; then
             assets=$(gh release view "$REQUESTED_TAG" --json assets --jq '[.assets[].name] | index("release.json")')
