@@ -1,0 +1,26 @@
+.github/workflows/dockerhub.yml
+  h_529fe6ff27bd38 118-119,134-135
+docker/Dockerfile
+  h_529fe6ff27bd38 5,43-44,68,71
+fastid/api/app.py
+  h_529fe6ff27bd38 28
+fastid/api/factory.py
+  h_529fe6ff27bd38 10,21
+fastid/core/config.py
+  h_529fe6ff27bd38 20
+release-please-config.json
+  h_529fe6ff27bd38 9
+tests/unit/test_core_config.py
+  h_529fe6ff27bd38 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8bf62dd53a7b0622d606164ec56308dd5dce1223",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
