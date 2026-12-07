@@ -1,0 +1,55 @@
+examples/README.md
+  s_5043ed613751b8::t_00e01b878ebe6f 9
+Makefile
+  s_5043ed613751b8::t_00e01b878ebe6f 1-2,45,49-52,70,72,74,78-79,84,88,92,96-100,104,108
+README.md
+  s_5043ed613751b8::t_fd62d913d58e55 82
+docs/docs/tutorial/setup.md
+  s_5043ed613751b8::t_00e01b878ebe6f 69,85-86
+  s_5043ed613751b8::t_fd62d913d58e55 66
+docker/Dockerfile
+  s_5043ed613751b8::t_03a8d5f941e497 4-6,20-23,28,31,33-34,43-46,66,69
+docs/docs/releases.md
+  s_5043ed613751b8::t_00e01b878ebe6f 3
+.github/workflows/docs.yml
+  s_5043ed613751b8::t_00e01b878ebe6f 10,33,36-38,41
+  s_5043ed613751b8::t_0dc08a68702183 35
+.pre-commit-config.yaml
+  s_5043ed613751b8::t_00e01b878ebe6f 5-7
+packaging/release.py
+  s_5043ed613751b8::t_00e01b878ebe6f 24,33,71
+pyproject.toml
+  s_5043ed613751b8::t_b07c083ca47f51 1,5,7-22,25-27,30-36,38-48,50-53,59-66,70-71,177
+  s_5043ed613751b8::t_03a8d5f941e497 49
+  s_5043ed613751b8::t_68478587fa1c6d 73-77
+  s_5043ed613751b8::t_6a82c0f1482931 23-24,28-29,54-58,72
+.github/workflows/test.yml
+  s_5043ed613751b8::t_00e01b878ebe6f 51-54,57,61,68,72
+  s_5043ed613751b8::t_d7b24d3cad6259 50
+docs/docs/tutorial/get_started.md
+  s_5043ed613751b8::t_00e01b878ebe6f 16,24,55
+docker/entrypoint-dev.sh
+  s_5043ed613751b8::t_03a8d5f941e497 5,24
+.github/workflows/smokeshow.yml
+  s_5043ed613751b8::t_37ab05dd0240e9 21-25,32
+.python-version
+  s_5043ed613751b8::t_1366d19f07b8fc 1
+uv.lock
+  s_5043ed613751b8::t_3c55de7975fa65 3-3527
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "efcda1017c2d0b2f5f834f46a7d90003d57fd965",
+  "prompts": {},
+  "sessions": {
+    "s_5043ed613751b8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25029-0144-7b22-9e72-185995f9c7f0",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
