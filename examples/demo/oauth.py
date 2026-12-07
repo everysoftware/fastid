@@ -26,6 +26,11 @@ class OAuthClient:
         self.loaded_at = 0.0
 
     async def request(self, method: str, url: str, **kwargs: Any) -> dict[str, Any]:
+        if self.settings.internal_provider_url:
+            # Меняем только транспортный адрес своего provider; issuer остаётся публичным.
+            public = self.settings.provider_url
+            if url == public or url.startswith(public + "/"):
+                url = self.settings.internal_provider_url + url[len(public) :]
         try:
             response = await self.client.request(method, url, **kwargs)
             response.raise_for_status()

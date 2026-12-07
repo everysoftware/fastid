@@ -214,3 +214,38 @@ async def test_playground_views_are_separate_and_errors_do_not_stick() -> None:
         assert "Запрос входа истёк" in error.text
         fresh = await browser.get("/")
         assert "Запрос входа истёк" not in fresh.text
+
+
+async def test_container_provider_transport_preserves_public_issuer_and_browser_url() -> None:
+    config = DemoSettings(
+        _env_file=None,
+        provider_url="http://localhost:8012",
+        internal_provider_url="http://fastid-app:8000",
+        client_id="demo",
+    )
+    calls: list[httpx.Request] = []
+
+    def provider(request: httpx.Request) -> httpx.Response:
+        calls.append(request)
+        assert request.url.host == "fastid-app"
+        assert request.url.port == urlsplit(config.internal_provider_url).port
+        if request.url.path.endswith("openid-configuration"):
+            return httpx.Response(
+                200,
+                json={
+                    "issuer": config.provider_url,
+                    "authorization_endpoint": config.provider_url + "/authorize",
+                    "token_endpoint": config.provider_url + "/token",
+                    "userinfo_endpoint": config.provider_url + "/userinfo",
+                    "jwks_uri": config.provider_url + "/jwks",
+                },
+            )
+        return httpx.Response(200, json={"sub": "demo-user"})
+
+    async with AsyncClient(transport=httpx.MockTransport(provider)) as client:
+        oauth = OAuthClient(config, client)
+        url = await oauth.authorization_url("state", "verifier", ["openid"])
+        assert url.startswith(config.provider_url + "/authorize?")
+        assert (await oauth.discovery())["issuer"] == config.provider_url
+        assert (await oauth.userinfo("token"))["sub"] == "demo-user"
+        assert [request.url.path for request in calls] == ["/.well-known/openid-configuration", "/userinfo"]

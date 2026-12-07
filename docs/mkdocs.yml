@@ -11,15 +11,12 @@ copyright: Copyright &copy; 2024 - 2026 Stasevich Ivan
 docs_dir: docs
 
 extra_css:
-  - assets/stylesheets/termynal.css
   - assets/stylesheets/custom.css
-
-extra_javascript:
-  - assets/javascripts/termynal.js
-  - assets/javascripts/custom.js
 
 theme:
   name: material
+  custom_dir: overrides
+  font: false
   palette:
     - media: (prefers-color-scheme)
       toggle:
@@ -28,14 +25,14 @@ theme:
     - media: '(prefers-color-scheme: light)'
       scheme: default
       primary: teal
-      accent: amber
+      accent: green
       toggle:
         icon: material/lightbulb
         name: Switch to dark mode
     - media: '(prefers-color-scheme: dark)'
       scheme: slate
       primary: teal
-      accent: amber
+      accent: green
       toggle:
         icon: material/lightbulb-outline
         name: Switch to system preference
@@ -122,6 +119,8 @@ markdown_extensions:
 nav:
   - FastID: index.md
   - Overview: overview.md
+  - Performance: performance.md
+  - Releases: releases.md
   - User Guide:
       - Start here: tutorial/index.md
       - Run FastID: tutorial/setup.md

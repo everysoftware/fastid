@@ -1,0 +1,60 @@
+{% extends "main.html" %}
+{% block tabs %}{{ super() }}{% endblock %}
+{% block content %}
+<div class="fid-home">
+  <section class="fid-hero fid-wrap">
+    <div class="fid-eyebrow"><span></span> OPEN SOURCE IDENTITY · MIT LICENSE</div>
+    <h1>One account.<br><span>Your applications.</span></h1>
+    <p class="fid-lead">Authentication you can make your own. Connect your apps with OAuth and OpenID Connect, give users control of their identity, and keep the service on your infrastructure.</p>
+    <div class="fid-actions">
+      <a class="fid-button fid-button-primary" href="{{ 'tutorial/setup/' | url }}">Get started <span aria-hidden="true">↗</span></a>
+      <a class="fid-button" href="https://fastid-demo.evsoft.dev">Try live demo <span aria-hidden="true">↗</span></a>
+      <a class="fid-text-link" href="https://github.com/everysoftware/fastid">View on GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="fid-stack">FastAPI <span>/</span> PostgreSQL <span>/</span> Redis <span>/</span> Docker</div>
+    <figure class="fid-product">
+      <div class="fid-window-bar"><span class="fid-window-dots" aria-hidden="true">● ● ●</span><span>FastID / Application consent</span><span class="fid-window-status">Your identity. Your choice.</span></div>
+      <img src="{{ 'img/screenshots/consent.png' | url }}" alt="FastID consent screen with separate controls for sharing email, name and offline access" width="1353" height="935" fetchpriority="high">
+      <figcaption>Real product, real control. Optional permissions start unchecked.</figcaption>
+    </figure>
+  </section>
+
+  <section class="fid-wrap fid-section" aria-labelledby="identity-title">
+    <div class="fid-section-intro"><p class="fid-eyebrow">A COMPLETE IDENTITY EXPERIENCE</p><h2 id="identity-title">Build your product.<br>Let FastID handle the sign-in.</h2><p>From the first login to account recovery, bring the identity flows your applications need together in one place.</p></div>
+    <div class="fid-capabilities">
+      <article><span class="fid-index">01 / CONNECT</span><h3>One integration, many applications</h3><p>Authorization Code with PKCE S256, OIDC discovery, JWKS and refresh tokens. Inspect the complete flow in the interactive Playground.</p><a href="https://fastid-playground.evsoft.dev">Explore the Playground <span aria-hidden="true">↗</span></a></article>
+      <article><span class="fid-index">02 / EMPOWER</span><h3>An account that belongs to the user</h3><p>Profiles, connected providers, email and password changes, recovery and account deletion. English and Russian interfaces included.</p><a href="{{ 'tutorial/accounts/' | url }}">Explore account management <span aria-hidden="true">→</span></a></article>
+      <article><span class="fid-index">03 / OPERATE</span><h3>Your service, your rules</h3><p>Configure branding and providers, edit notifications, deliver signed webhooks and connect Prometheus metrics and OpenTelemetry traces.</p><a href="{{ 'tutorial/configuration/' | url }}">Explore configuration <span aria-hidden="true">→</span></a></article>
+    </div>
+  </section>
+
+  <section class="fid-admin-section">
+    <div class="fid-wrap fid-admin-grid">
+      <div><p class="fid-eyebrow">BUILT FOR THE PEOPLE RUNNING IT</p><h2>A workspace for<br>your identity service.</h2><p>Manage users, OAuth clients and social providers in one administration interface. Register an application, rotate its secret, inspect deliveries and review model change history.</p><a class="fid-text-link" href="{{ 'tutorial/admin/' | url }}">Meet the admin workspace <span aria-hidden="true">→</span></a><div class="fid-provider-list"><span>Google</span><span>Yandex</span><span>VK</span><span>Telegram</span><small>Social providers, enabled on your terms.</small></div></div>
+      <figure class="fid-admin-image"><img src="{{ 'img/screenshots/admin.png' | url }}" alt="FastID administration workspace showing the user list and navigation to applications, providers and tools" width="1353" height="935" loading="lazy"></figure>
+    </div>
+  </section>
+
+  <section class="fid-wrap fid-section fid-performance" aria-labelledby="performance-title">
+    <div class="fid-section-intro"><p class="fid-eyebrow">MEASURED, WITH CONTEXT</p><h2 id="performance-title">Small footprint.<br>Visible performance.</h2><p>Published measurements for OAuth machine-to-machine token issuance. Read the results, configuration and limitations before sizing your deployment.</p></div>
+    <div class="fid-benchmark">
+      <div class="fid-bench-summary"><span class="fid-index">FASTID · 1 CPU QUOTA</span><strong>3,803<span>successful requests / sec</span></strong><p>One included trial. HS256 access tokens, 2,000 concurrent clients, no think time.</p><a class="fid-text-link" href="{{ 'performance/' | url }}">Read the benchmark <span aria-hidden="true">→</span></a></div>
+      <div class="fid-chart" role="img" aria-label="Successful requests per second by CPU quota. At 1 CPU: FastID 3803, Keycloak 705. At 4 CPUs: FastID 10706, Keycloak 12739. At 8 CPUs: FastID 11187, Keycloak 14385. FastID has one, two and one trials; Keycloak has three, two and one trials.">
+        <div class="fid-chart-heading"><strong>Successful requests / sec</strong><span><i class="fid-key-fastid"></i> FastID <i class="fid-key-keycloak"></i> Keycloak</span></div>
+        <div class="fid-chart-group"><span>1 CPU <small>n = 1 / 3</small></span><div><div class="fid-bar fid-bar-fastid" style="--bar:26.44%"><b>3,803</b></div><div class="fid-bar fid-bar-keycloak" style="--bar:4.9%"><b>705</b></div></div></div>
+        <div class="fid-chart-group"><span>4 CPU <small>n = 2</small></span><div><div class="fid-bar fid-bar-fastid" style="--bar:74.42%"><b>10,706</b></div><div class="fid-bar fid-bar-keycloak" style="--bar:88.56%"><b>12,739</b></div></div></div>
+        <div class="fid-chart-group"><span>8 CPU <small>n = 1</small></span><div><div class="fid-bar fid-bar-fastid" style="--bar:77.77%"><b>11,187</b></div><div class="fid-bar fid-bar-keycloak" style="--bar:100%"><b>14,385</b></div></div></div>
+      </div>
+    </div>
+    <p class="fid-bench-note">December 4, 2026 · local ARM64 Docker on macOS · 4 GiB IAM memory limit · 120 s warmup, 60 s measurement. Fixed-concurrency observations, not maximum capacity or interactive-login results. Native token claims and response work differ. <a href="{{ 'performance/#evidence' | url }}">Sources and full comparison</a>. Chart sample counts are FastID / Keycloak.</p>
+  </section>
+
+  <section class="fid-wrap fid-architecture" aria-labelledby="architecture-title">
+    <div><p class="fid-eyebrow">A STACK YOU CAN UNDERSTAND</p><h2 id="architecture-title">Self-hosted.<br>Open from end to end.</h2><p>A FastAPI service, server-rendered account pages, PostgreSQL persistence and Redis for temporary state. Read the source, adapt the templates and run it with Docker Compose.</p><a class="fid-text-link" href="{{ 'overview/' | url }}">See what is included <span aria-hidden="true">→</span></a></div>
+    <div class="fid-flow" aria-label="Applications connect to FastID using OAuth and OIDC. FastID uses PostgreSQL for persistence and Redis for temporary state."><div class="fid-flow-apps"><span>Web app</span><span>Mobile app</span><span>Backend</span></div><div class="fid-flow-protocol">OAuth 2.0 / OpenID Connect ↓</div><div class="fid-flow-core"><img src="{{ 'img/favicon.png' | url }}" alt="" width="38" height="38"><strong>FastID</strong><span>Identity &amp; accounts</span></div><div class="fid-flow-protocol">↓</div><div class="fid-flow-storage"><span>PostgreSQL<small>Persistent data</small></span><span>Redis<small>Temporary state</small></span></div></div>
+  </section>
+
+  <section class="fid-bottom"><div class="fid-wrap"><p class="fid-eyebrow">MAKE IT YOURS</p><h2>Your next sign-in starts here.</h2><p>Run the service, connect your first client, and follow the full OAuth flow.</p><div class="fid-actions"><a class="fid-button fid-button-primary" href="{{ 'tutorial/setup/' | url }}">Run FastID <span aria-hidden="true">↗</span></a><a class="fid-button" href="{{ 'tutorial/get_started/' | url }}">Connect an application <span aria-hidden="true">→</span></a></div></div></section>
+</div>
+{% endblock %}
+{% block footer %}{{ super() }}{% endblock %}

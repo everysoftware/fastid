@@ -1,41 +1,65 @@
 # Run FastID
 
-## Local Compose stack
+## Install a release with Compose
 
-Install Docker with Compose and OpenSSL, then clone the source:
+Published images currently target Linux AMD64. Install Docker with Compose, curl and OpenSSL. Choose a published tag from [GitHub Releases](https://github.com/everysoftware/fastid/releases); prereleases have an explicit suffix such as `-rc.1`.
 
 ```bash
-git clone https://github.com/everysoftware/fastid.git
-cd fastid
-mkdir -p certs
-openssl rand -hex 32 > certs/secret.key
-openssl genrsa -out certs/jwt-private.pem 2048
-openssl rsa -in certs/jwt-private.pem -pubout -out certs/jwt-public.pem
-cat > .env <<EOF
-POSTGRES_PASSWORD=$(openssl rand -hex 24)
-REDIS_PASSWORD=$(openssl rand -hex 24)
-FASTID_ADMIN_EMAIL=admin@example.com
-FASTID_ADMIN_PASSWORD=$(openssl rand -hex 24)
-FASTID_PUBLIC_URL=http://localhost:8012
-EOF
-chmod 600 .env certs/*
-docker compose -f compose.yml -f compose-dev.yml up -d --build --wait
+mkdir fastid && cd fastid
+VERSION=v0.1.0-rc.1
+curl -fL "https://github.com/everysoftware/fastid/releases/download/$VERSION/install.sh" -o install.sh
+sh install.sh "$VERSION"
+# Review .env: public URL, administrator email and SMTP settings.
+docker compose pull
+docker compose up -d --wait
 ```
 
-The development override builds this checkout and mounts code, templates and static assets. The base file alone (`docker compose up -d --wait`) runs `everysoftware/fastid:latest`. Both run PostgreSQL, Redis and Mailpit; the FastID entrypoint runs `alembic upgrade head` before serving requests.
+The installer downloads `compose.yaml`, environment examples, key initialization script and `release.json`, verifies `SHA256SUMS`, and generates secrets and signing keys on first installation. Existing `.env` and keys survive upgrades. The Compose file contains immutable FastID and playground image digests: servers do not clone or build source code.
 
-| Service | Local URL or port |
+| Service | Local URL |
 | --- | --- |
 | Account pages | `http://localhost:8012` |
 | Administration | `http://localhost:8012/admin/` |
 | Swagger UI | `http://localhost:8012/api/v1/docs` |
-| Mailpit inbox (development override) | `http://localhost:8025` |
-| PostgreSQL (development override) | `localhost:5412` |
-| Redis (development override) | `localhost:6312` |
+| Mailpit inbox | `http://localhost:8025` |
+| Optional playground | `http://localhost:8742` |
 
-Use the admin credentials from `.env`. An admin login is separate from a user's FastID account. SMTP goes to Mailpit by default in Compose, so local verification codes appear in its inbox.
+Use the admin credentials from `.env`. An admin login is separate from a user's FastID account. SMTP goes to Mailpit by default; configure a real provider before sending email to users. Ports bind to loopback by default; place your HTTPS reverse proxy in front of FastID and set `FASTID_PUBLIC_URL` to its canonical address.
 
-Stop with `docker compose -f compose.yml -f compose-dev.yml down`. PostgreSQL data stays in the `pg_data` volume. The current Compose file does not configure persistent Redis storage: temporary codes, consent requests and cached data can disappear when Redis is recreated. Keys are mounted from `certs/`; keep them stable across restarts.
+PostgreSQL and Redis use persistent named volumes. Keys are mounted from `certs/`; back them up and keep them stable across restarts. Stop services with `docker compose down`; adding `-v` deletes database volumes. Container startup applies database migrations before serving requests.
+
+## Optional OAuth playground
+
+Create an OAuth application in the admin panel and register `http://localhost:8742/callback` as its callback. Then:
+
+```bash
+cp .env.demo.example .env.demo
+chmod 600 .env.demo
+# Set FASTID_DEMO_CLIENT_ID and FASTID_DEMO_CLIENT_SECRET in .env.demo.
+docker compose --profile playground up -d
+```
+
+The playground uses an internal Compose address for server requests while preserving the public issuer and browser URLs. For remote installations, update the provider and callback URLs in `.env.demo` and register the exact public callback in FastID. The playground uses one worker and stores sessions in memory; restarting clears sessions.
+
+## Upgrade and versioning
+
+Back up PostgreSQL, `.env`, `.env.demo` and `certs/`. In the same installation directory, run the installer with the next release tag, review its release notes, then `docker compose pull && docker compose up -d --wait`. The installer replaces release files and environment examples while preserving your actual configuration and keys. Database migrations may require a database restore to roll back; changing the image alone does not undo a migration.
+
+Releases use `vMAJOR.MINOR.PATCH`, with optional prerelease suffixes. Docker tags `MAJOR.MINOR.PATCH` and `MAJOR.MINOR.PATCH-playground` are versioned; only stable releases update the application aliases `MAJOR`, `MAJOR.MINOR` and `latest`. Release assets always use image digests. `release.json` records both image references and the source commit; `SHA256SUMS` covers the downloadable assets.
+
+## Develop with Compose
+
+Source development requires a checkout. Generate local credentials and keys with the same initialization script:
+
+```bash
+git clone https://github.com/everysoftware/fastid.git
+cd fastid
+cp packaging/env.example .env.example
+sh packaging/generate-keys.sh
+docker compose -f compose.yml -f compose-dev.yml up -d --build --wait
+```
+
+The development override builds this checkout and mounts code, templates and static assets. It publishes PostgreSQL on `localhost:5412` and Redis on `localhost:6312`. Use the release bundle for installations that must run published images.
 
 ## Run Python from source
 

@@ -10,7 +10,7 @@ Open `/admin/` and use `FASTID_ADMIN_EMAIL` and `FASTID_ADMIN_PASSWORD`. This is
 
 ## Applications and settings
 
-**Apps** manages name, slug, client credentials, active status, exact redirect URIs and [consent branding](customization.md). Multiple redirect URIs are separated with semicolons. Updating or deleting an application through the admin panel invalidates its client cache.
+**Apps** manages name, slug, client credentials, active status, exact redirect URIs and [consent branding](customization.md). On creation, the slug follows the application name automatically, including Cyrillic transliteration and accent normalization. Editing the slug stops automatic updates; clearing it enables them again. Existing nonempty slugs remain unchanged when renaming an application. Add each exact callback URL in its own row with **Add redirect URI**, and use the remove button to delete a row. Updating or deleting an application through the admin panel invalidates its client cache.
 
 **OAuth Providers** configures Google, Yandex, VK and Telegram credentials and enabled status. Providers are seeded disabled and edited in place. Credentials are database configuration, not provider environment variables.
 
@@ -32,7 +32,7 @@ These tools grant direct access to identity and signed credentials. Restrict the
 
 Open **Settings → App Tools** (`/admin/app-tools`). The Apps list also provides **Generate App Token** and **Rotate Client Secret** actions for a selected application.
 
-- **Register app:** create an OAuth client with a name, unique slug, active status and optional consent branding. FastID generates the client ID and a strong client secret on the server. Separate exact HTTP(S) callback URLs with semicolons; leave callbacks empty for service-only clients. Branding URLs may also be local absolute paths.
+- **Register app:** create an OAuth client with a name, an automatically suggested editable unique slug, active status and optional consent branding. FastID generates the client ID and a strong client secret on the server. Add exact HTTP(S) callback URLs with **Add redirect URI** and remove individual rows as needed; leave callbacks empty for service-only clients. Branding URLs may also be local absolute paths.
 - **Generate app token:** issue a signed Client Credentials access JWT for an active application. Choose a lifetime of 60 seconds–30 days and optional space-separated scopes. The `sub` claim is the application's database ID, matching the Client Credentials grant. These tokens do not represent users and cannot be used for `/userinfo` or account management. The page shows the signed token, header and claims.
 - **Rotate client secret:** select an application and explicitly confirm replacement. The client ID, callbacks and branding remain unchanged. The previous secret stops authenticating immediately, including cached client lookups; copy the replacement into the application's server configuration. Already issued JWTs remain valid until expiration. Rotating the Playground secret also requires updating the demo configuration.
 

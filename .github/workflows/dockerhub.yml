@@ -1,56 +1,147 @@
-name: Push to Docker Hub
+name: Publish release
 
 on:
-  workflow_run:
-    workflows: [Run all tests]
-    types: [completed]
-    branches: [master]
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'SemVer release tag, e.g. v0.1.0 or v0.1.0-rc.1'
+        required: true
+        type: string
 
-env:
-  IMAGE_NAME: ${{ github.repository }}
+permissions:
+  contents: read
+
+concurrency:
+  group: fastid-release
+  cancel-in-progress: false
 
 jobs:
-  build-and-push:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+  publish:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
-
+      contents: write
+      actions: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
         with:
-          driver: docker-container
-
-      - name: Log in to Docker Hub
-        uses: docker/login-action@v3
+          python-version: '3.12'
+      - name: Validate trusted tested revision and unused release
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED_TAG: ${{ inputs.version || github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=$(python packaging/release.py "$REQUESTED_TAG")
+          git fetch origin master
+          # Stable releases must come from master. Trusted prerelease tags can test a PR.
+          if [[ "$version" != *-* ]]; then
+            git merge-base --is-ancestor HEAD origin/master
+          fi
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs?head_sha=$GITHUB_SHA&status=success" \
+            --jq "[.workflow_runs[] | select(.head_repository.full_name == \"$GITHUB_REPOSITORY\")] | length")
+          test "$runs" -gt 0
+          if gh release view "$REQUESTED_TAG" >/dev/null 2>&1; then
+            echo 'Release already exists; version tags are immutable.' >&2
+            exit 1
+          fi
+          if git rev-parse "refs/tags/$REQUESTED_TAG" >/dev/null 2>&1; then
+            test "$(git rev-list -n 1 "$REQUESTED_TAG")" = "$GITHUB_SHA"
+          else
+            git tag "$REQUESTED_TAG" "$GITHUB_SHA"
+            git push origin "refs/tags/$REQUESTED_TAG"
+          fi
+          echo "tag=$REQUESTED_TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == *-* ]]; then
+            echo 'prerelease=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'prerelease=false' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Extract metadata (tags, labels) for Docker
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.IMAGE_NAME }}
-          tags: |
-            type=raw,value=sha-${{ github.event.workflow_run.head_sha }}
-            type=ref,event=branch
-            type=raw,value=latest,enable=${{ github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/') }}
-            type=semver,pattern={{version}}
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v5
+      - name: Refuse overwriting immutable version images
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          for tag in "$VERSION" "$VERSION-playground"; do
+            if docker buildx imagetools inspect "everysoftware/fastid:$tag" >/dev/null 2>&1; then
+              echo "Image tag $tag already exists; choose a new version." >&2
+              exit 1
+            fi
+          done
+      - uses: docker/build-push-action@v6
+        id: app
         with:
           context: .
-          file: ./docker/Dockerfile
+          file: docker/Dockerfile
+          target: prod
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          tags: everysoftware/fastid:${{ steps.version.outputs.version }}
+          labels: |
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          cache-from: type=gha,scope=prod
+          cache-to: type=gha,mode=max,scope=prod
+      - uses: docker/build-push-action@v6
+        id: demo
+        with:
+          context: .
+          file: docker/Dockerfile
+          target: demo
+          push: true
+          tags: everysoftware/fastid:${{ steps.version.outputs.version }}-playground
+          labels: |
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha,scope=demo
+          cache-to: type=gha,mode=max,scope=demo
+      - name: Package immutable Compose distribution
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          APP_DIGEST: ${{ steps.app.outputs.digest }}
+          DEMO_DIGEST: ${{ steps.demo.outputs.digest }}
+        run: |
+          python packaging/release.py "$TAG" --revision "$GITHUB_SHA" \
+            --app-digest "$APP_DIGEST" --demo-digest "$DEMO_DIGEST"
+      - name: Publish GitHub release with verified assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          args=(--verify-tag --generate-notes --title "FastID $TAG")
+          if [ "$PRERELEASE" = true ]; then args+=(--prerelease --latest=false); fi
+          gh release create "$TAG" "${args[@]}" dist/release/* dist/release/.env.example dist/release/.env.demo.example
+      - name: Update stable image aliases
+        if: steps.version.outputs.prerelease == 'false'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          DIGEST: ${{ steps.app.outputs.digest }}
+        run: |
+          major=${VERSION%%.*}
+          minor=${VERSION%.*}
+          docker buildx imagetools create --tag everysoftware/fastid:latest \
+            --tag "everysoftware/fastid:$major" --tag "everysoftware/fastid:$minor" \
+            "everysoftware/fastid@$DIGEST"
+
+  deploy:
+    needs: publish
+    if: needs.publish.outputs.prerelease == 'false'
+    uses: ./.github/workflows/deploy.yml
+    with:
+      version: ${{ needs.publish.outputs.tag }}
+    secrets: inherit  # pragma: allowlist secret

@@ -1,10 +1,17 @@
-name: Deploy
+name: Deploy release
 
 on:
-  workflow_run:
-    workflows: [Run all tests]
-    types: [completed]
-    branches: [master]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Existing GitHub release tag, e.g. v0.1.0'
+        type: string
+        required: true
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -15,19 +22,26 @@ concurrency:
 
 jobs:
   deploy:
-    if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_repository.full_name == github.repository &&
-      github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - name: Deploy exact tested revision
+      - name: Validate published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.-]+)?$ ]]
+          test "$(gh release view "$VERSION" --json isDraft --jq .isDraft)" = false
+          gh release download "$VERSION" --pattern release.json --pattern SHA256SUMS
+          grep '  release.json$' SHA256SUMS | sha256sum -c -
+          test "$(jq -r .tag release.json)" = "$VERSION"
+      - name: Deploy published Compose bundle
         env:
           DEPLOY_KEY: ${{ secrets.HOMELAB_DEPLOY_KEY }}
           KNOWN_HOSTS: ${{ secrets.HOMELAB_KNOWN_HOSTS }}
           DEPLOY_HOST: ${{ secrets.HOMELAB_HOST }}
-          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+          VERSION: ${{ inputs.version }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
@@ -35,4 +49,4 @@ jobs:
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes \
             -o StrictHostKeyChecking=yes -o ConnectTimeout=30 \
-            "root@$DEPLOY_HOST" "deploy $RELEASE_SHA"
+            "root@$DEPLOY_HOST" "release $VERSION"
