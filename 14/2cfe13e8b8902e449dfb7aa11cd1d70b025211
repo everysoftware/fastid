@@ -1,0 +1,18 @@
+.github/workflows/docs.yml
+  h_529fe6ff27bd38 35
+.github/workflows/smokeshow.yml
+  h_529fe6ff27bd38 21
+.github/workflows/test.yml
+  h_529fe6ff27bd38 50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "142cfe13e8b8902e449dfb7aa11cd1d70b025211",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
