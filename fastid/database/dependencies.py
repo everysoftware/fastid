@@ -29,6 +29,7 @@ pool_size, max_overflow = db_settings.pool_limits
 engine = create_async_engine(
     db_settings.url,
     echo=db_settings.echo,
+    hide_parameters=True,
     pool_size=pool_size,
     max_overflow=max_overflow,
     pool_recycle=db_settings.pool_recycle,

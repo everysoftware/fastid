@@ -1,134 +1,87 @@
 <p align="center">
-    <a href="https://github.com/everysoftware/fastid"><img src="https://raw.githubusercontent.com/everysoftware/fastid/master/img/logo_text.png" alt="FastID"></a>
-</p>
-<p align="center">
-    <em>FastID authentication platform, high security, lightning fast, easy-to-use, customizable.</em>
+  <img src="img/logo_text.png" alt="FastID" width="300">
 </p>
 
-<p align="center">
-    <a href="https://github.com/everysoftware/fastid/actions/workflows/test.yml" target="_blank">
-        <img src="https://github.com/everysoftware/fastid/actions/workflows/test.yml/badge.svg" alt="Test">
-    </a>
-    <a href="https://coverage-badge.samuelcolvin.workers.dev/redirect/everysoftware/fastid" target="_blank">
-        <img src="https://coverage-badge.samuelcolvin.workers.dev/everysoftware/fastid.svg" alt="Coverage">
-    </a>
-    <a href="https://github.com/everysoftware/fastid/actions/workflows/codeql.yml" target="_blank">
-        <img src="https://github.com/everysoftware/fastid/actions/workflows/codeql.yml/badge.svg" alt="CodeQL">
-    </a>
-    <a href="https://github.com/everysoftware/fastid/actions/workflows/test.yml" target="_blank">
-        <img src="https://img.shields.io/github/actions/workflow/status/everysoftware/fastid/test.yml?label=Bandit+Scan" alt="Bandit">
-    </a>
-    <a href="https://img.shields.io/github/license/everysoftware/fastid.png" target="_blank">
-        <img src="https://img.shields.io/github/license/everysoftware/fastid.png" alt="License">
-    </a>
-</p>
+# One account for your applications
 
----
+FastID is a self-hosted authentication service built with FastAPI, SQLAlchemy, PostgreSQL and Redis. Give your applications an OAuth login flow and your users a dedicated place to manage their identity.
 
-**Live Demo:** [https://fastid.evsoft.dev](https://fastid.evsoft.dev)
+[Try FastID](https://fastid.evsoft.dev) · [OAuth demo](https://fastid-demo.evsoft.dev) · [Documentation](https://everysoftware.github.io/fastid/) · [Source](https://github.com/everysoftware/fastid)
 
-**Documentation:** [https://everysoftware.github.io/fastid](https://everysoftware.github.io/fastid)
+![FastID sign in](docs/docs/img/screenshots/login.png)
 
-**Source Code:** [https://github.com/everysoftware/fastid](https://github.com/everysoftware/fastid)
+## What FastID includes
 
----
+- **OAuth and OpenID Connect:** Authorization Code with PKCE S256, explicit consent, selective email/name sharing, refresh tokens, discovery and RSA public keys through JWKS. The token API also implements password and client credentials grants.
+- **Account pages:** registration, email/password login, recovery, profile names and photo, email/password changes, connected providers and account deletion. Sensitive account changes use OTP verification.
+- **Social login:** Google, Yandex, VK and Telegram, enabled and configured in the admin panel.
+- **An administration workspace:** users, OAuth applications, connected accounts, notification templates, webhooks, delivery records and version history. User Tools can create users, generate signed tokens and impersonate active accounts.
+- **Application identity on consent:** name, logo, description, callback destination and links to the application's homepage, privacy policy and terms.
+- **English and Russian interfaces:** language selection, remembered preference and browser-language detection.
+- **Notifications and integrations:** SMTP and Telegram messages, editable templates and signed webhooks for account events.
+- **Operations:** health endpoints, Prometheus metrics, OpenTelemetry traces and correlated logs. Branding, public URL and legal-page settings are configurable.
 
-## Features
+![Profile](docs/docs/img/screenshots/profile.png)
 
-* **Secure**: Reliable authentication without exposing user credentials to the clients (thanks
-  to [OAuth 2.0](https://oauth.net/) and [OpenID Connect](https://openid.net/)).
-* **Fast**: Powered by [FastAPI](https://fastapi.tiangolo.com/) (one of the fastest Python web frameworks
-  available)
-  and [SQLAlchemy](https://www.sqlalchemy.org/).
-* **Easy-to-use**: Comes with an admin dashboard to manage users and applications. Built-in user profile pages for
-  account management.
-* **Quickly start**: Supports sign up with Google, Yandex, etc. Advanced integration with Telegram.
-* **In touch with users**: Greets users after registration and verifies their actions via OTP.
-* **Customizable**: Changes the appearance with custom templates for pages and email messages. Functionality can be
-  extended with plugins.
-* **Observable**: Monitor the platform's performance with 3 pills of observability: logging, metrics and tracing
-  complied. Fully compatible with [OpenTelemetry](https://opentelemetry.io/).
+## Run locally
 
-## Installation
-
-### Download the Compose file
+You need Docker with Compose and OpenSSL. Clone the repository, create local secrets, and start the development Compose stack:
 
 ```bash
-wget https://raw.githubusercontent.com/everysoftware/fastid/refs/heads/master/compose.yml
-```
-
-### Generate keys
-
-```bash
-mkdir certs
-openssl rand -base64 32 > certs/secret.key
+git clone https://github.com/everysoftware/fastid.git
+cd fastid
+mkdir -p certs
+openssl rand -hex 32 > certs/secret.key
 openssl genrsa -out certs/jwt-private.pem 2048
 openssl rsa -in certs/jwt-private.pem -pubout -out certs/jwt-public.pem
-```
-
-### Set environment variables
-
-Create a `.env` file with the following content:
-
-```text
-POSTGRES_PASSWORD=YOUR_POSTGRES_PASSWORD
-REDIS_PASSWORD=YOUR_REDIS_PASSWORD
-```
-
-You can generate strong random passwords using the following command:
-
-```bash
-cat > .env << EOF
-POSTGRES_PASSWORD=$(openssl rand -base64 32 | tr -d '\n')
-REDIS_PASSWORD=$(openssl rand -base64 32 | tr -d '\n')
+cat > .env <<EOF
+POSTGRES_PASSWORD=$(openssl rand -hex 24)
+REDIS_PASSWORD=$(openssl rand -hex 24)
+FASTID_ADMIN_EMAIL=admin@example.com
+FASTID_ADMIN_PASSWORD=$(openssl rand -hex 24)
+FASTID_PUBLIC_URL=http://localhost:8012
 EOF
+chmod 600 .env certs/*
+docker compose -f compose.yml -f compose-dev.yml up -d --build --wait
 ```
 
-### Install and start FastID
+Open [FastID](http://localhost:8012), the [admin panel](http://localhost:8012/admin/) and [API reference](http://localhost:8012/api/v1/docs). Use the admin credentials from `.env`. Local notification email is captured in [Mailpit](http://localhost:8025). The container applies database migrations on startup.
+
+For the published image, `docker compose up -d --wait` uses the base Compose file. See the [setup guide](https://everysoftware.github.io/fastid/tutorial/setup/) for source execution, configuration and storage details.
+
+## Connect an application
+
+Create an app under **Admin → Settings → Apps** and register its exact callback URL. For the interactive demo, use `http://localhost:8742/callback`. Copy the app's client ID and secret into `.env.demo`:
 
 ```bash
-docker compose up -d --build --wait
-```
-
-### Access FastID
-
-FastID is available at [http://localhost:8012](http://localhost:8012):
-
-![Sign In](img/signin.png)
-![Profile](img/profile1.png)
-![Connections](img/profile2.png)
-
-Admin panel is available at: [http://localhost:8012/admin/](http://localhost:8012/admin/):
-
-![Admin Login](img/admin_login.png)
-![Admin Users](img/admin_users.png)
-
-## Get Started
-
-Start FastID and create an OAuth application in the [admin panel](http://localhost:8012/admin/app/create).
-Set its redirect URI to `http://localhost:8742/callback`.
-
-### Interactive demo
-
-Explore the complete login flow, granular consent, userinfo, tokens, refresh and OIDC discovery in a standalone demo:
-
-```bash
+poetry install
 cp examples/demo/.env.example .env.demo
 chmod 600 .env.demo
 # Set FASTID_DEMO_CLIENT_ID and FASTID_DEMO_CLIENT_SECRET in .env.demo
-.venv/bin/uvicorn examples.demo.app:app --host localhost --port 8742
+poetry run uvicorn examples.demo.app:app --host localhost --port 8742
 ```
 
-Open [http://localhost:8742](http://localhost:8742). Request email, name or offline access, then choose which
-permissions to grant on FastID's consent screen. The dashboard compares requested and granted scopes, verifies
-ID tokens using JWKS, and lets you refresh tokens and reload userinfo.
+Open [the local demo](http://localhost:8742). Request optional permissions and choose which ones to allow in FastID. The demo compares requested and granted scopes, fetches userinfo, verifies ID tokens through JWKS, refreshes tokens and displays discovery and session diagnostics.
 
-The demo keeps tokens on its server and stores only an opaque session ID in the browser cookie. It is intended for
-local use with one worker; restarting clears its in-memory sessions. Logging out of the demo does not revoke tokens
-or end the FastID session.
+![Application consent](docs/docs/img/screenshots/consent.png)
+![Interactive OAuth demo](docs/docs/img/screenshots/demo.png)
 
-See the [examples guide](examples/README.md) for setup and scenarios. Minimal integrations live in
-[`examples/basic/`](examples/basic/): HTTPX and FastLink examples both demonstrate state validation and PKCE.
-The original `examples/httpx.py` and `examples/fastlink.py` entry points remain available.
+`openid` shares an identifier. `email` and `name` add the corresponding fields; `offline_access` permits refresh tokens. Optional permissions start unchecked on the consent page. Read the returned `scope` and handle missing optional data. Delegated OAuth tokens cannot manage the user's FastID account or photo.
 
-**Made with ❤️**
+The demo keeps tokens in process memory and uses an opaque browser session cookie. Run one worker. Restarting clears demo sessions; demo logout does not revoke tokens or end the FastID session. The minimal [HTTPX and FastLink examples](examples/basic/) demonstrate state validation and PKCE. See the [examples guide](examples/README.md) for all scenarios.
+
+## Manage and customize
+
+![Administration](docs/docs/img/screenshots/admin.png)
+
+Configure providers and application identity in the admin panel. Change notification templates in the database, page templates in `templates/pages/`, and assets in `static/`. Deployment-wide branding uses `FASTID_BRANDING_*`; the user interface supports `en` and `ru` through `FASTID_DEFAULT_LOCALE` and the language selector.
+
+FastID serves its own `/terms` and `/privacy` pages separately from each client's documents. They are marked as drafts by default: configure the operator, contact and policy content for your installation before publishing them.
+
+Learn more: [account management](https://everysoftware.github.io/fastid/tutorial/accounts/) · [OAuth integration](https://everysoftware.github.io/fastid/tutorial/oauth/) · [configuration](https://everysoftware.github.io/fastid/tutorial/configuration/) · [security boundaries](https://everysoftware.github.io/fastid/tutorial/security/).
+
+## Development
+
+Python 3.12+ and Poetry are required for source development. Install dependencies with `poetry install`, then install Git hooks with `poetry run pre-commit install --hook-type pre-commit --hook-type pre-push`. Before committing or pushing, run `poetry run mypy .`, `poetry run pre-commit run --all-files` and `poetry run pytest . -m "not slow"`. Build this documentation with `poetry run mkdocs build --strict -f docs/mkdocs.yml`. See the [setup guide](https://everysoftware.github.io/fastid/tutorial/setup/) before running the server outside Compose.
+
+Licensed under [MIT](LICENSE).

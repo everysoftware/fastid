@@ -208,6 +208,9 @@ class OAuth2Callback(BaseModel):
     """
 
     def get_url(self) -> str:
+        if self.redirect_uri is None:
+            message = "Callback redirect URI is required to build a URL"
+            raise ValueError(message)
         parts = urlsplit(self.redirect_uri)
         values = self.model_dump(mode="json", exclude_none=True, exclude={"redirect_uri"})
         return urlunsplit(

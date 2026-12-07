@@ -83,14 +83,14 @@
             <div class="mb-3">
               <div class="fid-label-row">
                 <label class="form-label required-label" for="reg-password">{{ _("Password") }}</label>
-                <button type="button" class="fid-link-btn" data-generate-password="reg-password,reg-confirm-password">
+                <button type="button" class="fid-link-btn" data-generate-password="reg-password,reg-confirm-password"> <!-- pragma: allowlist secret -->
                   <i class="fa-solid fa-wand-magic-sparkles"></i> {{ _("Generate strong") }}
                 </button>
               </div>
               <div class="fid-password-field">
                 <input id="reg-password" name="password" type="password" class="form-control"
                   placeholder="{{ _('Plaintext password') }}" autocomplete="new-password" required>
-                <button type="button" class="fid-password-toggle" data-toggle-password="reg-password" aria-label="{{ _('Show password') }}">
+                <button type="button" class="fid-password-toggle" data-toggle-password="reg-password" aria-label="{{ _('Show password') }}"> <!-- pragma: allowlist secret -->
                   <i class="fa-regular fa-eye"></i>
                 </button>
               </div>
@@ -100,7 +100,7 @@
               <div class="fid-password-field">
                 <input id="reg-confirm-password" name="confirm_password" type="password" class="form-control"
                   placeholder="{{ _('Repeat password') }}" autocomplete="new-password" required>
-                <button type="button" class="fid-password-toggle" data-toggle-password="reg-confirm-password" aria-label="{{ _('Show password') }}">
+                <button type="button" class="fid-password-toggle" data-toggle-password="reg-confirm-password" aria-label="{{ _('Show password') }}"> <!-- pragma: allowlist secret -->
                   <i class="fa-regular fa-eye"></i>
                 </button>
               </div>

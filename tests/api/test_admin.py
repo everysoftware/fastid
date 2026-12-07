@@ -95,7 +95,7 @@ async def test_admin_dashboard_and_user_create_hashes_password(
             "first_name": "Alice",
             "last_name": "AdminForm",
             "email": "alice.adminform@example.com",
-            "password": "PlainPassword123!",
+            "password": "PlainPassword123!",  # pragma: allowlist secret
             "is_active": "y",
             "is_verified": "y",
             "save": "Save",
@@ -107,7 +107,7 @@ async def test_admin_dashboard_and_user_create_hashes_password(
     async with session_factory() as session:
         user = (await session.execute(select(User).where(User.email == "alice.adminform@example.com"))).scalar_one()
         assert user.hashed_password is not None
-        assert user.hashed_password != "PlainPassword123!"  # noqa: S105
+        assert user.hashed_password != "PlainPassword123!"  # noqa: S105  # pragma: allowlist secret
         await user.verify_password("PlainPassword123!")
         original_hash = user.hashed_password
         user_id = user.id
@@ -159,8 +159,8 @@ async def test_user_tools_register_and_token_generation(
             "first_name": "Bob",
             "last_name": "Builder",
             "email": "bob.tools@example.com",
-            "password": "SuperSecretPassword!9",
-            "confirm_password": "SuperSecretPassword!9",
+            "password": "SuperSecretPassword!9",  # pragma: allowlist secret
+            "confirm_password": "SuperSecretPassword!9",  # pragma: allowlist secret
             "is_active": "on",
             "is_verified": "on",
         },

@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, a
 from fastid.api.app import api_app
 from fastid.cache.config import redis_settings
 from fastid.cache.dependencies import get_cache
-from fastid.cache.storage import CacheStorage, RedisStorage
+from fastid.cache.storage import RedisStorage
 from fastid.core.app import core_app
 from fastid.core.dependencies import log_provider
 from fastid.database.dependencies import get_uow_raw
@@ -153,6 +153,6 @@ async def redis_client() -> AsyncIterator[Redis]:
 
 
 @pytest.fixture
-async def cache(redis_client: Redis) -> AsyncIterator[CacheStorage]:
+async def cache(redis_client: Redis) -> AsyncIterator[RedisStorage]:
     yield RedisStorage(redis_client, key=redis_settings.major_key)
     await test_redis.flushdb()

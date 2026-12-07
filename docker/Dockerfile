@@ -32,7 +32,7 @@ COPY ./poetry.lock ./pyproject.toml ./
 
 RUN poetry self add poetry-plugin-export
 RUN poetry install --only main --no-root
-RUN poetry export --without-hashes --without dev -f requirements.txt -o requirements.txt
+RUN poetry export --without-hashes --only main -f requirements.txt -o requirements.txt
 
 #
 # Stage: dev
@@ -83,3 +83,11 @@ COPY ./gunicorn.conf.py ./gunicorn.conf.py
 COPY ./docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 ENTRYPOINT ["/entrypoint.sh"]
+
+# Demo uses one worker because OAuth sessions are stored in memory.
+FROM prod AS demo
+COPY ./examples ./examples
+ENTRYPOINT ["python", "-m", "uvicorn", "examples.demo.app:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--proxy-headers", "--forwarded-allow-ips", "*"]
+
+# Keep the default target compatible with existing production builds.
+FROM prod AS production

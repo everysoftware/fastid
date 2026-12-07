@@ -1,0 +1,51 @@
+services:
+  fastid-app:
+    image: fastid-local:${FASTID_RELEASE:?Set FASTID_RELEASE}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      FASTID_DB_ECHO: "false"
+      FASTID_DEBUG: "false"
+      FASTID_PUBLIC_URL: https://fastid.evsoft.dev
+      FASTID_GUNICORN_WORKERS: "2"
+    ports: ["127.0.0.1:8012:8000"]
+    volumes: ["./certs:/opt/fastid/certs:ro"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/readiness', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 12
+      start_period: 40s
+    networks: [platform, observability]
+    logging: &logging
+      driver: json-file
+      options: {max-size: "10m", max-file: "3"}
+    labels:
+      evsoft.observability.enabled: "true"
+      evsoft.observability.project: fastid
+      evsoft.observability.service: fastid-app
+      evsoft.observability.environment: prod
+      evsoft.observability.metrics.enabled: "true"
+      evsoft.observability.metrics.port: "8000"
+      evsoft.observability.metrics.path: /metrics
+      evsoft.observability.health.enabled: "true"
+      evsoft.observability.health.scheme: http
+      evsoft.observability.health.port: "8000"
+      evsoft.observability.health.path: /readiness
+  fastid-demo:
+    image: fastid-demo-local:${FASTID_RELEASE:?Set FASTID_RELEASE}
+    restart: unless-stopped
+    env_file: .env.demo
+    ports: ["127.0.0.1:8742:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/', timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 6
+    networks: [platform]
+    logging: *logging
+networks:
+  platform:
+    external: true
+  observability:
+    external: true

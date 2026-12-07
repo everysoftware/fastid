@@ -1,27 +1,30 @@
-# Overview
+# What you can do with FastID
 
-## User Pages
+## Sign in and manage an account
 
-![Sign In](img/signin.png)
-![Sign Up](img/signup.png)
-![Profile](img/profile1.png)
-![Profile](img/profile2.png)
-![Action Confirmation](img/verify_action.png)
-![Change Password](img/change_password.png)
-![Change Email](img/change_email.png)
-![Delete Account](img/delete_account.png)
-![Restore Account](img/restore_account.png)
+Use email/password registration and login, or enable Google, Yandex, VK and Telegram. The account menu separates **Profile** (name and photo) from **Settings** (email, password, connected services and deletion). Recovery and sensitive changes use verification codes delivered through configured channels.
 
-## Admin Dashboard
+![Profile](img/screenshots/profile.png)
+![Settings](img/screenshots/settings.png)
 
-![Admin Login](img/admin_login.png)
-![Admin Apps](img/admin_apps.png)
-![Admin Users](img/admin_users.png)
-![Admin OAuth Accounts](img/admin_oauth_accounts.png)
-![Admin Create App](img/admin_create_app.png)
-![Admin View App](img/admin_view_app.png)
+The interface supports English and Russian. Language selection persists in a cookie; browser language provides an initial preference. See [account management](tutorial/accounts.md).
 
-## API Docs
+## Connect applications with user consent
 
-![API Docs](img/api_docs.png)
-![API Docs](img/api_request.png)
+Authorization Code login supports PKCE S256. Consent identifies the requesting application and destination, links to its policies, and lets the user grant optional email, name and offline access separately. Discovery and JWKS support ID token validation.
+
+![Consent](img/screenshots/consent.png)
+
+The [interactive demo](tutorial/get_started.md) shows the whole round trip, granted permissions, userinfo, token verification, refresh and diagnostics. The token API also provides password and client credentials grants; see [their distinct purposes and limits](tutorial/oauth.md).
+
+## Administer the service
+
+Manage users, connected accounts, OAuth applications and providers. Edit email and Telegram templates, configure signed account-event webhooks, inspect delivery records and view model version history. User Tools supports account creation, token generation and browser impersonation.
+
+![Admin workspace](img/screenshots/admin.png)
+
+See [administration](tutorial/admin.md), [notifications](tutorial/notifications.md) and [webhooks](tutorial/webhooks.md).
+
+## Make it yours and operate it
+
+Configure deployment branding and client-specific consent branding, customize Jinja templates and static assets, and publish deployment-specific terms and privacy pages. Prometheus metrics and OpenTelemetry traces integrate with external monitoring systems. [Configuration](tutorial/configuration.md), [customization](tutorial/customization.md), [security](tutorial/security.md) and [observability](tutorial/observability.md) describe these features and their boundaries.

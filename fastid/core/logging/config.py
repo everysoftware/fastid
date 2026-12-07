@@ -48,7 +48,7 @@ config_dict = {
     },
     "loggers": {
         "sqlalchemy.engine": {
-            "level": "INFO",
+            "level": "WARNING",
             "handlers": ["instrumented"],
             "propagate": False,
         },

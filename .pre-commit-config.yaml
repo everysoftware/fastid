@@ -6,9 +6,6 @@
 # pre-commit install && pre-commit install -t pre-push
 # pre-commit run --all-files
 #
-# To Skip Checks:
-#
-# git commit --no-verify
 
 default_stages: [pre-commit, pre-merge-commit]
 default_language_version:
@@ -45,7 +42,9 @@ repos:
         name: Linter
         stages: [pre-commit, pre-merge-commit, manual]
         language: system
-        entry: make lint
+        entry: make lint-check
+        pass_filenames: false
+        always_run: true
 
   - repo: local
     hooks:
@@ -53,6 +52,9 @@ repos:
         name: Static analysis
         language: system
         entry: make static
+        stages: [pre-commit, pre-merge-commit, pre-push, manual]
+        pass_filenames: false
+        always_run: true
 
   - repo: https://github.com/Yelp/detect-secrets
     rev: v1.5.0

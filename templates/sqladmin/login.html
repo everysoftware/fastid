@@ -32,7 +32,7 @@
         <input id="admin-password" name="password" type="password"
           class="form-control form-control-lg {% if error %}is-invalid{% endif %}"
           placeholder="{{ _('Enter password') }}" autocomplete="current-password" required>
-        <button type="button" class="fid-password-toggle" data-toggle-password="admin-password" aria-label="{{ _('Show password') }}">
+        <button type="button" class="fid-password-toggle" data-toggle-password="admin-password" aria-label="{{ _('Show password') }}"> <!-- pragma: allowlist secret -->
           <i class="fa-regular fa-eye"></i>
         </button>
       </div>

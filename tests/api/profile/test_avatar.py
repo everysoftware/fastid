@@ -66,6 +66,7 @@ async def test_avatar_rejects_cross_origin(client: AsyncClient, user_token: Toke
 
 
 async def test_account_pages_split(frontend_client: AsyncClient, user_token: TokenResponse) -> None:
+    assert user_token.access_token is not None
     frontend_client.cookies.set(cookie_transport.name, user_token.access_token)
     profile = await frontend_client.get("/profile")
     settings = await frontend_client.get("/settings")

@@ -64,7 +64,9 @@ async def get_ac_grant_callback(
         },
     )
     assert response.status_code == status.HTTP_200_OK
-    csrf = re.search(r'name="csrf_token" value="([^\"]+)"', response.text)[1]
+    csrf_match = re.search(r'name="csrf_token" value="([^\"]+)"', response.text)
+    assert csrf_match is not None
+    csrf = csrf_match[1]
     response = await frontend_client.post(
         "/authorize",
         data={"csrf_token": csrf, "decision": "approve", "scopes": scope.split()},

@@ -66,8 +66,9 @@ async def authorize(  # noqa: PLR0913
     authorization_code_grant: Annotated[AuthorizationCodeGrant, Depends()],
     cache: CacheDep,
 ) -> Response:
+    assert consent.client_id is not None
+    assert consent.redirect_uri is not None
     if user is None:
-        assert consent.client_id is not None
         app = await authorization_code_grant.validate_client(consent.client_id)
         request.session["consent"] = consent.model_dump(mode="json")
         return templates.TemplateResponse(
@@ -108,6 +109,8 @@ CONSENT_HEADERS = {
 
 def consent_headers(redirect_uri: str | None) -> dict[str, str]:
     headers = dict(CONSENT_HEADERS)
+    if redirect_uri is None:
+        return headers
     target = urlsplit(redirect_uri)
     if target.scheme:
         # Escape CSP separators; the callback itself was checked against the client's registry.
@@ -149,6 +152,7 @@ async def submit_consent(  # noqa: PLR0913
         raise InvalidConsentError from e
     request.session.pop("consent_csrf", None)
     request.session.pop("consent", None)
+    assert consent.redirect_uri is not None
     if decision == "deny":
         parts = urlsplit(consent.redirect_uri)
         query = [*parse_qsl(parts.query, keep_blank_values=True), ("error", "access_denied")]

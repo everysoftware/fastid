@@ -12,13 +12,15 @@ from fastid.apps.schemas import AppDTO
 from fastid.auth.dependencies import cookie_transport
 from fastid.auth.grants import AuthorizationCodeGrant
 from fastid.auth.schemas import TokenResponse, UserDTO
-from fastid.cache.storage import CacheStorage
+from fastid.cache.storage import RedisStorage
 from fastid.database.uow import SQLAlchemyUOW
 from tests.dependencies import get_test_cache
 
 
 def consent_form(response: Response, **values: str) -> dict[str, str]:
-    return {"csrf_token": re.search(r'name="csrf_token" value="([^"]+)"', response.text)[1], **values}
+    csrf_match = re.search(r'name="csrf_token" value="([^"]+)"', response.text)
+    assert csrf_match is not None
+    return {"csrf_token": csrf_match[1], **values}
 
 
 async def start_consent(
@@ -27,6 +29,7 @@ async def start_consent(
     user_token: TokenResponse,
     **params: str,
 ) -> Response:
+    assert user_token.access_token is not None
     frontend_client.cookies.set(cookie_transport.name, user_token.access_token)
     return await frontend_client.get(
         "/authorize",
@@ -204,6 +207,7 @@ async def test_consent_resumes_after_login(
         },
     )
     assert 'id="loginForm"' in page.text
+    assert user_token.access_token is not None
     frontend_client.cookies.set(cookie_transport.name, user_token.access_token)
     page = await frontend_client.get("/authorize")
     assert page.status_code == status.HTTP_200_OK
@@ -295,7 +299,7 @@ async def test_consent_non_ascii_csrf_is_rejected(
 
 async def test_delegated_login_event_omits_unapproved_data(
     uow: SQLAlchemyUOW,
-    cache: CacheStorage,
+    cache: RedisStorage,
     user: UserDTO,
     oauth_app: AppDTO,
 ) -> None:

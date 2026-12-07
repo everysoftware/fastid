@@ -1,82 +1,58 @@
-# Get Started
+# Connect your first application
 
-## Create App
+## Register a client
 
-To start using FastID, you need to [create](http://localhost:8012/admin/app/create) an application in the admin panel.
-This will allow you to use FastID for
-authentication in your application.
+Sign in at `http://localhost:8012/admin/`, then open **Settings → Apps → Create**. Give the app a name and unique slug. Set **Redirect URIs** to `http://localhost:8742/callback` for the demo. Multiple exact callback URLs are separated by semicolons. Save and copy the generated client ID and client secret.
 
-![Sign In](../img/admin_create_app.png)
+Optionally add a logo, description, homepage, privacy policy and terms of service. These help users identify your app on the [consent page](oauth.md#consent). Keep the client secret on your backend.
 
-Once you have created an application, you can use the standard OAuth 2.0 flow to authenticate users. FastID supports the
-authorization code flow, which is the most secure and recommended way to authenticate users.
+## Interactive demo
 
-## Interactive Demo
-
-The full demo is in `examples/demo/`. It shows requested and granted permissions, userinfo, verified ID token
-claims, access/refresh tokens, refresh and the discovery document.
-
-Create an OAuth application with redirect URI `http://localhost:8742/callback`, then run from the repository root:
+From the repository root, install the Python dependencies and configure the demo:
 
 ```bash
+poetry install
 cp examples/demo/.env.example .env.demo
 chmod 600 .env.demo
-# Fill in FASTID_DEMO_CLIENT_ID and FASTID_DEMO_CLIENT_SECRET
-.venv/bin/uvicorn examples.demo.app:app --host localhost --port 8742
 ```
 
-Open `http://localhost:8742`. Choose optional scopes, enter FastID, and grant or deny access on the consent screen.
-The client validates state, uses PKCE S256, and checks ID token signature, issuer, audience and expiry through JWKS.
-Tokens stay in the demo server's memory. Run one worker; restarting ends demo sessions.
-
-## Minimal Examples
-
-`examples/basic/httpx_client.py` demonstrates Authorization Code + PKCE with HTTPX.
-`examples/basic/fastlink_client.py` demonstrates the same integration through FastLink.
-Both validate the callback state and use the configured redirect URI for the code exchange.
-
-Configure `FASTID_URL`, `FASTID_CLIENT_ID`, `FASTID_CLIENT_SECRET` and `FASTID_REDIRECT_URI` in `.env.examples`.
-Launch one example at a time:
+Set `FASTID_DEMO_CLIENT_ID` and `FASTID_DEMO_CLIENT_SECRET` in `.env.demo`. Its default provider is `http://localhost:8012`; its redirect URI is `http://localhost:8742/callback`.
 
 ```bash
-.venv/bin/uvicorn examples.basic.httpx_client:app --port 8000
-# Alternative:
-.venv/bin/uvicorn examples.basic.fastlink_client:app --port 8000
+poetry run uvicorn examples.demo.app:app --host localhost --port 8742
 ```
 
-Visit `http://localhost:8000/login`. These examples return userinfo JSON; use the full demo for an interactive UI.
-The old `examples/httpx.py` and `examples/fastlink.py` entry points remain compatible.
+Open `http://localhost:8742` using the same hostname as the callback. Without credentials, the demo displays setup instructions. Restart after changing its configuration.
 
-## Results
+![Interactive demo](../img/screenshots/demo.png)
 
-In this example, we define two routes:
+Try these flows:
 
-1. `/login`: Redirects the user to the FastID authorization page.
-2. `/callback`: Handles the callback from FastID after the user has logged in. It exchanges the authorization code for
-   an access token and retrieves the user's information.
+- Sign in with `openid` only and observe an identifier without email or name.
+- Request email and name, then approve only email in FastID. Compare requested and granted scopes and userinfo.
+- Deny consent and inspect the `access_denied` result.
+- Request and approve `offline_access`, then refresh tokens.
+- Inspect verified ID token claims, JWKS discovery and the session activity log.
 
-Run the FastAPI application:
+The demo validates state, uses PKCE S256, and verifies ID token signature, issuer, audience and expiry. Access and refresh token claims are decoded for diagnostics; FastID validates them when they are used. Tokens and the PKCE verifier stay in server memory; only an opaque session ID is stored in the browser. Run one worker. Restarting clears all demo sessions. Demo logout clears its session and does not revoke tokens or end the FastID session.
+
+## Minimal examples
+
+Configure `.env.examples`:
+
+```dotenv
+FASTID_URL=http://localhost:8012
+FASTID_CLIENT_ID=your-client-id
+FASTID_CLIENT_SECRET=your-client-secret
+FASTID_REDIRECT_URI=http://localhost:8000/callback
+```
+
+Register this exact callback in the app, then run one example:
 
 ```bash
-.venv/bin/uvicorn examples.basic.httpx_client:app --port 8000
+poetry run uvicorn examples.basic.httpx_client:app --port 8000
 ```
 
-Visit [http://localhost:8000/login](http://localhost:8000/login) to start the authentication process. You will be
-redirected to the FastID login page, where you can log in with your credentials or use a third-party provider.
+Or use `examples.basic.fastlink_client:app` for FastLink. Visit `http://localhost:8000/login`; the callback returns userinfo JSON. Both examples validate callback state and use PKCE. The HTTPX example does not establish a local identity from an ID token. The full demo includes ID token verification. Legacy entry points `examples/httpx.py` and `examples/fastlink.py` remain available.
 
-![Login](../img/oauth_consent.png)
-
-After logging in, FastID shows a consent screen with the application, destination and requested permissions.
-The user can allow access, choose optional permissions, or deny the request (`error=access_denied`).
-Only `openid`, `email`, `name` and `offline_access` are accepted in this flow. Optional permissions are unchecked
-by default; the token response contains the scopes actually granted. Applications must handle missing optional data.
-`openid` alone shares an identifier, without email or name. `offline_access` allows issuing refresh tokens.
-
-Exchange the code using the same `redirect_uri` used in the authorization request. Codes are single use.
-PKCE supports `S256`: send `code_challenge` and `code_challenge_method=S256` when authorizing and the
-original `code_verifier` when exchanging the code. Confidential clients still authenticate with their secret.
-Refresh requests must include the same client credentials; granted data restrictions remain in effect.
-
-After approval, you will be redirected to the `/callback` route.
-
-![Test Response](../img/oauth_callback.png)
+Continue with the [OAuth contract](oauth.md) to implement your own client.
