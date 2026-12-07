@@ -9,6 +9,22 @@ on:
         description: 'SemVer release tag, e.g. v0.1.0 or v0.1.0-rc.1'
         required: true
         type: string
+  workflow_call:
+    inputs:
+      version:
+        description: 'SemVer release tag, e.g. v0.1.0'
+        required: true
+        type: string
+      ref:
+        description: 'Commit SHA or tag to build and package'
+        required: false
+        default: ''
+        type: string
+      attach_to_existing_release:
+        description: 'Upload packaged assets to an existing GitHub release created by Release Please'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -30,6 +46,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ inputs.ref || github.sha }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -38,29 +55,38 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REQUESTED_TAG: ${{ inputs.version || github.ref_name }}
+          ATTACH_EXISTING: ${{ inputs.attach_to_existing_release == true }}
         run: |
           set -euo pipefail
+          target_sha=$(git rev-parse HEAD)
           version=$(python packaging/release.py "$REQUESTED_TAG")
           git fetch origin master
           # Stable releases must come from master. Trusted prerelease tags can test a PR.
           if [[ "$version" != *-* ]]; then
-            git merge-base --is-ancestor HEAD origin/master
+            git merge-base --is-ancestor "$target_sha" origin/master
           fi
-          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs?head_sha=$GITHUB_SHA&status=success" \
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs?head_sha=$target_sha&status=success" \
             --jq "[.workflow_runs[] | select(.head_repository.full_name == \"$GITHUB_REPOSITORY\")] | length")
           test "$runs" -gt 0
-          if gh release view "$REQUESTED_TAG" >/dev/null 2>&1; then
+          if [ "$ATTACH_EXISTING" = true ]; then
+            assets=$(gh release view "$REQUESTED_TAG" --json assets --jq '[.assets[].name] | index("release.json")')
+            if [ "$assets" != null ]; then
+              echo 'Release assets already published; version releases are immutable.' >&2
+              exit 1
+            fi
+          elif gh release view "$REQUESTED_TAG" >/dev/null 2>&1; then
             echo 'Release already exists; version tags are immutable.' >&2
             exit 1
           fi
           if git rev-parse "refs/tags/$REQUESTED_TAG" >/dev/null 2>&1; then
-            test "$(git rev-list -n 1 "$REQUESTED_TAG")" = "$GITHUB_SHA"
+            test "$(git rev-list -n 1 "$REQUESTED_TAG")" = "$target_sha"
           else
-            git tag "$REQUESTED_TAG" "$GITHUB_SHA"
+            git tag "$REQUESTED_TAG" "$target_sha"
             git push origin "refs/tags/$REQUESTED_TAG"
           fi
           echo "tag=$REQUESTED_TAG" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "sha=$target_sha" >> "$GITHUB_OUTPUT"
           if [[ "$version" == *-* ]]; then
             echo 'prerelease=true' >> "$GITHUB_OUTPUT"
           else
@@ -92,7 +118,7 @@ jobs:
           tags: everysoftware/fastid:${{ steps.version.outputs.version }}
           labels: |
             org.opencontainers.image.version=${{ steps.version.outputs.version }}
-            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.revision=${{ steps.version.outputs.sha }}
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
           cache-from: type=gha,scope=prod
           cache-to: type=gha,mode=max,scope=prod
@@ -106,26 +132,32 @@ jobs:
           tags: everysoftware/fastid:${{ steps.version.outputs.version }}-playground
           labels: |
             org.opencontainers.image.version=${{ steps.version.outputs.version }}
-            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.revision=${{ steps.version.outputs.sha }}
           cache-from: type=gha,scope=demo
           cache-to: type=gha,mode=max,scope=demo
       - name: Package immutable Compose distribution
         env:
           TAG: ${{ steps.version.outputs.tag }}
+          TARGET_SHA: ${{ steps.version.outputs.sha }}
           APP_DIGEST: ${{ steps.app.outputs.digest }}
           DEMO_DIGEST: ${{ steps.demo.outputs.digest }}
         run: |
-          python packaging/release.py "$TAG" --revision "$GITHUB_SHA" \
+          python packaging/release.py "$TAG" --revision "$TARGET_SHA" \
             --app-digest "$APP_DIGEST" --demo-digest "$DEMO_DIGEST"
       - name: Publish GitHub release with verified assets
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
           PRERELEASE: ${{ steps.version.outputs.prerelease }}
+          ATTACH_EXISTING: ${{ inputs.attach_to_existing_release == true }}
         run: |
-          args=(--verify-tag --generate-notes --title "FastID $TAG")
-          if [ "$PRERELEASE" = true ]; then args+=(--prerelease --latest=false); fi
-          gh release create "$TAG" "${args[@]}" dist/release/*
+          if [ "$ATTACH_EXISTING" = true ]; then
+            gh release upload "$TAG" dist/release/*
+          else
+            args=(--verify-tag --generate-notes --title "FastID $TAG")
+            if [ "$PRERELEASE" = true ]; then args+=(--prerelease --latest=false); fi
+            gh release create "$TAG" "${args[@]}" dist/release/*
+          fi
       - name: Update stable image aliases
         if: steps.version.outputs.prerelease == 'false'
         env:
