@@ -50,7 +50,9 @@ async def test_consent_requires_explicit_post(
     response = await start_consent(frontend_client, oauth_app, user_token)
     assert response.status_code == status.HTTP_200_OK
     assert "csrf_token" in response.text
-    assert "checked" not in response.text
+    assert 'id="permission-email" checked' in response.text
+    assert 'id="permission-name" checked' in response.text
+    assert 'id="permission-offline_access">' in response.text
     assert response.headers["cache-control"] == "no-store"
     assert response.headers["x-frame-options"] == "DENY"
 

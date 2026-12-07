@@ -47,7 +47,7 @@ The `redirect_uri` must match the value used to authorize. Codes are single use 
 
 ![Consent](../img/screenshots/consent.png)
 
-FastID displays the application name, optional logo and description, callback destination and configured homepage/policy links. Consent is shown after authentication. Optional permissions start unchecked; users can share a subset of those requested. `openid`, when requested, remains part of approval. Denial returns `error=access_denied` and the original `state` to the registered callback.
+FastID displays the application name, optional logo and description, callback destination and configured homepage/policy links. Consent is shown after authentication. Standard profile permissions (`email`, `name`) are preselected by default and can be toggled off; `offline_access` starts unchecked. `openid`, when requested, remains part of approval. Denial returns `error=access_denied` and the original `state` to the registered callback.
 
 Consent submissions are bound to the browser session, user and cached request, protected by a single-use CSRF value and expire after ten minutes. FastID does not provide a persistent remembered-consent or authorized-app revocation page.
 

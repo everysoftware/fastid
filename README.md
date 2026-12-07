@@ -55,7 +55,7 @@ Open [the local demo](http://localhost:8742). Request optional permissions and c
 ![Application consent](docs/docs/img/screenshots/consent.png)
 ![Interactive OAuth demo](docs/docs/img/screenshots/demo.png)
 
-`openid` shares an identifier. `email` and `name` add the corresponding fields; `offline_access` permits refresh tokens. Optional permissions start unchecked on the consent page. Read the returned `scope` and handle missing optional data. Delegated OAuth tokens cannot manage the user's FastID account or photo.
+`openid` shares an identifier. `email` and `name` are preselected by default and can be toggled off on the consent page; `offline_access` permits refresh tokens and starts unchecked. Read the returned `scope` and handle missing optional data. Delegated OAuth tokens cannot manage the user's FastID account or photo.
 
 The demo keeps tokens in process memory and uses an opaque browser session cookie. Run one worker. Restarting clears demo sessions; demo logout does not revoke tokens or end the FastID session. The minimal [HTTPX and FastLink examples](examples/basic/) demonstrate state validation and PKCE. See the [examples guide](examples/README.md) for all scenarios.
 
