@@ -1,0 +1,61 @@
+.github/workflows/docs.yml
+  s_5043ed613751b8::t_87beb28b9f83a4 5,9-11,16-19,22,26-27,30,33,35-43
+templates/sqladmin/index.html
+  s_5043ed613751b8::t_c5a433fd89669f 135
+fastid/locales/ru.json
+  s_5043ed613751b8::t_c5a433fd89669f 160,292,329,409,434-435,443-448
+deploy/README.md
+  s_5043ed613751b8::t_da9d212b52ebd5 3-5,17-19,30,39,43-64,66,72-75,82,89
+deploy/Dockerfile.docs
+  s_5043ed613751b8::t_da9d212b52ebd5 7-8
+  s_5043ed613751b8::t_87beb28b9f83a4 1-6
+templates/sqladmin/user_tools.html
+  s_5043ed613751b8::t_c5a433fd89669f 203,307,334
+deploy/compose.yaml
+  s_5043ed613751b8::t_87beb28b9f83a4 9
+deploy/deploy.sh
+  s_5043ed613751b8::t_87beb28b9f83a4 21-22,29-37,53-58
+  s_5043ed613751b8::t_af1f66b458a4e6 59-61
+fastid/admin/views/tools.py
+  s_5043ed613751b8::t_c5a433fd89669f 228,427
+templates/sqladmin/base.html
+  s_5043ed613751b8::t_c5a433fd89669f 2-3,16,44
+deploy/seed_demo.py
+  s_5043ed613751b8::t_479e872c68f18f 9,31
+  s_5043ed613751b8::t_87beb28b9f83a4 21-28,37-38
+  s_5043ed613751b8::t_ec471168aefb63 18-20
+  s_5043ed613751b8::t_ccb165acdf6436 29-30
+  s_5043ed613751b8::t_f3d8754db163f7 32-36
+  s_5043ed613751b8::t_fc90a32c672298 39-41
+templates/sqladmin/app_tools.html
+  s_5043ed613751b8::t_c5a433fd89669f 9,73-76,82
+deploy/nginx.conf
+  s_5043ed613751b8::t_87beb28b9f83a4 4,10,31,44-59
+  s_5043ed613751b8::t_5dc9a85a64978b 60
+README.md
+  s_5043ed613751b8::t_4a208e580bf1a6 9,50,81,85
+docs/docs/CNAME
+  s_5043ed613751b8::t_622e1e95971e11 1
+docs/docs/index.md
+  s_5043ed613751b8::t_8d976cac753fc7 7,10
+docs/mkdocs.yml
+  s_5043ed613751b8::t_4e6f58c288b278 3
+examples/README.md
+  s_5043ed613751b8::t_60c9ac2a701775 9,47,62,66
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f3388b56c2df6174b09f15e0fd6e65bfeefada10",
+  "prompts": {},
+  "sessions": {
+    "s_5043ed613751b8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25029-0144-7b22-9e72-185995f9c7f0",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
