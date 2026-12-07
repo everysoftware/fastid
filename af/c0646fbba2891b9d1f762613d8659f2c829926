@@ -1,0 +1,31 @@
+docs/docs/tutorial/setup.md
+  s_5043ed613751b8::t_3a5133319f27ed 5,9
+packaging/release.py
+  s_5043ed613751b8::t_3a5133319f27ed 49-50
+README.md
+  s_5043ed613751b8::t_3a5133319f27ed 33
+docs/docs/releases.md
+  s_5043ed613751b8::t_3a5133319f27ed 10,14-16,28,42,53
+.github/workflows/dockerhub.yml
+  s_5043ed613751b8::t_3a5133319f27ed 128
+packaging/install.sh
+  s_5043ed613751b8::t_3a5133319f27ed 13,23-25
+tests/packaging/test_release.py
+  s_5043ed613751b8::t_07c1fdcf7d0029 65-72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "afc0646fbba2891b9d1f762613d8659f2c829926",
+  "prompts": {},
+  "sessions": {
+    "s_5043ed613751b8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25029-0144-7b22-9e72-185995f9c7f0",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
