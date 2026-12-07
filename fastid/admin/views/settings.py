@@ -50,7 +50,7 @@ class AppAdmin(BaseView, model=App):
     def _tools_redirect(request: Request, tab: str) -> Response:
         pk = request.query_params.get("pks", "").split(",")[0].strip()
         query = urlencode({"tab": tab, **({"app_id": pk} if pk else {})})
-        return RedirectResponse(f"{request.url_for('admin:app_tools')}?{query}", status_code=302)
+        return RedirectResponse(f"{request.url_for('admin:view-app_tools')}?{query}", status_code=302)
 
     async def on_model_change(self, data: dict[str, Any], model: App, is_created: bool, request: Request) -> None:  # noqa: FBT001 - SQLAdmin callback signature
         AppBranding.model_validate({key: value for key, value in data.items() if key in AppBranding.model_fields})

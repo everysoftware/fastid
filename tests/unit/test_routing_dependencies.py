@@ -1,16 +1,15 @@
 from collections.abc import Iterator
-from typing import cast
 
 from fastapi.dependencies.models import Dependant
-from fastapi.routing import APIRoute
+from fastapi.routing import RouteContext, iter_route_contexts
 
 from fastid.api.routing import api_router
 from fastid.auth.dependencies import auth_flows
 from fastid.auth.schemas import OAuth2TokenRequest
 
 
-def _route(path: str) -> APIRoute:
-    return cast(APIRoute, next(route for route in api_router.routes if getattr(route, "path", None) == path))
+def _route(path: str) -> RouteContext:
+    return next(route for route in iter_route_contexts(api_router.routes) if route.path == path)
 
 
 def test_token_endpoint_does_not_resolve_global_auth_flows() -> None:

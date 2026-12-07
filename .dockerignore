@@ -9,5 +9,6 @@ htmlcov
 .coverage*
 certs
 notes
+.agents
 **/._*
 **/.DS_Store

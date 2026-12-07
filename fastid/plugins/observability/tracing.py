@@ -82,14 +82,14 @@ class TracingPlugin(Plugin):
             )
         )
         if "logger" in self.instrument:
-            LoggingInstrumentor().instrument(tracer_provider=tracer, set_logging_format=True)
+            LoggingInstrumentor().instrument(tracer_provider=tracer, set_logging_format=True)  # type: ignore[no-untyped-call]
         if "httpx" in self.instrument:
-            HTTPXClientInstrumentor().instrument(tracer_provider=tracer)
+            HTTPXClientInstrumentor().instrument(tracer_provider=tracer)  # type: ignore[no-untyped-call]
         if "sqlalchemy" in self.instrument:
             engine = self.extra["engine"]
             if isinstance(engine, AsyncEngine):
                 engine = engine.sync_engine
-            SQLAlchemyInstrumentor().instrument(
+            SQLAlchemyInstrumentor().instrument(  # type: ignore[no-untyped-call]
                 engine=engine,
                 tracer_provider=tracer,
             )

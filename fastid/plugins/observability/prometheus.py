@@ -1,6 +1,7 @@
 import time
 
 from fastapi import Request, Response, status
+from fastapi.routing import iter_route_contexts
 from opentelemetry import trace
 from starlette.middleware.base import (
     BaseHTTPMiddleware,
@@ -21,9 +22,9 @@ class PrometheusMiddleware(BaseHTTPMiddleware):
     @staticmethod
     def get_path(request: Request) -> tuple[str, bool]:
         """Get path from request and check if it is defined in the app routes."""
-        for route in request.app.routes:
+        for route in iter_route_contexts(request.app.routes):
             match, _ = route.matches(request.scope)
-            if match == Match.FULL:
+            if match == Match.FULL and route.path is not None:
                 return route.path, True
         return request.url.path, False
 

@@ -156,7 +156,7 @@ class UserToolsView(SQLAdminBaseView):
 
             if action_name == "stop_impersonation":
                 response = RedirectResponse(
-                    f"{request.url_for('admin:user_tools')}?tab=impersonate",
+                    f"{request.url_for('admin:view-user_tools')}?tab=impersonate",
                     status_code=303,
                 )
                 cookie_transport.delete_token(response)

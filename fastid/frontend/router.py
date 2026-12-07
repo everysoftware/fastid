@@ -43,7 +43,7 @@ def register(
 ) -> Response:
     if user:
         return RedirectResponse(url="/profile")
-    return templates.TemplateResponse("register.html", {"request": request, "providers_meta": providers_meta})
+    return templates.TemplateResponse(request, "register.html", {"providers_meta": providers_meta})
 
 
 @router.get("/login")
@@ -54,7 +54,7 @@ def login(
 ) -> Response:
     if user:
         return RedirectResponse(url="/profile")
-    return templates.TemplateResponse("authorize.html", {"request": request, "providers_meta": providers_meta})
+    return templates.TemplateResponse(request, "authorize.html", {"providers_meta": providers_meta})
 
 
 @router.get("/authorize")
@@ -72,8 +72,9 @@ async def authorize(  # noqa: PLR0913
         app = await authorization_code_grant.validate_client(consent.client_id)
         request.session["consent"] = consent.model_dump(mode="json")
         return templates.TemplateResponse(
+            request,
             "authorize.html",
-            {"request": request, "app": app, "providers_meta": providers_meta},
+            {"app": app, "providers_meta": providers_meta},
             headers=consent_headers(consent.redirect_uri),
         )
     app = await authorization_code_grant.validate_client(consent.client_id)
@@ -85,9 +86,9 @@ async def authorize(  # noqa: PLR0913
         expire=600,
     )
     return templates.TemplateResponse(
+        request,
         "consent.html",
         {
-            "request": request,
             "app": app,
             "user": user,
             "consent": consent,
@@ -167,7 +168,7 @@ async def submit_consent(  # noqa: PLR0913
 
 @router.get("/profile")
 async def profile(request: Request, user: Annotated[User, Depends(get_user)]) -> Response:
-    return templates.TemplateResponse("profile.html", {"request": request, "user": user})
+    return templates.TemplateResponse(request, "profile.html", {"user": user})
 
 
 @router.get("/settings")
@@ -180,9 +181,9 @@ async def account_settings(
     page = await oauth_accounts.paginate(user)
     connected = {a.provider for a in page.items}
     return templates.TemplateResponse(
+        request,
         "settings.html",
         {
-            "request": request,
             "user": user,
             "connected_providers": connected,
             "providers_meta": providers_meta,
@@ -195,8 +196,8 @@ def restore_account(
     request: Request,
 ) -> Response:
     return templates.TemplateResponse(
+        request,
         "restore-account.html",
-        {"request": request},
     )
 
 
@@ -209,8 +210,8 @@ def verify_action(
     if verified:
         return RedirectResponse(f"/{action}")
     return templates.TemplateResponse(
+        request,
         "verify-action.html",
-        {"request": request},
     )
 
 
@@ -223,8 +224,9 @@ def change_password(
     if not verified:
         return RedirectResponse(f"/verify-action?action={UserAction.change_password}")
     return templates.TemplateResponse(
+        request,
         "change-password.html",
-        {"request": request, "user": user},
+        {"user": user},
     )
 
 
@@ -237,8 +239,9 @@ def change_email(
     if not verified:
         return RedirectResponse(f"/verify-action?action={UserAction.change_email}")
     return templates.TemplateResponse(
+        request,
         "change-email.html",
-        {"request": request, "user": user},
+        {"user": user},
     )
 
 
@@ -251,8 +254,9 @@ def delete_account(
     if not verified:
         return RedirectResponse(f"/verify-action?action={UserAction.delete_account}")
     return templates.TemplateResponse(
+        request,
         "delete-account.html",
-        {"request": request, "user": user},
+        {"user": user},
     )
 
 
@@ -278,9 +282,9 @@ def get_jwks() -> JWKS:
 
 @router.get("/terms")
 def terms(request: Request) -> Response:
-    return templates.TemplateResponse("terms.html", {"request": request, "legal": legal_settings})
+    return templates.TemplateResponse(request, "terms.html", {"legal": legal_settings})
 
 
 @router.get("/privacy")
 def privacy(request: Request) -> Response:
-    return templates.TemplateResponse("privacy.html", {"request": request, "legal": legal_settings})
+    return templates.TemplateResponse(request, "privacy.html", {"legal": legal_settings})
