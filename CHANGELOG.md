@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0](https://github.com/everysoftware/fastid/compare/v1.0.0...v1.1.0) (2026-12-07)
+
+
+### Features
+
+* default install.sh to latest release and simplify install instructions ([#53](https://github.com/everysoftware/fastid/issues/53)) ([21a4470](https://github.com/everysoftware/fastid/commit/21a44709bb2a4642ed2bfce5325c6feb22d96c06))
+* redesign OAuth consent screen as an Identity Pass and preselect standard scopes ([#54](https://github.com/everysoftware/fastid/issues/54)) ([71f4448](https://github.com/everysoftware/fastid/commit/71f44487d444d7319069f407fb8844c3780eaca6))
+
 ## 1.0.0 (2026-12-07)
 
 
