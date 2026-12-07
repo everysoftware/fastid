@@ -13,7 +13,7 @@
       <a href="/profile" target="_blank" rel="noreferrer" class="btn btn-sm fid-pill-btn">
         {{ _("Open Profile") }} <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
       </a>
-      <a href="{{ url_for('admin:user_tools') }}?tab=impersonate" class="btn btn-sm fid-pill-btn">
+      <a href="{{ url_for('admin:view-user_tools') }}?tab=impersonate" class="btn btn-sm fid-pill-btn">
         {{ _("Manage Session") }}
       </a>
     </div>
@@ -71,7 +71,7 @@
   </div>
 
   <div class="fid-tool-grid">
-    <a class="fid-tool-card" href="{{ url_for('admin:user_tools') }}?tab=register">
+    <a class="fid-tool-card" href="{{ url_for('admin:view-user_tools') }}?tab=register">
       <div class="fid-tool-icon"><i class="fa-solid fa-user-plus"></i></div>
       <div class="fid-tool-copy">
         <h3>{{ _("Register User") }}</h3>
@@ -80,7 +80,7 @@
       <span class="fid-tool-arrow"><i class="fa-solid fa-arrow-right"></i></span>
     </a>
 
-    <a class="fid-tool-card" href="{{ url_for('admin:user_tools') }}?tab=token">
+    <a class="fid-tool-card" href="{{ url_for('admin:view-user_tools') }}?tab=token">
       <div class="fid-tool-icon"><i class="fa-solid fa-key"></i></div>
       <div class="fid-tool-copy">
         <h3>{{ _("Generate User Token") }}</h3>
@@ -89,7 +89,7 @@
       <span class="fid-tool-arrow"><i class="fa-solid fa-arrow-right"></i></span>
     </a>
 
-    <a class="fid-tool-card" href="{{ url_for('admin:user_tools') }}?tab=impersonate">
+    <a class="fid-tool-card" href="{{ url_for('admin:view-user_tools') }}?tab=impersonate">
       <div class="fid-tool-icon"><i class="fa-solid fa-user-secret"></i></div>
       <div class="fid-tool-copy">
         <h3>{{ _("Impersonate User") }}</h3>
@@ -148,10 +148,10 @@
             </td>
             <td class="text-end">
               <div class="fid-inline-actions">
-                <a class="btn btn-sm fid-pill-btn" href="{{ url_for('admin:user_tools') }}?tab=token&user_id={{ user.id }}" title="{{ _('Generate Token') }}">
+                <a class="btn btn-sm fid-pill-btn" href="{{ url_for('admin:view-user_tools') }}?tab=token&user_id={{ user.id }}" title="{{ _('Generate Token') }}">
                   <i class="fa-solid fa-key"></i> {{ _("Token") }}
                 </a>
-                <a class="btn btn-sm fid-pill-btn" href="{{ url_for('admin:user_tools') }}?tab=impersonate&user_id={{ user.id }}" title="{{ _('Impersonate User') }}">
+                <a class="btn btn-sm fid-pill-btn" href="{{ url_for('admin:view-user_tools') }}?tab=impersonate&user_id={{ user.id }}" title="{{ _('Impersonate User') }}">
                   <i class="fa-solid fa-user-secret"></i> {{ _("Impersonate") }}
                 </a>
                 <a class="btn btn-sm fid-pill-btn" href="{{ url_for('admin:details', identity='user', pk=user.id) }}" title="{{ _('View Details') }}">

@@ -159,6 +159,7 @@ compose-obs.yml
 compose-prod.yml
 
 # AI agents
+.agents/
 .worktrees/
 .codegraph/
 notes/

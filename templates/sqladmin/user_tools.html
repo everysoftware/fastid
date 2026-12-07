@@ -4,17 +4,17 @@
   <div class="fid-tabs-bar">
     <nav class="fid-pill-tabs" aria-label="{{ _('User tools') }}">
       <a class="fid-pill-tab {% if tab == 'register' %}is-active{% endif %}"
-        href="{{ url_for('admin:user_tools') }}?tab=register{% if selected_user %}&user_id={{ selected_user.id }}{% endif %}">
+        href="{{ url_for('admin:view-user_tools') }}?tab=register{% if selected_user %}&user_id={{ selected_user.id }}{% endif %}">
         <i class="fa-solid fa-user-plus"></i>
         <span>{{ _("Register User") }}</span>
       </a>
       <a class="fid-pill-tab {% if tab == 'token' %}is-active{% endif %}"
-        href="{{ url_for('admin:user_tools') }}?tab=token{% if selected_user %}&user_id={{ selected_user.id }}{% endif %}">
+        href="{{ url_for('admin:view-user_tools') }}?tab=token{% if selected_user %}&user_id={{ selected_user.id }}{% endif %}">
         <i class="fa-solid fa-key"></i>
         <span>{{ _("Generate Token") }}</span>
       </a>
       <a class="fid-pill-tab {% if tab == 'impersonate' %}is-active{% endif %}"
-        href="{{ url_for('admin:user_tools') }}?tab=impersonate{% if selected_user %}&user_id={{ selected_user.id }}{% endif %}">
+        href="{{ url_for('admin:view-user_tools') }}?tab=impersonate{% if selected_user %}&user_id={{ selected_user.id }}{% endif %}">
         <i class="fa-solid fa-user-secret"></i>
         <span>{{ _("Impersonate") }}</span>
       </a>
@@ -56,7 +56,7 @@
         <span class="fid-badge is-green">{{ _("Argon2 / Passlib") }}</span>
       </div>
       <div class="card-body">
-        <form method="POST" action="{{ url_for('admin:user_tools') }}?tab=register" autocomplete="off">
+        <form method="POST" action="{{ url_for('admin:view-user_tools') }}?tab=register" autocomplete="off">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <input type="hidden" name="action" value="register">
 
@@ -155,10 +155,10 @@
             </div>
           </div>
           <div class="fid-stack-actions mt-3">
-            <a class="btn btn-primary fid-btn-accent w-100" href="{{ url_for('admin:user_tools') }}?tab=token&user_id={{ created_user.id }}">
+            <a class="btn btn-primary fid-btn-accent w-100" href="{{ url_for('admin:view-user_tools') }}?tab=token&user_id={{ created_user.id }}">
               <i class="fa-solid fa-key me-1"></i> {{ _("Generate Token for User") }}
             </a>
-            <a class="btn w-100" href="{{ url_for('admin:user_tools') }}?tab=impersonate&user_id={{ created_user.id }}">
+            <a class="btn w-100" href="{{ url_for('admin:view-user_tools') }}?tab=impersonate&user_id={{ created_user.id }}">
               <i class="fa-solid fa-user-secret me-1"></i> {{ _("Impersonate User") }}
             </a>
             <a class="btn w-100" href="{{ url_for('admin:details', identity='user', pk=created_user.id) }}">
@@ -191,7 +191,7 @@
         <span class="fid-badge">{{ _("Signed JWT") }}</span>
       </div>
       <div class="card-body">
-        <form method="POST" action="{{ url_for('admin:user_tools') }}?tab=token">
+        <form method="POST" action="{{ url_for('admin:view-user_tools') }}?tab=token">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <input type="hidden" name="action" value="token">
 
@@ -322,7 +322,7 @@
         <span class="fid-badge">{{ _("Cookie Session") }}</span>
       </div>
       <div class="card-body">
-        <form method="POST" action="{{ url_for('admin:user_tools') }}?tab=impersonate">
+        <form method="POST" action="{{ url_for('admin:view-user_tools') }}?tab=impersonate">
           <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
           <input type="hidden" name="action" value="impersonate">
 
@@ -377,7 +377,7 @@
             <a href="/profile" target="_blank" rel="noreferrer" class="btn w-100">
               <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> {{ _("Open User Profile") }}
             </a>
-            <form method="POST" action="{{ url_for('admin:user_tools') }}?tab=impersonate">
+            <form method="POST" action="{{ url_for('admin:view-user_tools') }}?tab=impersonate">
               <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
               <input type="hidden" name="action" value="stop_impersonation">
               <button type="submit" class="btn fid-btn-danger-soft w-100">

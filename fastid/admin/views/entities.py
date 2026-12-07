@@ -125,7 +125,7 @@ class UserAdmin(BaseView, model=User):
         pks = request.query_params.get("pks", "")
         pk = pks.split(",")[0].strip() if pks else ""
         query = urlencode({"tab": "token", **({"user_id": pk} if pk else {})})
-        url = str(request.url_for("admin:user_tools"))
+        url = str(request.url_for("admin:view-user_tools"))
         return RedirectResponse(f"{url}?{query}", status_code=302)
 
     @action(
@@ -139,7 +139,7 @@ class UserAdmin(BaseView, model=User):
         pks = request.query_params.get("pks", "")
         pk = pks.split(",")[0].strip() if pks else ""
         query = urlencode({"tab": "impersonate", **({"user_id": pk} if pk else {})})
-        url = str(request.url_for("admin:user_tools"))
+        url = str(request.url_for("admin:view-user_tools"))
         return RedirectResponse(f"{url}?{query}", status_code=302)
 
 

@@ -48,7 +48,7 @@ async def test_avatar_rejects_bad_upload(client: AsyncClient, user_token: TokenR
             "Content-Type": "image/png",
         },
     )
-    assert response.status_code in {status.HTTP_400_BAD_REQUEST, status.HTTP_413_REQUEST_ENTITY_TOO_LARGE}
+    assert response.status_code in {status.HTTP_400_BAD_REQUEST, status.HTTP_413_CONTENT_TOO_LARGE}
 
 
 async def test_avatar_rejects_cross_origin(client: AsyncClient, user_token: TokenResponse) -> None:
