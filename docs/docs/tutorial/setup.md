@@ -2,17 +2,16 @@
 
 ## Install a release with Compose
 
-Published images currently target Linux AMD64. Install Docker with Compose, curl and OpenSSL. Choose a published tag from [GitHub Releases](https://github.com/everysoftware/fastid/releases); prereleases have an explicit suffix such as `-rc.2`.
+Published images currently target Linux AMD64. Install Docker with Compose, curl and OpenSSL. Run the installer in an empty directory to download the latest stable release from [GitHub Releases](https://github.com/everysoftware/fastid/releases/latest):
 
 ```bash
 mkdir fastid && cd fastid
-VERSION=v0.1.0-rc.2
-curl -fL "https://github.com/everysoftware/fastid/releases/download/$VERSION/install.sh" -o install.sh
-sh install.sh "$VERSION"
+curl -fsSL https://github.com/everysoftware/fastid/releases/latest/download/install.sh | sh
 # Review .env: public URL, administrator email and SMTP settings.
-docker compose pull
-docker compose up -d --wait
+docker compose pull && docker compose up -d --wait
 ```
+
+To install a specific tag or prerelease (for example `-rc.1`), pass it as an argument: `curl -fsSL https://github.com/everysoftware/fastid/releases/latest/download/install.sh | sh -s -- v1.0.0`.
 
 The installer downloads `compose.yaml`, environment examples, key initialization script and `release.json`, verifies `SHA256SUMS`, and generates secrets and signing keys on first installation. Existing `.env` and keys survive upgrades. The Compose file contains immutable FastID and playground image digests: servers do not clone or build source code.
 
@@ -43,7 +42,7 @@ The playground uses an internal Compose address for server requests while preser
 
 ## Upgrade and versioning
 
-Back up PostgreSQL, `.env`, `.env.demo` and `certs/`. In the same installation directory, run the installer with the next release tag, review its release notes, then `docker compose pull && docker compose up -d --wait`. The installer replaces release files and environment examples while preserving your actual configuration and keys. Database migrations may require a database restore to roll back; changing the image alone does not undo a migration.
+Back up PostgreSQL, `.env`, `.env.demo` and `certs/`. In the same installation directory, rerun the installer (optionally passing a target tag with `sh -s -- vX.Y.Z`), review the release notes, then run `docker compose pull && docker compose up -d --wait`. The installer replaces release files and environment examples while preserving your actual configuration and keys. Database migrations may require a database restore to roll back; changing the image alone does not undo a migration.
 
 Releases use `vMAJOR.MINOR.PATCH`, with optional prerelease suffixes. Docker tags `MAJOR.MINOR.PATCH` and `MAJOR.MINOR.PATCH-playground` are versioned; only stable releases update the application aliases `MAJOR`, `MAJOR.MINOR` and `latest`. Release assets always use image digests. `release.json` records both image references and the source commit; `SHA256SUMS` covers the downloadable assets.
 
