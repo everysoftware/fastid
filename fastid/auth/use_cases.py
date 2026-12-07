@@ -28,11 +28,13 @@ class AuthUseCases(UseCase):
         await self.uow.commit()
         return user
 
-    async def get_userinfo(self, token: str, *, token_type: str = "access") -> User:  # noqa: S107
+    async def get_userinfo(self, token: str, *, token_type: str = "access", allow_delegated: bool = False) -> User:  # noqa: S107
         try:
             payload = jwt_backend.validate(token_type, token, issuer=self.server_url)
         except JWTError as e:
             raise InvalidTokenError from e
+        if payload.oauth_client_id is not None and not allow_delegated:
+            raise InvalidTokenError
         try:
             return await self.uow.users.get(UUIDv7(payload.sub))
         except NoResultFoundError as e:

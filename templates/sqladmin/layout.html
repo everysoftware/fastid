@@ -1,0 +1,92 @@
+{% extends "sqladmin/base.html" %}
+{% from 'sqladmin/_macros.html' import display_menu %}
+{% block body %}
+<div class="wrapper fid-wrapper">
+  <aside class="navbar navbar-expand-lg navbar-vertical fid-sidebar">
+    <div class="container-fluid fid-sidebar-inner">
+      <div class="fid-sidebar-header">
+        <a class="fid-brand" href="{{ url_for('admin:index') }}">
+          {% if admin.favicon_url %}
+          <img src="{{ admin.favicon_url }}" alt="{{ admin.title }}" class="fid-brand-icon" />
+          {% endif %}
+          <span class="fid-brand-text">{{ admin.title.replace(' Admin', '') }}</span>
+          <span class="fid-brand-badge">{{ _("ADMIN") }}</span>
+        </a>
+        <button class="navbar-toggler fid-toggler" type="button" data-bs-toggle="collapse"
+          data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
+          aria-expanded="false" aria-label="{{ _('Toggle navigation') }}">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+
+      <nav class="navbar navbar-expand-lg fid-nav-wrap" id="navbar-menu">
+        <div class="collapse navbar-collapse" id="navbarSupportedContent">
+          <div class="navbar-nav fid-nav-list">
+            <li class="nav-item">
+              <a class="nav-link {% if request.url.path.rstrip('/') == url_for('admin:index').path.rstrip('/') %}active{% endif %}"
+                href="{{ url_for('admin:index') }}">
+                <span class="nav-link-icon"><i class="fa-solid fa-gauge-high"></i></span>
+                <span class="nav-link-title">{{ _("Overview") }}</span>
+              </a>
+            </li>
+          </div>
+          {{ display_menu(admin._menu, request) }}
+        </div>
+      </nav>
+
+      <div class="fid-sidebar-footer">
+<details class="lang-switch"><summary aria-label="{{ _('Language') }}"><i class="fa-solid fa-globe" aria-hidden="true"></i> {{ {'en': 'English', 'ru': 'Русский'}[get_locale()] }}</summary><div class="lang-switch-menu">{% for code, label in [('en', 'English'), ('ru', 'Русский')] if code != get_locale() %}<a href="{{ request.url.include_query_params(lang=code) }}" hreflang="{{ code }}" lang="{{ code }}">{{ label }}</a>{% endfor %}</div></details>
+        <a href="/" target="_blank" rel="noreferrer" class="btn fid-btn-ghost w-100">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>{{ _("Open FastID") }}</span>
+        </a>
+        {% if admin.authentication_backend %}
+        <a href="{{ request.url_for('admin:logout') }}" class="btn fid-btn-danger-soft w-100">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>{{ _("Sign out") }}</span>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
+
+  <div class="page-wrapper fid-main">
+    <div class="fid-topbar d-print-none">
+      <div class="fid-topbar-title">
+        {% block content_header %}
+        <div class="fid-header-stack">
+          <h2 class="page-title">{{ _(title) if title else (_(model_view.name_plural) if model_view is defined else admin.title) }}</h2>
+          {% if subtitle %}
+          <div class="page-pretitle">{{ _(subtitle) }}</div>
+          {% elif model_view is defined and model_view.category %}
+          <div class="page-pretitle">{{ _(model_view.category) }} · {{ _(model_view.name) }}</div>
+          {% endif %}
+        </div>
+        {% endblock %}
+      </div>
+      <div class="fid-topbar-actions">
+        <a href="{{ url_for('admin:user_tools') }}?tab=register" class="btn btn-sm fid-pill-btn">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>{{ _("Register User") }}</span>
+        </a>
+        <a href="{{ url_for('admin:user_tools') }}?tab=token" class="btn btn-sm fid-pill-btn">
+          <i class="fa-solid fa-key"></i>
+          <span>{{ _("Issue Token") }}</span>
+        </a>
+        <a href="{{ url_for('admin:user_tools') }}?tab=impersonate" class="btn btn-sm fid-pill-btn">
+          <i class="fa-solid fa-user-secret"></i>
+          <span>{{ _("Impersonate") }}</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="page-body flex-grow-1 fid-body">
+      <div class="container-fluid fid-container">
+        <div class="row row-cards">
+          {% block content %} {% endblock %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

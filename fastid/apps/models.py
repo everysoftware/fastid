@@ -11,6 +11,12 @@ from fastid.webhooks.models import Webhook
 class App(VersionedEntity):
     __tablename__ = "apps"
 
+    logo_url: Mapped[str | None]
+    description: Mapped[str | None]
+    homepage_url: Mapped[str | None]
+    privacy_policy_url: Mapped[str | None]
+    terms_of_service_url: Mapped[str | None]
+
     name: Mapped[str]
     slug: Mapped[str] = mapped_column(unique=True)
     client_id: Mapped[str] = mapped_column(default=uuid_hex, index=True)

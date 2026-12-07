@@ -32,13 +32,13 @@ export class ApiClient {
                     const data = await response.json();
                     this.handleErrors(response, data);
                 } else {
-                    alert(`The server is unavailable. Please try again.\n\nError #${response.status} ${response.statusText} (server_unavailable)\n\n`);
+                    alert(`${t("The server is unavailable. Please try again.")}\n\n${t("Error")} #${response.status} ${response.statusText} (server_unavailable)\n\n`);
                 }
             }
             return response
         } catch (error) {
             console.error('Network error:', error);
-            alert('A network error occurred. Please try again.\n\nError #0 Network error (network_error)');
+            alert(`${t("A network error occurred. Please try again.")}\n\n${t("Error")} #0 Network error (network_error)`);
             return null;
         }
     }
@@ -48,7 +48,7 @@ export class ApiClient {
             data = data[0];
         }
         const msg = data.msg, code = data.type;
-        alert(`${msg}\n\nError #${response.status} ${response.statusText} (${code})`);
+        alert(`${t(msg)}\n\n${t("Error")} #${response.status} ${response.statusText} (${code})`);
     }
 
     async post(endpoint, params = {}, body = {}, headers = {}) {

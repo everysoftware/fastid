@@ -10,13 +10,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const confirmNewPassword = document.getElementById("confirmNewPassword").value;
 
         if (newPassword !== confirmNewPassword) {
-            alert("New password and confirmation do not match.");
+            alert(t("New password and confirmation do not match."));
             return;
         }
 
         const passwordRegex = /^((?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*\W).{8,20})$/;
         if (!passwordRegex.test(newPassword)) {
-            alert("Password must be at least 8 characters long and include a number and a special character.");
+            alert(t("Password must be at least 8 characters long and include a number and a special character."));
             return;
         }
 
@@ -26,8 +26,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const response = await profileClient.patch("/users/me/password", {}, body);
 
         if (response) {
-            alert("Password changed successfully!");
-            location.assign("/profile");
+            alert(t("Password changed successfully!"));
+            location.assign("/settings");
         }
     });
 });

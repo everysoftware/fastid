@@ -1,0 +1,642 @@
+{% from "icons.html" import icon %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>Playground · Демо интеграции FastID</title>
+    <link rel="stylesheet" href="/static/fonts/inter.css">
+    <link rel="stylesheet" href="/static/demo.css?v=11">
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        <a class="brand" href="/">
+            <span class="brand-mark"><img src="/static/playground.svg?v=2" alt=""></span>
+            <span class="brand-name">Playground</span>
+            <span class="brand-pill">DEMO</span>
+        </a>
+
+        <nav class="pill-nav" aria-label="Разделы Playground">
+            {% for key, label, ico in [('connect', 'Подключение', 'plug'), ('account', 'Аккаунт', 'user'), ('tokens', 'Токены', 'key'), ('diagnostics', 'Диагностика', 'activity'), ('flow', 'Как работает', 'shield')] %}
+            <a class="pill-nav-link" href="/?view={{ key }}" {% if view == key %}aria-current="page"{% endif %}>
+                {{ icon(ico, 15) }}
+                <span>{{ label }}</span>
+                {% if key == 'account' and session.tokens %}<span class="nav-dot" aria-label="Подключено"></span>{% endif %}
+            </a>
+            {% endfor %}
+        </nav>
+
+        <div class="topbar-actions">
+            {% if session.tokens %}
+            <a class="btn btn-subtle btn-pill topbar-fastid" href="{{ settings.provider_url }}" target="_blank" rel="noreferrer">
+                <span>FastID</span>
+                {{ icon('external', 13) }}
+            </a>
+            <a class="topbar-avatar" href="/?view=account" title="{{ display_name }}">
+                <span>{{ avatar_letter }}</span>
+                <i class="avatar-status" aria-hidden="true"></i>
+            </a>
+            {% else %}
+            <a class="btn btn-accent btn-pill" href="/?view=connect">
+                {{ icon('plug', 14) }}
+                <span>Войти через FastID</span>
+            </a>
+            <a class="topbar-icon-link" href="{{ settings.provider_url }}" target="_blank" rel="noreferrer" title="Открыть FastID">
+                <img src="/static/fastid.png" alt="FastID">
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<main class="shell">
+    <section class="page-header">
+        <div class="page-title-group">
+            <h1>
+                {% if view == 'connect' %}Настройка <em>доступа</em>
+                {% elif view == 'account' %}Обзор <em>аккаунта</em>
+                {% elif view == 'tokens' %}Инспектор <em>токенов</em>
+                {% elif view == 'flow' %}Как проходит <em>авторизация</em>
+                {% else %}Диагностика <em>сессии</em>{% endif %}
+            </h1>
+            <span class="context-badge {{ 'is-connected' if session.tokens else '' }}">
+                <span class="status-dot" aria-hidden="true"></span>
+                {% if session.tokens %}
+                    {{ display_name }} · Подключено
+                {% else %}
+                    {{ provider_host }} · Ожидает входа
+                {% endif %}
+            </span>
+        </div>
+
+        <div class="page-actions">
+            {% if session.tokens %}
+            <form method="post" action="/userinfo">
+                <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+                <button class="btn btn-subtle btn-pill" type="submit">
+                    {{ icon('refresh', 14) }}
+                    <span>Обновить данные</span>
+                </button>
+            </form>
+            <form method="post" action="/logout">
+                <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+                <button class="btn btn-danger-ghost btn-pill" type="submit" title="Выйти из демо">
+                    {{ icon('logout', 14) }}
+                    <span>Выйти</span>
+                </button>
+            </form>
+            {% else %}
+            <a class="btn btn-subtle btn-pill" href="{{ settings.provider_url }}" target="_blank" rel="noreferrer">
+                <span>Открыть FastID</span>
+                {{ icon('external', 13) }}
+            </a>
+            {% endif %}
+        </div>
+    </section>
+
+    {% if error %}
+    <div class="banner banner-error" role="alert">
+        <span class="banner-icon">{{ icon('alert', 18) }}</span>
+        <div class="banner-body">
+            <strong>Не удалось завершить действие</strong>
+            <p>{{ error }}{% if session.tokens %} Текущее подключение сохранено.{% endif %}</p>
+        </div>
+        <a class="banner-action" href="/?view=connect">Новый вход {{ icon('arrow-right', 14) }}</a>
+    </div>
+    {% endif %}
+
+    {% if notice %}
+    <div class="banner banner-notice" role="status">
+        <span class="banner-icon">{{ icon('check', 16) }}</span>
+        <div class="banner-body"><p>{{ notice }}</p></div>
+    </div>
+    {% endif %}
+
+    {% if not settings.configured %}
+    <div class="banner banner-setup">
+        <span class="banner-icon">{{ icon('sliders', 17) }}</span>
+        <div class="banner-body">
+            <strong>Осталось подключить приложение</strong>
+            <p>Создайте приложение в <a href="{{ settings.provider_url }}/admin/app/create" target="_blank" rel="noreferrer">админке FastID</a> с callback <code>{{ settings.redirect_uri }}</code>, заполните <code>.env.demo</code> из <code>examples/demo/.env.example</code> и перезапустите демо.</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="workspace">
+        <aside class="sidebar-card" aria-label="Карточка подключения">
+            <div class="identity-hero {{ 'is-connected' if session.tokens else '' }}">
+                <div class="hero-top">
+                    <span class="hero-chip">
+                        <img src="/static/fastid.png" alt="">
+                        <span>FastID OIDC</span>
+                    </span>
+                    <span class="hero-badge {{ 'is-verified' if session.claims else '' }}">
+                        {{ icon('shield', 12) }}
+                        <span>{% if session.claims %}RS256{% elif session.tokens %}OAuth 2.0{% else %}PKCE S256{% endif %}</span>
+                    </span>
+                </div>
+
+                {% if session.tokens %}
+                <div class="hero-profile">
+                    <div class="identity-avatar">{{ avatar_letter }}</div>
+                    <div class="hero-profile-row">
+                        <div class="hero-profile-text">
+                            <h2>{{ display_name }}</h2>
+                            <p>{{ session.userinfo.email or 'Email не предоставлен' }}</p>
+                        </div>
+                        <div class="hero-score" title="Количество предоставленных разрешений">
+                            <strong>{{ granted|length }}</strong>
+                            <span>{{ 'право' if granted|length == 1 else ('права' if granted|length in [2, 3, 4] else 'прав') }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="hero-pair">
+                    <div class="pair-app">
+                        <img src="/static/playground.svg?v=2" alt="">
+                        <span>Playground</span>
+                    </div>
+                    <span class="pair-bridge" aria-hidden="true"></span>
+                    <div class="pair-app">
+                        <img src="/static/fastid.png" alt="">
+                        <span>FastID</span>
+                    </div>
+                </div>
+                <div class="hero-profile-row">
+                    <div class="hero-profile-text">
+                        <h2>Вход через FastID</h2>
+                        <p>OAuth 2.0 и OpenID Connect</p>
+                    </div>
+                    <div class="hero-score">
+                        <strong>OIDC</strong>
+                        <span>готов</span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="sidebar-body">
+                <div class="session-box {{ 'is-connected' if session.tokens else '' }}">
+                    <div class="session-box-head">
+                        <span class="session-label">{{ 'АКТИВНАЯ СЕССИЯ' if session.tokens else 'ПРОТОКОЛ ВХОДА' }}</span>
+                        <span class="session-sub">{{ 'Refresh активен' if session.tokens.refresh_token else ('Без refresh' if session.tokens else 'PKCE + State') }}</span>
+                    </div>
+                    <div class="session-value">{{ remaining_label if session.tokens else 'Authorization Code' }}</div>
+                    <div class="session-meta">
+                        {% if session.tokens %}
+                        <span>до истечения токена</span>
+                        <b>·</b>
+                        <span>{{ session.events|length }} событий</span>
+                        {% else %}
+                        <span>S256</span>
+                        <b>·</b>
+                        <span>JWKS</span>
+                        <b>·</b>
+                        <span>только сервер</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <dl class="meta-list">
+                    {% if session.tokens %}
+                    <div class="meta-row">
+                        <dt>Subject ID</dt>
+                        <dd><code class="sub-code">{{ session.userinfo.sub or session.userinfo.id }}</code></dd>
+                    </div>
+                    <div class="meta-row meta-row-stack">
+                        <dt>Выданные права</dt>
+                        <dd>
+                            <div class="scope-pills">
+                                {% for scope in granted %}
+                                <span class="scope-pill is-granted">{{ scope }}</span>
+                                {% else %}
+                                <span class="muted-inline">Нет дополнительных прав</span>
+                                {% endfor %}
+                            </div>
+                        </dd>
+                    </div>
+                    {% else %}
+                    <div class="meta-row">
+                        <dt>Провайдер</dt>
+                        <dd><code>{{ provider_host }}</code></dd>
+                    </div>
+                    <div class="meta-row">
+                        <dt>Callback</dt>
+                        <dd><code>/callback</code></dd>
+                    </div>
+                    {% endif %}
+                    <div class="meta-row">
+                        <dt>Хранение</dt>
+                        <dd>Память сервера</dd>
+                    </div>
+                </dl>
+
+                <div class="sidebar-footer">
+                    {% if session.tokens %}
+                    <a class="btn btn-subtle btn-block" href="/?view=connect">
+                        {{ icon('sliders', 15) }}
+                        <span>Изменить разрешения</span>
+                    </a>
+                    {% elif view != 'connect' %}
+                    <a class="btn btn-accent btn-block" href="/?view=connect">
+                        {{ icon('plug', 15) }}
+                        <span>Перейти к входу</span>
+                    </a>
+                    {% else %}
+                    <p class="sidebar-hint">{{ icon('lock', 14) }}<span>Пароль вводится только в FastID</span></p>
+                    {% endif %}
+                </div>
+            </div>
+        </aside>
+
+        <div class="workspace-main">
+            {% if view == 'connect' %}
+            <div class="sub-toolbar">
+                <div class="sub-pills">
+                    <span class="sub-pill is-active">{{ icon('sliders', 13) }} 1. Выбор прав</span>
+                    <span class="sub-pill">{{ icon('shield', 13) }} 2. Согласие в FastID</span>
+                    <span class="sub-pill">{{ icon('key', 13) }} 3. Токены</span>
+                </div>
+                {% if session.tokens %}
+                <a class="btn btn-subtle btn-sm btn-pill" href="/?view=account">К аккаунту {{ icon('arrow-right', 13) }}</a>
+                {% endif %}
+            </div>
+
+            <section class="panel" id="permissions">
+                <div class="panel-head">
+                    <div>
+                        <span class="kicker">ЗАПРОС РАЗРЕШЕНИЙ</span>
+                        <h2>{{ 'Выберите новый набор прав' if session.tokens else 'Что запросить у FastID' }}</h2>
+                        <p class="panel-desc">Отметьте нужные scopes. Окончательное решение пользователь принимает на экране согласия FastID.</p>
+                    </div>
+                    <span class="count-pill">1 + {{ permissions|length }}</span>
+                </div>
+
+                <form method="post" action="/login" class="permission-form">
+                    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+
+                    <div class="perm-list">
+                        <div class="perm-item is-locked">
+                            <span class="perm-icon is-accent">{{ icon('shield', 17) }}</span>
+                            <div class="perm-text">
+                                <div class="perm-title">
+                                    <strong>Вход в приложение</strong>
+                                    <code>openid</code>
+                                </div>
+                                <small>Уникальный идентификатор пользователя и ID token</small>
+                            </div>
+                            <span class="tag-pill is-accent">Обязательно</span>
+                        </div>
+
+                        {% for scope, title, description, ico in permissions %}
+                        <label class="perm-item" for="scope-{{ scope }}">
+                            <span class="perm-icon">{{ icon(ico, 17) }}</span>
+                            <div class="perm-text">
+                                <div class="perm-title">
+                                    <strong>{{ title }}</strong>
+                                    <code>{{ scope }}</code>
+                                </div>
+                                <small>{{ description }}</small>
+                            </div>
+                            <input class="perm-toggle" id="scope-{{ scope }}" type="checkbox" name="scopes" value="{{ scope }}" {% if scope in session.requested %}checked{% endif %}>
+                        </label>
+                        {% endfor %}
+                    </div>
+
+                    <div class="form-footer">
+                        <button class="btn btn-accent btn-lg" type="submit" {% if not settings.configured %}disabled{% endif %}>
+                            <span>{{ 'Повторить вход через FastID' if session.tokens else 'Войти через FastID' }}</span>
+                            {{ icon('external', 15) }}
+                        </button>
+                        <span class="form-note">Authorization Code + PKCE S256 · одноразовый state</span>
+                    </div>
+                </form>
+            </section>
+
+            {% elif view == 'account' %}
+            <div class="sub-toolbar">
+                <div class="sub-pills">
+                    <span class="sub-pill is-active">{{ icon('user', 13) }} Профиль</span>
+                    <a class="sub-pill" href="/?view=tokens">{{ icon('key', 13) }} Токены{% if session.tokens %} ({{ 1 + (1 if session.tokens.id_token else 0) + (1 if session.tokens.refresh_token else 0) }}){% endif %}</a>
+                    <a class="sub-pill" href="/?view=diagnostics">{{ icon('activity', 13) }} Журнал ({{ session.events|length }})</a>
+                </div>
+                {% if session.tokens %}
+                {% if session.tokens.refresh_token %}
+                <form method="post" action="/refresh">
+                    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+                    <button class="btn btn-accent btn-sm btn-pill" type="submit">
+                        {{ icon('refresh', 13) }}
+                        <span>Обновить токены</span>
+                    </button>
+                </form>
+                {% else %}
+                <a class="btn btn-subtle btn-sm btn-pill" href="/?view=tokens">{{ icon('key', 13) }} Открыть токены</a>
+                {% endif %}
+                {% endif %}
+            </div>
+
+            {% if session.tokens %}
+            <div class="detail-grid">
+                <section class="panel compact-panel">
+                    <div class="panel-head-sm">
+                        <span class="kicker">РАЗРЕШЕНИЯ</span>
+                        <span class="tag-pill is-accent">{{ granted|length }} из {{ session.requested|length or granted|length }}</span>
+                    </div>
+                    <div class="scope-compare">
+                        <div>
+                            <span class="mini-label">Запрошено</span>
+                            <div class="scope-pills">
+                                {% for scope in session.requested %}
+                                <span class="scope-pill">{{ scope }}</span>
+                                {% else %}
+                                <span class="muted-inline">—</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div>
+                            <span class="mini-label">Предоставлено FastID</span>
+                            <div class="scope-pills">
+                                {% for scope in granted %}
+                                <span class="scope-pill is-granted">{{ scope }}</span>
+                                {% else %}
+                                <span class="muted-inline">Нет дополнительных прав</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel compact-panel">
+                    <div class="panel-head-sm">
+                        <span class="kicker">ПРОВЕРКА ВХОДА</span>
+                        <span class="tag-pill is-accent">{{ icon('shield', 12) }} Пройдено</span>
+                    </div>
+                    <ul class="check-list">
+                        <li><span class="check-mark">{{ icon('check', 13) }}</span><span>Authorization Code + PKCE S256 и state</span></li>
+                        <li><span class="check-mark">{{ icon('check', 13) }}</span><span>{% if session.claims %}ID token RS256, issuer, audience и exp проверены{% else %}Access token принят, ID token не запрашивался{% endif %}</span></li>
+                        <li><span class="check-mark">{{ icon('check', 13) }}</span><span>Subject ID в токене и userinfo совпадает</span></li>
+                    </ul>
+                </section>
+            </div>
+
+            <section class="panel" data-pane="userinfo">
+                <div class="panel-head">
+                    <div>
+                        <span class="kicker">ОТВЕТ API · USERINFO</span>
+                        <h2>Данные пользователя</h2>
+                    </div>
+                    <span class="endpoint-pill">GET /api/v1/userinfo</span>
+                </div>
+                <p class="panel-desc">FastID возвращает только поля, разрешённые на экране согласия. Без прав на email или имя они отсутствуют в JSON.</p>
+                {% if session.userinfo %}
+                <pre class="code-box">{{ session.userinfo|tojson(indent=2) }}</pre>
+                {% else %}
+                <div class="empty-code">// Войдите, чтобы получить данные пользователя</div>
+                {% endif %}
+            </section>
+
+
+            {% else %}
+            <section class="panel empty-panel">
+                <div class="empty-icon">{{ icon('plug', 24) }}</div>
+                <h2>Здесь появится ваш аккаунт</h2>
+                <p>Выберите нужные разрешения во вкладке «Подключение» и подтвердите вход в FastID. После возврата демо покажет выданные права, проверенный ID token и ответ <code>/userinfo</code>.</p>
+                <div class="flow-strip">
+                    <span>Запрос прав</span>
+                    {{ icon('arrow-right', 13) }}
+                    <span>Согласие FastID</span>
+                    {{ icon('arrow-right', 13) }}
+                    <span>Аккаунт и токены</span>
+                </div>
+                <a class="btn btn-accent btn-pill" href="/?view=connect">
+                    <span>Выбрать права и войти</span>
+                    {{ icon('arrow-right', 14) }}
+                </a>
+            </section>
+            {% endif %}
+
+            {% elif view == 'tokens' %}
+            <div class="sub-toolbar">
+                <div class="sub-pills">
+                    <span class="sub-pill {{ 'is-active' if session.tokens.get('access_token') else '' }}">Access {{ '✓' if session.tokens.get('access_token') else '—' }}</span>
+                    <span class="sub-pill {{ 'is-active' if session.tokens.get('id_token') else '' }}">ID {{ '✓' if session.tokens.get('id_token') else '—' }}</span>
+                    <span class="sub-pill {{ 'is-active' if session.tokens.get('refresh_token') else '' }}">Refresh {{ '✓' if session.tokens.get('refresh_token') else '—' }}</span>
+                </div>
+                <form method="post" action="/refresh">
+                    <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
+                    <button class="btn btn-accent btn-sm btn-pill" type="submit" {% if not session.tokens.refresh_token %}disabled title="Разрешите offline_access при входе"{% endif %}>
+                        {{ icon('refresh', 13) }}
+                        <span>Обновить токены</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="token-stack" id="token-inspector">
+                <div class="panel compact-panel info-strip">
+                    <span class="info-strip-icon">{{ icon('lock', 16) }}</span>
+                    <div>
+                        <strong>Серверное хранение токенов</strong>
+                        <p>Токены не попадают в браузерные cookies. Раскрывайте их только для отладки; для обновления нужен разрешённый <code>offline_access</code>.</p>
+                    </div>
+                </div>
+
+                {% for name, title, description, ico in [
+                    ('access_token', 'Access token', 'Доступ к API FastID в рамках предоставленных прав', 'key'),
+                    ('id_token', 'ID token', 'Подтверждённая FastID идентичность пользователя (OIDC)', 'id'),
+                    ('refresh_token', 'Refresh token', 'Обновление access token без повторного входа', 'refresh')
+                ] %}
+                <article class="panel token-card {{ 'is-present' if session.tokens.get(name) else '' }}">
+                    <div class="token-head">
+                        <div class="token-title-wrap">
+                            <span class="perm-icon {{ 'is-accent' if session.tokens.get(name) else '' }}">{{ icon(ico, 17) }}</span>
+                            <div>
+                                <h3>{{ title }}</h3>
+                                <p>{{ description }}</p>
+                            </div>
+                        </div>
+                        <span class="tag-pill {{ 'is-accent' if session.tokens.get(name) else '' }}">
+                            {{ 'Получен' if session.tokens.get(name) else 'Не выдан' }}
+                        </span>
+                    </div>
+
+                    {% if session.tokens.get(name) %}
+                        {% if name == 'id_token' %}
+                        <div class="verified-strip">
+                            {{ icon('shield', 14) }}
+                            <span>Подпись RS256, issuer, audience и срок действия проверены по JWKS</span>
+                        </div>
+                        {% endif %}
+
+                        <div class="drawer-group">
+                            <details class="drawer">
+                                <summary>
+                                    <span class="drawer-label">{{ icon('eye', 14) }} Показать токен</span>
+                                    <span class="masked">•••• •••• ••••</span>
+                                    <span class="drawer-chevron">{{ icon('chevron', 14) }}</span>
+                                </summary>
+                                <pre class="code-box raw-token">{{ session.tokens[name] }}</pre>
+                            </details>
+
+                            {% if name == 'id_token' %}
+                            <details class="drawer">
+                                <summary>
+                                    <span class="drawer-label">{{ icon('code', 14) }} Проверенные claims</span>
+                                    <span class="drawer-chevron">{{ icon('chevron', 14) }}</span>
+                                </summary>
+                                <pre class="code-box">{{ session.claims|tojson(indent=2) }}</pre>
+                            </details>
+                            {% else %}
+                            <details class="drawer">
+                                <summary>
+                                    <span class="drawer-label">{{ icon('code', 14) }} Декодированные claims</span>
+                                    <span class="drawer-chevron">{{ icon('chevron', 14) }}</span>
+                                </summary>
+                                <p class="drawer-note">Только декодирование для демонстрации. Подлинность access и refresh token проверяет FastID при обращении к API.</p>
+                                <pre class="code-box">{{ decoded.get(name, {})|tojson(indent=2) }}</pre>
+                            </details>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                    <p class="token-empty">{{ 'Запросите и разрешите offline_access при входе, чтобы получить refresh token.' if name == 'refresh_token' else 'Токен появится здесь после успешного входа через FastID.' }}</p>
+                    {% endif %}
+                </article>
+                {% endfor %}
+            </div>
+
+            {% elif view == 'diagnostics' %}
+            <div class="sub-toolbar">
+                <div class="sub-pills">
+                    <span class="sub-pill is-active">{{ icon('globe', 13) }} Провайдер</span>
+                    <span class="sub-pill">{{ icon('activity', 13) }} События ({{ session.events|length }})</span>
+                    <span class="sub-pill {{ 'is-active' if metadata else '' }}">{{ icon('code', 13) }} Discovery {{ '✓' if metadata else '—' }}</span>
+                </div>
+                <span class="muted-inline">Без секретов</span>
+            </div>
+
+            <section class="panel">
+                <div class="panel-head-sm">
+                    <span class="kicker">ПАРАМЕТРЫ ПОДКЛЮЧЕНИЯ</span>
+                    <span class="tag-pill {{ 'is-accent' if settings.configured else '' }}">{{ 'Настроено' if settings.configured else 'Не настроено' }}</span>
+                </div>
+                <dl class="diag-grid">
+                    <div class="diag-cell">
+                        <dt>{{ icon('globe', 13) }} FastID Provider</dt>
+                        <dd>{{ settings.provider_url }}</dd>
+                    </div>
+                    <div class="diag-cell">
+                        <dt>{{ icon('arrow-right', 13) }} Callback URI</dt>
+                        <dd>{{ settings.redirect_uri }}</dd>
+                    </div>
+                    <div class="diag-cell">
+                        <dt>{{ icon('id', 13) }} Client ID</dt>
+                        <dd>{{ settings.client_id or 'Не настроен' }}</dd>
+                    </div>
+                    <div class="diag-cell">
+                        <dt>{{ icon('shield', 13) }} Защита потока</dt>
+                        <dd>Authorization Code + PKCE S256 + State</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="timeline-block">
+                <div class="block-label-row">
+                    <span class="kicker">ЖУРНАЛ СЕССИИ</span>
+                    <span class="muted-inline">{{ session.events|length }} записей</span>
+                </div>
+                <ol class="timeline">
+                    {% for ev in session.events %}
+                    <li class="timeline-item {{ 'is-' + ev.tone }}">
+                        <span class="timeline-node">{{ icon('check' if ev.tone == 'accent' else ('alert' if ev.tone == 'warn' else 'activity'), 12) }}</span>
+                        <div class="timeline-card">
+                            <div class="timeline-meta">
+                                <span class="mono">{{ ev.timestamp }}</span>
+                                <b>·</b>
+                                <span>{{ ev.category }}</span>
+                            </div>
+                            <strong>{{ ev.message }}</strong>
+                        </div>
+                    </li>
+                    {% else %}
+                    <li class="timeline-item">
+                        <span class="timeline-node">{{ icon('clock', 12) }}</span>
+                        <div class="timeline-card">
+                            <div class="timeline-meta"><span>Ожидание</span><b>·</b><span>Сессия готова</span></div>
+                            <strong>Демо готово к первому входу</strong>
+                            <p>Каждый шаг OAuth-обмена (PKCE, обмен кода, проверка JWKS, userinfo) появится здесь.</p>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </section>
+
+            <section class="panel compact-panel">
+                <details class="drawer drawer-bare">
+                    <summary>
+                        <span class="drawer-label">{{ icon('code', 15) }} OpenID Connect · Discovery</span>
+                        <span class="endpoint-pill">/.well-known/openid-configuration</span>
+                        <span class="drawer-chevron">{{ icon('chevron', 14) }}</span>
+                    </summary>
+                    <p class="drawer-note">Endpoints обнаруживаются автоматически. ID token проверяется публичным ключом из JWKS.</p>
+                    {% if metadata %}
+                    <pre class="code-box">{{ metadata|tojson(indent=2) }}</pre>
+                    {% else %}
+                    <div class="empty-code">// Документ будет получен при первом запросе входа</div>
+                    {% endif %}
+                </details>
+            </section>
+
+            {% elif view == 'flow' %}
+            <div class="sub-toolbar">
+                <div class="sub-pills">
+                    <span class="sub-pill is-active">{{ icon('sliders', 13) }} 1. Выбор прав</span>
+                    <span class="sub-pill">{{ icon('shield', 13) }} 2. Согласие в FastID</span>
+                    <span class="sub-pill">{{ icon('key', 13) }} 3. Токены</span>
+                </div>
+                <a class="btn btn-subtle btn-sm btn-pill" href="/?view=connect">К подключению {{ icon('arrow-right', 13) }}</a>
+            </div>
+
+            <section class="timeline-block">
+                <div class="block-label-row">
+                    <span class="kicker">ПОТОК АВТОРИЗАЦИИ</span>
+                    <span class="muted-inline">3 шага · Authorization Code + PKCE S256</span>
+                </div>
+                <ol class="timeline">
+                    <li class="timeline-item is-accent">
+                        <span class="timeline-node">{{ icon('sliders', 13) }}</span>
+                        <div class="timeline-card">
+                            <div class="timeline-meta"><span>Шаг 1</span><b>·</b><span>Запрос Playground</span></div>
+                            <strong>Формируется PKCE challenge и state</strong>
+                            <p>Браузер перенаправляется на экран согласия FastID с выбранными правами.</p>
+                        </div>
+                    </li>
+                    <li class="timeline-item">
+                        <span class="timeline-node">{{ icon('shield', 13) }}</span>
+                        <div class="timeline-card">
+                            <div class="timeline-meta"><span>Шаг 2</span><b>·</b><span>Экран согласия FastID</span></div>
+                            <strong>Вы контролируете каждое право</strong>
+                            <p>Можно снять лишние галочки или отказаться от входа — пароль остаётся в FastID.</p>
+                        </div>
+                    </li>
+                    <li class="timeline-item">
+                        <span class="timeline-node">{{ icon('key', 13) }}</span>
+                        <div class="timeline-card">
+                            <div class="timeline-meta"><span>Шаг 3</span><b>·</b><span>Серверный обмен</span></div>
+                            <strong>Проверка ID token по JWKS и запрос userinfo</strong>
+                            <p>Токены остаются на сервере демо; в cookie хранится только случайный ID сессии.</p>
+                        </div>
+                    </li>
+                </ol>
+            </section>
+            {% endif %}
+        </div>
+    </div>
+
+    <footer class="footer">
+        <span>Playground · Демонстрация интеграции с FastID</span>
+        <p>Локальное демо: сессии хранятся в памяти одного процесса до часа. Выход удаляет сессию демо, не отзывает токены и не завершает сессию FastID.</p>
+    </footer>
+</main>
+</body>
+</html>

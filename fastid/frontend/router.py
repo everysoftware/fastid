@@ -1,26 +1,33 @@
+import json
+import secrets
 from typing import Annotated, Any
+from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
-from fastapi import APIRouter, Depends, Request, Response, status
+from fastapi import APIRouter, Depends, Form, Request, Response, status
 from fastapi.responses import RedirectResponse
 
 from fastid.auth.dependencies import cookie_transport
+from fastid.auth.exceptions import InvalidConsentError
 from fastid.auth.grants import AuthorizationCodeGrant
 from fastid.auth.models import User
 from fastid.auth.schemas import JWKS, DiscoveryDocument, OAuth2ConsentRequest
 from fastid.auth.server import ServerURLDep
+from fastid.cache.dependencies import CacheDep
+from fastid.cache.exceptions import KeyNotFoundError
 from fastid.frontend.dependencies import (
     get_user,
     get_user_or_none,
     is_action_verified,
     valid_consent,
 )
+from fastid.frontend.legal import legal_settings
 from fastid.frontend.openid import get_discovery_document, jwks
 from fastid.frontend.templating import templates
 from fastid.notify.schemas import UserAction
 from fastid.oauth.dependencies import OAuthAccountsDep
 from fastid.oauth.metadata import ProvidersMetaDep
 
-router = APIRouter()
+router = APIRouter(dependencies=[Depends(get_user_or_none)])
 
 
 @router.get("/")
@@ -51,12 +58,13 @@ def login(
 
 
 @router.get("/authorize")
-async def authorize(
+async def authorize(  # noqa: PLR0913
     request: Request,
     providers_meta: ProvidersMetaDep,
     user: Annotated[User | None, Depends(get_user_or_none)],
     consent: Annotated[OAuth2ConsentRequest, Depends(valid_consent)],
     authorization_code_grant: Annotated[AuthorizationCodeGrant, Depends()],
+    cache: CacheDep,
 ) -> Response:
     if user is None:
         assert consent.client_id is not None
@@ -65,15 +73,101 @@ async def authorize(
         return templates.TemplateResponse(
             "authorize.html",
             {"request": request, "app": app, "providers_meta": providers_meta},
+            headers=consent_headers(consent.redirect_uri),
         )
-    # User is authenticated, redirect to specified redirect URI with code
-    request.session.clear()
-    redirect_uri = await authorization_code_grant.approve_consent(consent, user)
-    return RedirectResponse(redirect_uri)
+    app = await authorization_code_grant.validate_client(consent.client_id)
+    csrf_token = secrets.token_urlsafe(32)
+    request.session["consent_csrf"] = csrf_token
+    await cache.set(
+        f"consent:{csrf_token}",
+        json.dumps({"user_id": str(user.id), "request": consent.model_dump(mode="json")}),
+        expire=600,
+    )
+    return templates.TemplateResponse(
+        "consent.html",
+        {
+            "request": request,
+            "app": app,
+            "user": user,
+            "consent": consent,
+            "redirect_host": urlsplit(consent.redirect_uri).netloc,
+            "csrf_token": csrf_token,
+        },
+        headers=consent_headers(consent.redirect_uri),
+    )
+
+
+CONSENT_HEADERS = {
+    "Cache-Control": "no-store",
+    "Pragma": "no-cache",
+    "Referrer-Policy": "no-referrer",
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": "frame-ancestors 'none'; form-action 'self'; base-uri 'none'",
+}
+
+
+def consent_headers(redirect_uri: str | None) -> dict[str, str]:
+    headers = dict(CONSENT_HEADERS)
+    target = urlsplit(redirect_uri)
+    if target.scheme:
+        # Escape CSP separators; the callback itself was checked against the client's registry.
+        destination = (
+            f"{target.scheme}://{quote(target.netloc, safe=':[]-._')}" if target.netloc else f"{target.scheme}:"
+        )
+        headers["Content-Security-Policy"] = headers["Content-Security-Policy"].replace(
+            "form-action 'self'", f"form-action 'self' {destination}"
+        )
+    return headers
+
+
+@router.post("/authorize")
+async def submit_consent(  # noqa: PLR0913
+    request: Request,
+    user: Annotated[User, Depends(get_user)],
+    authorization_code_grant: Annotated[AuthorizationCodeGrant, Depends()],
+    cache: CacheDep,
+    csrf_token: Annotated[str, Form()],
+    decision: Annotated[str, Form()],
+    scopes: Annotated[list[str] | None, Form()] = None,
+) -> Response:
+    expected = request.session.get("consent_csrf")
+    if not expected or not secrets.compare_digest(expected.encode(), csrf_token.encode()):
+        raise InvalidConsentError
+    try:
+        data = json.loads(await cache.get(f"consent:{csrf_token}"))
+    except KeyNotFoundError as e:
+        raise InvalidConsentError from e
+    if data["user_id"] != str(user.id) or decision not in {"approve", "deny"}:
+        raise InvalidConsentError
+    consent = await authorization_code_grant.validate_consent(OAuth2ConsentRequest.model_validate(data["request"]))
+    selected = set(filter(None, scopes or []))
+    if not selected <= set(consent.scopes):
+        raise InvalidConsentError
+    try:
+        await cache.pop(f"consent:{csrf_token}")
+    except KeyNotFoundError as e:
+        raise InvalidConsentError from e
+    request.session.pop("consent_csrf", None)
+    request.session.pop("consent", None)
+    if decision == "deny":
+        parts = urlsplit(consent.redirect_uri)
+        query = [*parse_qsl(parts.query, keep_blank_values=True), ("error", "access_denied")]
+        if consent.state is not None:
+            query.append(("state", consent.state))
+        redirect_uri = urlunsplit(parts._replace(query=urlencode(query)))
+    else:
+        consent.scope = " ".join(scope for scope in consent.scopes if scope == "openid" or scope in selected)
+        redirect_uri = await authorization_code_grant.approve_consent(consent, user)
+    return RedirectResponse(redirect_uri, status_code=303, headers=consent_headers(consent.redirect_uri))
 
 
 @router.get("/profile")
-async def profile(
+async def profile(request: Request, user: Annotated[User, Depends(get_user)]) -> Response:
+    return templates.TemplateResponse("profile.html", {"request": request, "user": user})
+
+
+@router.get("/settings")
+async def account_settings(
     request: Request,
     providers_meta: ProvidersMetaDep,
     oauth_accounts: OAuthAccountsDep,
@@ -82,7 +176,7 @@ async def profile(
     page = await oauth_accounts.paginate(user)
     connected = {a.provider for a in page.items}
     return templates.TemplateResponse(
-        "profile.html",
+        "settings.html",
         {
             "request": request,
             "user": user,
@@ -176,3 +270,13 @@ def openid_configuration(server_url: ServerURLDep) -> DiscoveryDocument:
 @router.get("/.well-known/jwks.json", name="openid_jwks")
 def get_jwks() -> JWKS:
     return jwks
+
+
+@router.get("/terms")
+def terms(request: Request) -> Response:
+    return templates.TemplateResponse("terms.html", {"request": request, "legal": legal_settings})
+
+
+@router.get("/privacy")
+def privacy(request: Request) -> Response:
+    return templates.TemplateResponse("privacy.html", {"request": request, "legal": legal_settings})

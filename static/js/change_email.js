@@ -24,8 +24,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const body = {code: code, new_email: email};
         const response = await profileClient.patch("/users/me/email", {}, body);
         if (response.ok) {
-            alert("Email updated successfully!");
-            location.assign("/profile");
+            alert(t("Email updated successfully!"));
+            location.assign("/settings");
         }
     });
 });

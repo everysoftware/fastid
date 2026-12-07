@@ -22,6 +22,7 @@ class JWTManager:  # pragma: nocover
         payload: JWTPayload,
         *,
         issuer: str | None = None,
+        expires_in: datetime.timedelta | None = None,
     ) -> tuple[str, dict[str, Any]]:
         config = self.config[token_type]
         now = datetime.datetime.now(datetime.UTC)
@@ -33,8 +34,9 @@ class JWTManager:  # pragma: nocover
         resolved_issuer = issuer if issuer is not None else config.issuer
         if resolved_issuer is not None:
             claims["iss"] = resolved_issuer
-        if config.expires_in is not None:
-            claims["exp"] = now + config.expires_in
+        resolved_ttl = expires_in if expires_in is not None else config.expires_in
+        if resolved_ttl is not None:
+            claims["exp"] = now + resolved_ttl
         assert config.private_key is not None
         if config.algorithm.startswith("HS"):
             # HMAC signing is a small CPU operation; avoiding a worker-thread
@@ -55,6 +57,7 @@ class JWTManager:  # pragma: nocover
         payload: JWTPayload,
         *,
         issuer: str | None = None,
+        expires_in: datetime.timedelta | None = None,
     ) -> tuple[str, dict[str, Any]]:
         config = self.config[token_type]
         now = datetime.datetime.now(datetime.UTC)
@@ -66,8 +69,9 @@ class JWTManager:  # pragma: nocover
         resolved_issuer = issuer if issuer is not None else config.issuer
         if resolved_issuer is not None:
             claims["iss"] = resolved_issuer
-        if config.expires_in is not None:
-            claims["exp"] = now + config.expires_in
+        resolved_ttl = expires_in if expires_in is not None else config.expires_in
+        if resolved_ttl is not None:
+            claims["exp"] = now + resolved_ttl
         assert config.private_key is not None
         token = jwt.encode(
             claims,

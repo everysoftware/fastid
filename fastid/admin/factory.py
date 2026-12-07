@@ -1,9 +1,14 @@
+from pathlib import Path
 from typing import Any
 
 from fastapi import FastAPI
-from sqladmin import Admin
-from sqlalchemy import Engine
+from sqladmin import Admin, ModelView
+from sqladmin import BaseView as SQLAdminBaseView
+from sqladmin.authentication import login_required
+from sqlalchemy import Engine, func, select
 from sqlalchemy.ext.asyncio import AsyncEngine
+from starlette.requests import Request
+from starlette.responses import Response
 
 from fastid.admin.auth import admin_auth
 from fastid.admin.views.entities import NotificationAdmin, OAuthAccountAdmin, UserAdmin
@@ -15,6 +20,7 @@ from fastid.admin.views.settings import (
     WebhookAdmin,
     WebhookEventAdmin,
 )
+from fastid.admin.views.tools import UserToolsView, resolve_current_browser_user
 from fastid.admin.views.versioning import (
     AppVersionAdmin,
     EmailTemplateVersionAdmin,
@@ -26,6 +32,70 @@ from fastid.admin.views.versioning import (
     WebhookVersionAdmin,
 )
 from fastid.core.base import AppFactory
+from fastid.core.i18n import LocaleMiddleware, get_locale, js_catalog, translate
+from fastid.database.models import App, OAuthAccount, OAuthProvider, User, Webhook
+
+TEMPLATES_DIR = str(Path(__file__).resolve().parents[2] / "templates")
+
+
+class FastIDAdmin(Admin):
+    def add_base_view(self, view: type[SQLAdminBaseView]) -> None:
+        view._admin_ref = self  # noqa: SLF001 - SQLAdmin declares _admin_ref on BaseView but omits setting it
+        super().add_base_view(view)
+
+    def add_model_view(self, view: type[ModelView]) -> None:
+        view._admin_ref = self  # noqa: SLF001 - Ensure @login_required on custom ModelView actions resolves auth backend
+        super().add_model_view(view)
+
+    @login_required
+    async def index(self, request: Request) -> Response:
+        async with self.session_maker() as session:
+            total_users = (await session.execute(select(func.count(User.id)))).scalar_one()
+            active_users = (
+                await session.execute(select(func.count(User.id)).where(User.is_active.is_(True)))
+            ).scalar_one()
+            verified_users = (
+                await session.execute(select(func.count(User.id)).where(User.is_verified.is_(True)))
+            ).scalar_one()
+            superusers = (
+                await session.execute(select(func.count(User.id)).where(User.is_superuser.is_(True)))
+            ).scalar_one()
+            total_apps = (await session.execute(select(func.count(App.id)))).scalar_one()
+            active_apps = (
+                await session.execute(select(func.count(App.id)).where(App.is_active.is_(True)))
+            ).scalar_one()
+            total_providers = (await session.execute(select(func.count(OAuthProvider.id)))).scalar_one()
+            enabled_providers = (
+                await session.execute(select(func.count(OAuthProvider.id)).where(OAuthProvider.enabled.is_(True)))
+            ).scalar_one()
+            total_webhooks = (await session.execute(select(func.count(Webhook.id)))).scalar_one()
+            total_oauth_accounts = (await session.execute(select(func.count(OAuthAccount.id)))).scalar_one()
+            recent_users_res = await session.execute(select(User).order_by(User.created_at.desc()).limit(6))
+            recent_users = list(recent_users_res.scalars().all())
+
+        browser_user = await resolve_current_browser_user(request, self.session_maker)
+        return await self.templates.TemplateResponse(
+            request,
+            "sqladmin/index.html",
+            {
+                "title": "Overview",
+                "subtitle": "FastID Identity & Access Management",
+                "stats": {
+                    "total_users": total_users,
+                    "active_users": active_users,
+                    "verified_users": verified_users,
+                    "superusers": superusers,
+                    "total_apps": total_apps,
+                    "active_apps": active_apps,
+                    "total_providers": total_providers,
+                    "enabled_providers": enabled_providers,
+                    "total_webhooks": total_webhooks,
+                    "total_oauth_accounts": total_oauth_accounts,
+                },
+                "recent_users": recent_users,
+                "browser_user": browser_user,
+            },
+        )
 
 
 class AdminAppFactory(AppFactory):
@@ -41,14 +111,20 @@ class AdminAppFactory(AppFactory):
 
     def create(self) -> FastAPI:
         app = FastAPI()
-        admin = Admin(
+        kwargs = {"templates_dir": TEMPLATES_DIR, **self.admin_kwargs}
+        admin = FastIDAdmin(
             app,
             self.engine,
             authentication_backend=admin_auth,
-            **self.admin_kwargs,
+            **kwargs,
         )
-        # Users
+        app.add_middleware(LocaleMiddleware)
+        admin.templates.env.globals["_"] = translate
+        admin.templates.env.globals["get_locale"] = get_locale
+        admin.templates.env.globals["js_catalog"] = js_catalog
+        # Users & Tools
         admin.add_view(UserAdmin)
+        admin.add_base_view(UserToolsView)
         admin.add_view(OAuthAccountAdmin)
         admin.add_view(NotificationAdmin)
         # Settings

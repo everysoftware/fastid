@@ -46,3 +46,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 });
+
+// Native disclosure remains usable without JavaScript.
+document.addEventListener('click', (event) => {
+    for (const menu of document.querySelectorAll('.account-menu[open], .lang-switch[open]')) {
+        if (!menu.contains(event.target)) menu.open = false;
+    }
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+        for (const menu of document.querySelectorAll('.account-menu[open]')) {
+            menu.open = false;
+            menu.querySelector('summary').focus();
+        }
+    }
+});

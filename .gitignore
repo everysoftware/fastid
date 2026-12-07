@@ -170,3 +170,6 @@ compose-prod.yml
 .codegraph/
 notes/
 .codex
+
+# Public configuration template for the demo (contains no credentials)
+!examples/demo/.env.example

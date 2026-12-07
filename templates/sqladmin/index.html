@@ -1,0 +1,173 @@
+{% extends "sqladmin/layout.html" %}
+{% block content %}
+<div class="col-12">
+  {% if browser_user %}
+  <div class="fid-session-banner">
+    <div class="fid-session-banner-info">
+      <span class="fid-live-dot"></span>
+      <span>{{ _("Active FastID browser session:") }} <strong>{{ browser_user.display_name }}</strong>
+        {% if browser_user.email %}<span class="text-muted">({{ browser_user.email }})</span>{% endif %}
+      </span>
+    </div>
+    <div class="fid-session-banner-actions">
+      <a href="/profile" target="_blank" rel="noreferrer" class="btn btn-sm fid-pill-btn">
+        {{ _("Open Profile") }} <i class="fa-solid fa-arrow-up-right-from-square ms-1"></i>
+      </a>
+      <a href="{{ url_for('admin:user_tools') }}?tab=impersonate" class="btn btn-sm fid-pill-btn">
+        {{ _("Manage Session") }}
+      </a>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="fid-stat-grid">
+    <a class="fid-stat-card" href="{{ url_for('admin:list', identity='user') }}">
+      <div class="fid-stat-head">
+        <span class="fid-stat-label">{{ _("USERS") }}</span>
+        <span class="fid-stat-icon"><i class="fa-solid fa-users"></i></span>
+      </div>
+      <div class="fid-stat-value">{{ stats.total_users }}</div>
+      <div class="fid-stat-meta">
+        <span>{{ _("%(n)s active", n=stats.active_users) }}</span>
+        <b>·</b>
+        <span>{{ _("%(n)s verified", n=stats.verified_users) }}</span>
+        <b>·</b>
+        <span>{{ _("%(n)s admins", n=stats.superusers) }}</span>
+      </div>
+    </a>
+
+    <a class="fid-stat-card" href="{{ url_for('admin:list', identity='app') }}">
+      <div class="fid-stat-head">
+        <span class="fid-stat-label">{{ _("OAUTH APPS") }}</span>
+        <span class="fid-stat-icon"><i class="fa-solid fa-cube"></i></span>
+      </div>
+      <div class="fid-stat-value">{{ stats.total_apps }}</div>
+      <div class="fid-stat-meta">
+        <span>{{ _("%(n)s active clients", n=stats.active_apps) }}</span>
+      </div>
+    </a>
+
+    <a class="fid-stat-card" href="{{ url_for('admin:list', identity='o-auth-provider') }}">
+      <div class="fid-stat-head">
+        <span class="fid-stat-label">{{ _("OAUTH PROVIDERS") }}</span>
+        <span class="fid-stat-icon"><i class="fa-solid fa-right-to-bracket"></i></span>
+      </div>
+      <div class="fid-stat-value">{{ stats.enabled_providers }}<small> / {{ stats.total_providers }}</small></div>
+      <div class="fid-stat-meta">
+        <span>{{ _("%(n)s linked accounts", n=stats.total_oauth_accounts) }}</span>
+      </div>
+    </a>
+
+    <a class="fid-stat-card" href="{{ url_for('admin:list', identity='webhook') }}">
+      <div class="fid-stat-head">
+        <span class="fid-stat-label">{{ _("WEBHOOKS") }}</span>
+        <span class="fid-stat-icon"><i class="fa-solid fa-globe"></i></span>
+      </div>
+      <div class="fid-stat-value">{{ stats.total_webhooks }}</div>
+      <div class="fid-stat-meta">
+        <span>{{ _("Event integrations") }}</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="fid-tool-grid">
+    <a class="fid-tool-card" href="{{ url_for('admin:user_tools') }}?tab=register">
+      <div class="fid-tool-icon"><i class="fa-solid fa-user-plus"></i></div>
+      <div class="fid-tool-copy">
+        <h3>{{ _("Register User") }}</h3>
+        <p>{{ _("Create a complete account with plaintext password hashing, email uniqueness check, and role flags.") }}</p>
+      </div>
+      <span class="fid-tool-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+    </a>
+
+    <a class="fid-tool-card" href="{{ url_for('admin:user_tools') }}?tab=token">
+      <div class="fid-tool-icon"><i class="fa-solid fa-key"></i></div>
+      <div class="fid-tool-copy">
+        <h3>{{ _("Generate User Token") }}</h3>
+        <p>{{ _("Issue signed Access, OAuth Delegated, OIDC ID (RS256), or Refresh JWTs with custom scopes and TTL.") }}</p>
+      </div>
+      <span class="fid-tool-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+    </a>
+
+    <a class="fid-tool-card" href="{{ url_for('admin:user_tools') }}?tab=impersonate">
+      <div class="fid-tool-icon"><i class="fa-solid fa-user-secret"></i></div>
+      <div class="fid-tool-copy">
+        <h3>{{ _("Impersonate User") }}</h3>
+        <p>{{ _("Start a FastID browser session as any active user while keeping your admin console session signed in.") }}</p>
+      </div>
+      <span class="fid-tool-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+    </a>
+  </div>
+
+  <div class="card fid-panel mt-4">
+    <div class="card-header fid-card-header">
+      <div>
+        <span class="fid-kicker">{{ _("DIRECTORY") }}</span>
+        <h3 class="card-title mb-0">{{ _("Recent Users") }}</h3>
+      </div>
+      <a href="{{ url_for('admin:list', identity='user') }}" class="btn btn-sm fid-pill-btn">
+        {{ _("All Users") }} <i class="fa-solid fa-arrow-right ms-1"></i>
+      </a>
+    </div>
+    <div class="table-responsive">
+      <table class="table card-table table-vcenter text-nowrap">
+        <thead>
+          <tr>
+            <th>{{ _("User") }}</th>
+            <th>{{ _("Email") }}</th>
+            <th>{{ _("Status") }}</th>
+            <th>{{ _("Role") }}</th>
+            <th class="text-end">{{ _("Actions") }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in recent_users %}
+          <tr>
+            <td>
+              <div class="fid-user-cell">
+                <span class="fid-avatar">{{ (user.first_name or user.email or 'U')[:1]|upper }}</span>
+                <div>
+                  <a href="{{ url_for('admin:details', identity='user', pk=user.id) }}" class="fid-user-name">{{ user.display_name }}</a>
+                  <div class="fid-user-id">{{ user.id }}</div>
+                </div>
+              </div>
+            </td>
+            <td>{{ user.email or '—' }}</td>
+            <td>
+              <span class="fid-badge {{ 'is-green' if user.is_active else 'is-red' }}">
+                {{ _('Active') if user.is_active else _('Inactive') }}
+              </span>
+              {% if user.is_verified %}
+              <span class="fid-badge is-green">{{ _("Verified") }}</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="fid-badge {{ 'is-green' if user.is_superuser else '' }}">
+                {{ _('Superuser') if user.is_superuser else _('Member') }}
+              </span>
+            </td>
+            <td class="text-end">
+              <div class="fid-inline-actions">
+                <a class="btn btn-sm fid-pill-btn" href="{{ url_for('admin:user_tools') }}?tab=token&user_id={{ user.id }}" title="{{ _('Generate Token') }}">
+                  <i class="fa-solid fa-key"></i> {{ _("Token") }}
+                </a>
+                <a class="btn btn-sm fid-pill-btn" href="{{ url_for('admin:user_tools') }}?tab=impersonate&user_id={{ user.id }}" title="{{ _('Impersonate User') }}">
+                  <i class="fa-solid fa-user-secret"></i> {{ _("Impersonate") }}
+                </a>
+                <a class="btn btn-sm fid-pill-btn" href="{{ url_for('admin:details', identity='user', pk=user.id) }}" title="{{ _('View Details') }}">
+                  <i class="fa-solid fa-eye"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4">{{ _("No users registered yet.") }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

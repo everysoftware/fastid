@@ -6,6 +6,7 @@ from starlette.requests import Request
 
 from fastid.admin.views.base import BaseView
 from fastid.admin.views.utils import json_format
+from fastid.apps.schemas import AppBranding
 from fastid.cache.dependencies import create_cache
 from fastid.database.models import App, EmailTemplate, OAuthProvider, TelegramTemplate, Webhook, WebhookEvent
 
@@ -20,6 +21,7 @@ class AppAdmin(BaseView, model=App):
     column_list = [
         App.id,
         App.name,
+        App.logo_url,
         App.is_active,
         App.created_at,
         App.updated_at,
@@ -30,7 +32,8 @@ class AppAdmin(BaseView, model=App):
         OperationColumnFilter(App.redirect_uris),
     ]
 
-    async def on_model_change(self, data: dict[str, Any], model: App, is_created: bool, request: Request) -> None:  # noqa: ARG002, FBT001 - SQLAdmin callback signature
+    async def on_model_change(self, data: dict[str, Any], model: App, is_created: bool, request: Request) -> None:  # noqa: FBT001 - SQLAdmin callback signature
+        AppBranding.model_validate({key: value for key, value in data.items() if key in AppBranding.model_fields})
         if not is_created:
             session = async_object_session(model)
             assert session is not None

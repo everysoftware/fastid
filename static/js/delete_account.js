@@ -19,7 +19,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (confirmationText.value === "CONFIRM") {
             const response = await profileClient.delete("/users/me");
             if (response.ok) {
-                alert("Your account has been deleted.");
+                alert(t("Your account has been deleted."));
                 location.reload();
             }
         }

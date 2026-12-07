@@ -11,92 +11,41 @@ authentication in your application.
 Once you have created an application, you can use the standard OAuth 2.0 flow to authenticate users. FastID supports the
 authorization code flow, which is the most secure and recommended way to authenticate users.
 
-## HTTPX Example
+## Interactive Demo
 
-Here is an example of how to use FastID for authentication in a Python application using the
-[FastAPI](https://fastapi.tiangolo.com/) framework and the [httpx](https://www.python-httpx.org/) library.
+The full demo is in `examples/demo/`. It shows requested and granted permissions, userinfo, verified ID token
+claims, access/refresh tokens, refresh and the discovery document.
 
-```python
-from typing import Any
-from urllib.parse import urlencode
+Create an OAuth application with redirect URI `http://localhost:8742/callback`, then run from the repository root:
 
-import httpx
-from fastapi import FastAPI, Request
-from fastapi.responses import RedirectResponse
-
-FASTID_URL = "http://localhost:8012"
-FASTID_CLIENT_ID = ...
-FASTID_CLIENT_SECRET = ...
-
-app = FastAPI()
-
-
-@app.get("/login")
-def login(request: Request) -> Any:
-    params = {
-        "response_type": "code",
-        "client_id": FASTID_CLIENT_ID,
-        "redirect_uri": request.url_for("callback"),
-        "scope": "openid",
-    }
-    url = f"{FASTID_URL}/authorize?{urlencode(params)}"
-    return RedirectResponse(url=url)
-
-
-@app.get("/callback")
-def callback(code: str) -> Any:
-    response = httpx.post(
-        f"{FASTID_URL}/api/v1/token",
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-        data={
-            "grant_type": "authorization_code",
-            "client_id": FASTID_CLIENT_ID,
-            "client_secret": FASTID_CLIENT_SECRET,
-            "code": code,
-        },
-    )
-    token = response.json()["access_token"]
-    response = httpx.get(
-        f"{FASTID_URL}/api/v1/userinfo",
-        headers={"Authorization": f"Bearer {token}"},
-    )
-    return response.json()
-
+```bash
+cp examples/demo/.env.example .env.demo
+chmod 600 .env.demo
+# Fill in FASTID_DEMO_CLIENT_ID and FASTID_DEMO_CLIENT_SECRET
+.venv/bin/uvicorn examples.demo.app:app --host localhost --port 8742
 ```
 
-## FastLink Example
+Open `http://localhost:8742`. Choose optional scopes, enter FastID, and grant or deny access on the consent screen.
+The client validates state, uses PKCE S256, and checks ID token signature, issuer, audience and expiry through JWKS.
+Tokens stay in the demo server's memory. Run one worker; restarting ends demo sessions.
 
-You can also use the [FastLink](https://github.com/everysoftware/fastlink) as a faster and safer way:
+## Minimal Examples
 
-```python
-from typing import Annotated, Any
+`examples/basic/httpx_client.py` demonstrates Authorization Code + PKCE with HTTPX.
+`examples/basic/fastlink_client.py` demonstrates the same integration through FastLink.
+Both validate the callback state and use the configured redirect URI for the code exchange.
 
-from fastapi import Depends, FastAPI
-from fastapi.responses import RedirectResponse
-from fastlink import FastLink
-from fastlink.schemas import OAuth2Callback, ProviderMeta
+Configure `FASTID_URL`, `FASTID_CLIENT_ID`, `FASTID_CLIENT_SECRET` and `FASTID_REDIRECT_URI` in `.env.examples`.
+Launch one example at a time:
 
-app = FastAPI()
-fastid = FastLink(
-    ProviderMeta(server_url="http://localhost:8012", scope=["openid"]),
-    ...,  # Client ID
-    ...,  # Client Secret
-    "http://localhost:8000/callback",
-)
-
-
-@app.get("/login")
-async def login() -> Any:
-    async with fastid:
-        url = await fastid.login_url()
-        return RedirectResponse(url=url)
-
-
-@app.get("/callback")
-async def callback(call: Annotated[OAuth2Callback, Depends()]) -> Any:
-    async with fastid:
-        return await fastid.callback_raw(call)
+```bash
+.venv/bin/uvicorn examples.basic.httpx_client:app --port 8000
+# Alternative:
+.venv/bin/uvicorn examples.basic.fastlink_client:app --port 8000
 ```
+
+Visit `http://localhost:8000/login`. These examples return userinfo JSON; use the full demo for an interactive UI.
+The old `examples/httpx.py` and `examples/fastlink.py` entry points remain compatible.
 
 ## Results
 
@@ -109,7 +58,7 @@ In this example, we define two routes:
 Run the FastAPI application:
 
 ```bash
-fastapi dev examples/httpx.py
+.venv/bin/uvicorn examples.basic.httpx_client:app --port 8000
 ```
 
 Visit [http://localhost:8000/login](http://localhost:8000/login) to start the authentication process. You will be
@@ -117,6 +66,17 @@ redirected to the FastID login page, where you can log in with your credentials 
 
 ![Login](../img/oauth_consent.png)
 
-After logging in, you will be redirected to the `/callback` route, where you can access the user's information.
+After logging in, FastID shows a consent screen with the application, destination and requested permissions.
+The user can allow access, choose optional permissions, or deny the request (`error=access_denied`).
+Only `openid`, `email`, `name` and `offline_access` are accepted in this flow. Optional permissions are unchecked
+by default; the token response contains the scopes actually granted. Applications must handle missing optional data.
+`openid` alone shares an identifier, without email or name. `offline_access` allows issuing refresh tokens.
+
+Exchange the code using the same `redirect_uri` used in the authorization request. Codes are single use.
+PKCE supports `S256`: send `code_challenge` and `code_challenge_method=S256` when authorizing and the
+original `code_verifier` when exchanging the code. Confidential clients still authenticate with their secret.
+Refresh requests must include the same client credentials; granted data restrictions remain in effect.
+
+After approval, you will be redirected to the `/callback` route.
 
 ![Test Response](../img/oauth_callback.png)

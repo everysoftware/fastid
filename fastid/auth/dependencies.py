@@ -62,3 +62,10 @@ async def get_user_or_none(service: AuthDep, request: Request) -> User | None:
 
 
 UserOrNoneDep = Annotated[User | None, Depends(get_user_or_none)]
+
+
+async def get_user_for_userinfo(service: AuthDep, token: Annotated[str, Depends(auth_bus)]) -> User:
+    return await service.get_userinfo(token, allow_delegated=True)
+
+
+UserInfoDep = Annotated[User, Depends(get_user_for_userinfo)]
