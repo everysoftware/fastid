@@ -88,6 +88,10 @@ body:has(.fid-home) .md-content__inner::before { display: none; }
 .fid-chart-heading i { display: inline-block; width: .4rem; height: .4rem; border-radius: .1rem; margin-inline: .5rem .15rem; }
 .fid-key-fastid, .fid-bar-fastid { background: #299449; }
 .fid-key-keycloak, .fid-bar-keycloak { background: #93a6a0; }
+.fid-key-authentik, .fid-bar-authentik { background: #d97706; }
+.fid-chart-unavailable { color: var(--fid-muted); font-size: .5rem; padding-top: .2rem; }
+.fid-bar-authentik { border-left: 2px solid #d97706; }
+.fid-bar-authentik b { color: var(--fid-muted); }
 .fid-chart-group { display: grid; grid-template-columns: 2.6rem 1fr; gap: .6rem; margin-bottom: 1.2rem; align-items: center; }
 .fid-chart-group > span { font-weight: 650; }
 .fid-chart-group small { display: block; font-weight: 400; color: var(--fid-muted); font-size: .52rem; }
