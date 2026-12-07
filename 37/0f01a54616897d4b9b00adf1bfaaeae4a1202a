@@ -1,0 +1,14 @@
+README.md
+  h_529fe6ff27bd38 78-140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "370f01a54616897d4b9b00adf1bfaaeae4a1202a",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
