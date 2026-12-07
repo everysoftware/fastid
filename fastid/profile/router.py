@@ -10,12 +10,14 @@ from fastid.auth.schemas import (
     UserUpdate,
 )
 from fastid.notify.dependencies import NotifyDep
+from fastid.profile.avatars import router as avatar_router
 from fastid.profile.dependencies import ProfilesDep
 from fastid.webhooks.dependencies import WebhooksDep
 from fastid.webhooks.models import WebhookType
 from fastid.webhooks.schemas import SendWebhookRequest
 
 router = APIRouter(tags=["Users"])
+router.include_router(avatar_router)
 
 
 @router.patch("/users/me/profile", response_model=UserDTO, status_code=status.HTTP_200_OK)

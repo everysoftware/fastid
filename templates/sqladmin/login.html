@@ -1,0 +1,54 @@
+{% extends "sqladmin/base.html" %}
+{% block body_class %}fastid-admin fastid-admin-login{% endblock %}
+{% block body %}
+<div class="fid-login-wrap">
+  <form class="fid-login-card" action="{{ url_for('admin:login') }}" method="POST" autocomplete="off">
+    <div class="fid-login-brand">
+      {% if admin.favicon_url %}
+      <img src="{{ admin.favicon_url }}" alt="{{ admin.title }}">
+      {% endif %}
+      <span>{{ _("FASTID · ADMIN CONSOLE") }}</span>
+    </div>
+    <h1 class="fid-login-title">{{ _("Sign in to %(name)s", name=admin.title) }}</h1>
+    <p class="fid-login-sub">{{ _("Manage users, OAuth applications, providers, and audit logs.") }}</p>
+
+    {% if error %}
+    <div class="fid-alert fid-alert-danger" role="alert">
+      <i class="fa-solid fa-circle-exclamation"></i>
+      <span>{{ error }}</span>
+    </div>
+    {% endif %}
+
+    <div class="mb-3">
+      <label class="form-label" for="admin-username">{{ _("Admin Email") }}</label>
+      <input id="admin-username" name="username" type="text"
+        class="form-control form-control-lg {% if error %}is-invalid{% endif %}"
+        placeholder="{{ _('admin@fastid.com') }}" autocomplete="username" autofocus required>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label" for="admin-password">{{ _("Password") }}</label>
+      <div class="fid-password-field">
+        <input id="admin-password" name="password" type="password"
+          class="form-control form-control-lg {% if error %}is-invalid{% endif %}"
+          placeholder="{{ _('Enter password') }}" autocomplete="current-password" required>
+        <button type="button" class="fid-password-toggle" data-toggle-password="admin-password" aria-label="{{ _('Show password') }}"> <!-- pragma: allowlist secret -->
+          <i class="fa-regular fa-eye"></i>
+        </button>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg w-100 fid-btn-accent">
+      <span>{{ _("Sign in") }}</span>
+      <i class="fa-solid fa-arrow-right ms-2"></i>
+    </button>
+
+    <div class="fid-login-footer">
+      <span><i class="fa-solid fa-shield-halved"></i> {{ _("Restricted administrative access") }}</span>
+      <a href="/">{{ _("Back to FastID") }} <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+    </div>
+  </form>
+<details class="lang-switch"><summary aria-label="{{ _('Language') }}"><i class="fa-solid fa-globe" aria-hidden="true"></i> {{ {'en': 'English', 'ru': 'Русский'}[get_locale()] }}</summary><div class="lang-switch-menu">{% for code, label in [('en', 'English'), ('ru', 'Русский')] if code != get_locale() %}<a href="{{ request.url.include_query_params(lang=code) }}" hreflang="{{ code }}" lang="{{ code }}">{{ label }}</a>{% endfor %}</div></details>
+
+</div>
+{% endblock %}

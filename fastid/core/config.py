@@ -24,6 +24,7 @@ class CoreSettings(BaseSettings):
     api_path: str = "/api/v1"
     admin_path: str = "/admin"
     frontend_path: str = ""
+    default_locale: str = "en"
 
     @field_validator("public_url")
     @classmethod

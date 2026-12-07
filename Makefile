@@ -1,3 +1,5 @@
+PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
+
 .PHONY: certs
 certs:
 	mkdir certs
@@ -70,10 +72,15 @@ lint:
 	@echo "Running codespell to find typos..."
 	codespell .
 
+.PHONY: lint-check
+lint-check:
+	$(PYTHON) -m ruff check .
+	$(PYTHON) -m ruff format --check .
+
 .PHONY: static
 static:
 	@echo "Running mypy..."
-	mypy .
+	$(PYTHON) -m mypy .
 
 .PHONY: check
 check:

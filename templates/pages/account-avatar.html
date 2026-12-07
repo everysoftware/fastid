@@ -1,0 +1,5 @@
+{% macro avatar(account, large=false) %}
+<span class="account-avatar{% if large %} account-avatar-large{% endif %}" aria-hidden="true">
+    {% if account.has_avatar %}<img src="{{ api_path }}/users/me/avatar" alt="" referrerpolicy="same-origin">{% else %}{{ account.first_name[:1]|upper }}{% if account.last_name %}{{ account.last_name[:1]|upper }}{% endif %}{% endif %}
+</span>
+{% endmacro %}

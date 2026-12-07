@@ -1,5 +1,6 @@
 {% extends "base.html" %}
-{% block title %}Sign in | {{ app_title }} {% endblock %}
+{% block body_class %}scenic-page{% endblock %}
+{% block title %}{{ _("Sign in") }} | {{ app_title }} {% endblock %}
 
 {% block style %}
     .divider:after,
@@ -16,33 +17,34 @@
 
 {% block nav %}
     <li class="nav-item">
-        <a class="nav-link active" href="/login">Login</a>
+        <a class="nav-link active" href="/login">{{ _("Login") }}</a>
     </li>
     <li class="nav-item">
-        <a class="nav-link" href="/register">Register</a>
+        <a class="nav-link" href="/register">{{ _("Register") }}</a>
     </li>
 {% endblock %}
 
 {% block main %}
-    <section class="vh-100">
+    <section class="auth-layout">
         <div class="container py-5 h-100">
             <div class="row d-flex align-items-center justify-content-center h-100">
-                <div class="col-md-7 col-lg-5 col-xl-5 offset-xl-1">
-                    <form id="loginForm">
+                <div class="auth-column">
+                    <form id="loginForm" class="auth-panel">
+                        <div class="auth-emblem"><img src="{{ app.logo_url if app and app.logo_url else favicon_url }}" alt="" referrerpolicy="no-referrer"><span>{{ _("YOUR %(title)s ACCOUNT", title=app_title|upper) }}</span></div>
                         {% if app %}
-                            <h4 class="text-center mb-4">Sign in to {{ app.name }}</h4>
-                            <p class="text-center mb-4">By continuing, {{ app_title }} will share your name, email address, and telegram with {{ app.name }}. See {{ app.name }}’s Privacy Policy and Terms of Service.</p>
+                            <h4 class="text-center mb-4">{{ _("Sign in to %(name)s", name=app.name) }}</h4>
+                            <p class="text-center mb-4">{{ _("Sign in to review the permissions requested by %(name)s. You can choose what to share on the next screen.", name=app.name) }}</p>
                         {% else %}
-                            <h4 class="text-center mb-4">Sign in</h4>
+                            <h4 class="text-center mb-4">{{ _("Sign in") }}</h4>
                         {% endif %}
 
                         <div data-mdb-input-init class="form-outline mb-4">
-                            <input type="email" id="email" class="form-control form-control-lg" placeholder="Email"
+                            <input type="email" id="email" class="form-control form-control-lg" placeholder="{{ _('Email') }}"
                                    required/>
                         </div>
                         <div data-mdb-input-init class="form-outline mb-4">
                             <input type="password" id="password" class="form-control form-control-lg"
-                                   placeholder="Password"
+                                   placeholder="{{ _('Password') }}"
                                    required/>
                         </div>
 
@@ -50,17 +52,17 @@
                         <label for="password" hidden></label>
 
                         <button id="loginBtn" type="submit" data-mdb-ripple-init
-                                class="btn btn-primary btn-lg btn-block mb-4">Login
+                                class="btn btn-primary btn-lg btn-block mb-4">{{ _("Login") }}
                         </button>
 
                         <div class="d-flex justify-content-around align-items-center mb-4">
-                            <a href="/register">Don't have an account?</a>
-                            <a href="/restore">Forgot password?</a>
+                            <a href="/register">{{ _("Don't have an account?") }}</a>
+                            <a href="/restore">{{ _("Forgot password?") }}</a>
                         </div>
 
                         {% if providers_meta.any_enabled %}
                             <div class="divider d-flex align-items-center my-4">
-                                <p class="text-center fw-bold mx-3 mb-0 text-muted">OR CONTINUE WITH</p>
+                                <p class="text-center fw-bold mx-3 mb-0 text-muted">{{ _("OR CONTINUE WITH") }}</p>
                             </div>
                         {% endif %}
 
@@ -75,6 +77,8 @@
                                 </a>
                             {% endfor %}
                         </div>
+                        <p class="auth-security"><i class="fas fa-shield-halved" aria-hidden="true"></i> {{ _("Secure sign-in with %(title)s", title=app_title) }}</p>
+                        <p class="auth-policy-links"><a href="/terms">{{ _("Terms of Service") }}</a> · <a href="/privacy">{{ _("Privacy Policy") }}</a></p>
                     </form>
                 </div>
             </div>

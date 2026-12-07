@@ -7,7 +7,7 @@ from collections.abc import (
 )
 from enum import auto
 from typing import Any
-from urllib.parse import urlencode
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic import (
     ConfigDict,
@@ -21,6 +21,7 @@ from fastid.database.schemas import EntityDTO
 
 
 class UserDTO(EntityDTO):
+    has_avatar: bool = False
     first_name: str | None = None
     last_name: str | None = None
     email: str | None = None
@@ -166,7 +167,7 @@ class OAuth2ConsentRequest(BaseModel):
     def scopes(self) -> Sequence[str]:
         if self.scope is None:
             return []
-        return self.scope.split(" ")
+        return self.scope.split()
 
 
 class OAuth2Callback(BaseModel):
@@ -207,7 +208,14 @@ class OAuth2Callback(BaseModel):
     """
 
     def get_url(self) -> str:
-        return f"{self.redirect_uri}?{urlencode(self.model_dump(mode='json', exclude_none=True))}"
+        if self.redirect_uri is None:
+            message = "Callback redirect URI is required to build a URL"
+            raise ValueError(message)
+        parts = urlsplit(self.redirect_uri)
+        values = self.model_dump(mode="json", exclude_none=True, exclude={"redirect_uri"})
+        return urlunsplit(
+            parts._replace(query=urlencode([*parse_qsl(parts.query, keep_blank_values=True), *values.items()]))
+        )
 
 
 class OAuth2BaseTokenRequest(BaseModel):

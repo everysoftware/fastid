@@ -1,54 +1,26 @@
-# API Docs
+# API reference
 
-## Swagger UI
+The running service exposes Swagger UI at `/api/v1/docs` and its OpenAPI schema at `/api/v1/openapi.json` with the default API mount. Use that schema for request fields, response models and authentication requirements. [OAuth and OIDC](oauth.md) covers the public client flow and its scope-specific response behavior.
 
-API docs are available at [http://localhost:8012/api/v1/docs](http://localhost:8012/api/v1/docs)
+## API areas
 
-![API Docs](../img/api_docs.png)
+| Area | Default paths and purpose |
+| --- | --- |
+| Authentication | `/api/v1/register`, `/login`, `/token`, `/userinfo`, `/logout` |
+| Profile | `/api/v1/users/me/profile`, `/users/me/email`, `/users/me/password`, `/users/me` |
+| Avatar | `/api/v1/users/me/avatar` |
+| Verification | `/api/v1/otp/send`, `/otp/verify` |
+| Provider login/linking | `/api/v1/oauth/login/{provider}`, `/oauth/callback/{provider}`, `/oauth/revoke/{provider}` |
+| Management | Privileged `/api/v1/apps` and `/users/` routes listed in Swagger |
 
-## OpenID Connect
+Paths in a row after the first share the `/api/v1` prefix. Notification-send endpoints are `/api/v1/email/send` and `/api/v1/telegram/send`. Webhook event schemas appear in OpenAPI as outbound webhooks; webhook configuration is managed through the admin panel, not a webhook CRUD API. Browser pages such as `/profile`, `/settings` and `/authorize` are separate from these JSON APIs. Delegated application tokens can read scope-filtered userinfo; they cannot use first-party account management APIs.
 
-OpenID metadata is available
-at [http://localhost:8012/.well-known/openid-configuration](http://localhost:8012/.well-known/openid-configuration).
+## Avatars
 
-```json
-{
-  "issuer": "http://localhost:8012",
-  "authorization_endpoint": "http://localhost:8012/authorize",
-  "token_endpoint": "http://localhost:8012/api/v1/token",
-  "userinfo_endpoint": "http://localhost:8012/api/v1/userinfo",
-  "jwks_uri": "http://localhost:8012/.well-known/jwks.json",
-  "scopes_supported": [
-    "openid",
-    "email",
-    "name",
-    "offline_access"
-  ],
-  "response_types_supported": [
-    "code"
-  ],
-  "grant_types_supported": [
-    "authorization_code",
-    "refresh_token"
-  ],
-  "subject_types_supported": [
-    "public"
-  ],
-  "id_token_signing_alg_values_supported": [
-    "RS256"
-  ],
-  "claims_supported": [
-    "iss",
-    "sub",
-    "aud",
-    "typ",
-    "iat",
-    "exp",
-    "name",
-    "given_name",
-    "family_name",
-    "email",
-    "email_verified"
-  ]
-}
-```
+Authenticated first-party clients upload with `POST /api/v1/users/me/avatar`. Send raw JPEG, PNG or WebP bytes with matching `Content-Type` and `X-FastID-Avatar: 1`. The limit is 5 MB and 16 megapixels; animated images are rejected. Accepted photos become 256×256 WebP without embedded metadata.
+
+`GET` returns the current owner's image or 404. `DELETE` removes it and requires the same request header. Browser calls must come from the FastID origin. The user response includes `has_avatar`; raw photo bytes are excluded from JSON. Delegated OAuth tokens cannot access this endpoint.
+
+## Discovery and policies
+
+OIDC metadata and RSA public keys are served at `/.well-known/openid-configuration` and `/.well-known/jwks.json`. Public `/terms` and `/privacy` describe FastID itself; client policies are configured separately in the app record. See [customization](customization.md).

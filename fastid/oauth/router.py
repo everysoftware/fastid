@@ -60,7 +60,7 @@ async def telegram_callback(
     response: Response = RedirectResponse(url=join_url_path(core_settings.frontend_path, "authorize"))
     if user is not None:
         await service.connect(user, "telegram", callback)
-        return response
+        return RedirectResponse(url=join_url_path(core_settings.frontend_path, "settings"))
     token_response = await service.login("telegram", callback)
     at = token_response.access_token
     assert at is not None
@@ -82,7 +82,7 @@ async def oauth_get_callback(
     response: Response = RedirectResponse(url=join_url_path(core_settings.frontend_path, "authorize"))
     if user is not None:
         await service.connect(user, provider, callback)
-        return response
+        return RedirectResponse(url=join_url_path(core_settings.frontend_path, "settings"))
     token_response = await service.login(provider, callback)
     at = token_response.access_token
     assert at is not None
@@ -99,7 +99,7 @@ async def oauth_revoke(
     provider: str,
 ) -> Any:
     await service.revoke(user, provider)
-    return RedirectResponse(url=join_url_path(core_settings.frontend_path, "authorize"))
+    return RedirectResponse(url=join_url_path(core_settings.frontend_path, "settings"))
 
 
 @router.get(

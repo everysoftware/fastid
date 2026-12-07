@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Self
 
 import anyio.to_thread
+from sqlalchemy import LargeBinary
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -27,6 +28,12 @@ if TYPE_CHECKING:
 
 class User(VersionedEntity):
     __tablename__ = "users"
+
+    avatar_image: Mapped[bytes | None] = mapped_column(LargeBinary)
+
+    @property
+    def has_avatar(self) -> bool:
+        return self.avatar_image is not None
 
     first_name: Mapped[str]
     last_name: Mapped[str | None]

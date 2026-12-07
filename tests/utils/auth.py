@@ -1,5 +1,6 @@
 import base64
 import os
+import re
 import urllib.parse
 from typing import Any
 
@@ -62,9 +63,19 @@ async def get_ac_grant_callback(
             "scope": scope,
         },
     )
+    assert response.status_code == status.HTTP_200_OK
+    csrf_match = re.search(r'name="csrf_token" value="([^\"]+)"', response.text)
+    assert csrf_match is not None
+    csrf = csrf_match[1]
+    response = await frontend_client.post(
+        "/authorize",
+        data={"csrf_token": csrf, "decision": "approve", "scopes": scope.split()},
+        headers={"Content-Type": "application/x-www-form-urlencoded"},
+    )
     frontend_client.cookies.delete(cookie_transport.name)
-    assert response.status_code == status.HTTP_307_TEMPORARY_REDIRECT
+    assert response.status_code == status.HTTP_303_SEE_OTHER
 
+    assert response.headers["Location"].startswith(redirect_uri + "?")
     loc = urllib.parse.urlparse(response.headers["Location"])
     query = urllib.parse.parse_qs(loc.query)
     return OAuth2Callback.model_validate({k: v[0] for k, v in query.items()})
@@ -83,6 +94,7 @@ async def authorize_authorization_code_grant(
             "client_id": oauth_app.client_id,
             "client_secret": oauth_app.client_secret,
             "code": callback.code,
+            "redirect_uri": oauth_app.redirect_uris.split(";")[0],
         },
     )
     assert response.status_code == status.HTTP_200_OK

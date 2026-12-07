@@ -1,11 +1,32 @@
 import secrets
+from urllib.parse import urlsplit
+
+from pydantic import HttpUrl, TypeAdapter, field_validator
 
 from fastid.apps.exceptions import InvalidClientCredentialsError, InvalidRedirectURIError
 from fastid.core.schemas import BaseModel
 from fastid.database.schemas import EntityDTO
 
 
-class AppBase(BaseModel):
+class AppBranding(BaseModel):
+    logo_url: str | None = None
+    description: str | None = None
+    homepage_url: str | None = None
+    privacy_policy_url: str | None = None
+    terms_of_service_url: str | None = None
+
+    @field_validator("logo_url", "homepage_url", "privacy_policy_url", "terms_of_service_url")
+    @classmethod
+    def validate_branding_url(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        if value.startswith("/") and not value.startswith("//") and "\\" not in value and not urlsplit(value).scheme:
+            return value
+        TypeAdapter(HttpUrl).validate_python(value)
+        return value
+
+
+class AppBase(AppBranding):
     name: str
     slug: str
     redirect_uris: str
@@ -34,7 +55,7 @@ class AppCreate(AppBase):
     client_secret: str | None = None
 
 
-class AppUpdate(BaseModel):
+class AppUpdate(AppBranding):
     name: str | None = None
     slug: str | None = None
     redirect_uris: str | None = None

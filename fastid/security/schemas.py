@@ -17,6 +17,7 @@ class JWTPayload(BaseModel):
     family_name: str | None = None
     email: EmailStr | None = None
     email_verified: bool | None = None
+    oauth_client_id: str | None = None
     scope: str | None = None
 
     iss: str | None = None

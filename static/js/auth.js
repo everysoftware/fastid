@@ -26,12 +26,12 @@ document.addEventListener('DOMContentLoaded', () => {
             event.preventDefault();
             const password = document.getElementById("password").value;
             if (password !== document.getElementById("confirmPassword").value) {
-                alert("Passwords do not match.");
+                alert(t("Passwords do not match."));
                 return;
             }
             const passwordRegex = /^((?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*\W).{8,20})$/;
             if (!passwordRegex.test(password)) {
-                alert("Password must be at least 8 characters long and include a number and a special character.");
+                alert(t("Password must be at least 8 characters long and include a number and a special character."));
                 return;
             }
             const body = {

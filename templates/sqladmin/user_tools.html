@@ -1,0 +1,423 @@
+{% extends "sqladmin/layout.html" %}
+{% block content %}
+<div class="col-12">
+  <div class="fid-tabs-bar">
+    <nav class="fid-pill-tabs" aria-label="{{ _('User tools') }}">
+      <a class="fid-pill-tab {% if tab == 'register' %}is-active{% endif %}"
+        href="{{ url_for('admin:user_tools') }}?tab=register{% if selected_user %}&user_id={{ selected_user.id }}{% endif %}">
+        <i class="fa-solid fa-user-plus"></i>
+        <span>{{ _("Register User") }}</span>
+      </a>
+      <a class="fid-pill-tab {% if tab == 'token' %}is-active{% endif %}"
+        href="{{ url_for('admin:user_tools') }}?tab=token{% if selected_user %}&user_id={{ selected_user.id }}{% endif %}">
+        <i class="fa-solid fa-key"></i>
+        <span>{{ _("Generate Token") }}</span>
+      </a>
+      <a class="fid-pill-tab {% if tab == 'impersonate' %}is-active{% endif %}"
+        href="{{ url_for('admin:user_tools') }}?tab=impersonate{% if selected_user %}&user_id={{ selected_user.id }}{% endif %}">
+        <i class="fa-solid fa-user-secret"></i>
+        <span>{{ _("Impersonate") }}</span>
+      </a>
+    </nav>
+
+    {% if browser_user %}
+    <div class="fid-active-session-chip">
+      <span class="fid-live-dot"></span>
+      <span>{{ _("FastID session:") }} <strong>{{ browser_user.display_name }}</strong></span>
+      <a href="/profile" target="_blank" rel="noreferrer" title="{{ _('Open FastID Profile') }}">
+        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if error %}
+  <div class="fid-alert fid-alert-danger mb-3" role="alert">
+    <i class="fa-solid fa-circle-exclamation"></i>
+    <span>{{ error }}</span>
+  </div>
+  {% endif %}
+
+  {% if success %}
+  <div class="fid-alert fid-alert-success mb-3" role="status">
+    <i class="fa-solid fa-circle-check"></i>
+    <span>{{ success }}</span>
+  </div>
+  {% endif %}
+
+  {% if tab == 'register' %}
+  <div class="fid-tools-grid">
+    <section class="card fid-panel">
+      <div class="card-header fid-card-header">
+        <div>
+          <span class="fid-kicker">{{ _("ACCOUNT PROVISIONING") }}</span>
+          <h3 class="card-title mb-0">{{ _("Register New User") }}</h3>
+        </div>
+        <span class="fid-badge is-green">{{ _("Argon2 / Passlib") }}</span>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('admin:user_tools') }}?tab=register" autocomplete="off">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="action" value="register">
+
+          <div class="fid-form-grid-2">
+            <div class="mb-3">
+              <label class="form-label required-label" for="reg-first-name">{{ _("First Name") }}</label>
+              <input id="reg-first-name" name="first_name" type="text" class="form-control"
+                value="{{ form_values.first_name }}" placeholder="{{ _('Jane') }}" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="reg-last-name">{{ _("Last Name") }}</label>
+              <input id="reg-last-name" name="last_name" type="text" class="form-control"
+                value="{{ form_values.last_name }}" placeholder="{{ _('Doe') }}">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label required-label" for="reg-email">{{ _("Email") }}</label>
+            <input id="reg-email" name="email" type="email" class="form-control"
+              value="{{ form_values.email }}" placeholder="{{ _('jane.doe@example.com') }}" required>
+          </div>
+
+          <div class="fid-form-grid-2">
+            <div class="mb-3">
+              <div class="fid-label-row">
+                <label class="form-label required-label" for="reg-password">{{ _("Password") }}</label>
+                <button type="button" class="fid-link-btn" data-generate-password="reg-password,reg-confirm-password"> <!-- pragma: allowlist secret -->
+                  <i class="fa-solid fa-wand-magic-sparkles"></i> {{ _("Generate strong") }}
+                </button>
+              </div>
+              <div class="fid-password-field">
+                <input id="reg-password" name="password" type="password" class="form-control"
+                  placeholder="{{ _('Plaintext password') }}" autocomplete="new-password" required>
+                <button type="button" class="fid-password-toggle" data-toggle-password="reg-password" aria-label="{{ _('Show password') }}"> <!-- pragma: allowlist secret -->
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label required-label" for="reg-confirm-password">{{ _("Confirm Password") }}</label>
+              <div class="fid-password-field">
+                <input id="reg-confirm-password" name="confirm_password" type="password" class="form-control"
+                  placeholder="{{ _('Repeat password') }}" autocomplete="new-password" required>
+                <button type="button" class="fid-password-toggle" data-toggle-password="reg-confirm-password" aria-label="{{ _('Show password') }}"> <!-- pragma: allowlist secret -->
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="fid-switch-grid mb-4">
+            <label class="fid-switch-card">
+              <div>
+                <strong>{{ _("Active account") }}</strong>
+                <small>{{ _("User can sign in and receive tokens") }}</small>
+              </div>
+              <input type="checkbox" class="form-check-input" name="is_active" {% if form_values.is_active %}checked{% endif %}>
+            </label>
+            <label class="fid-switch-card">
+              <div>
+                <strong>{{ _("Email verified") }}</strong>
+                <small>{{ _("Marks email_verified=true in OIDC") }}</small>
+              </div>
+              <input type="checkbox" class="form-check-input" name="is_verified" {% if form_values.is_verified %}checked{% endif %}>
+            </label>
+            <label class="fid-switch-card">
+              <div>
+                <strong>{{ _("Superuser") }}</strong>
+                <small>{{ _("Allows admin scope privileges") }}</small>
+              </div>
+              <input type="checkbox" class="form-check-input" name="is_superuser" {% if form_values.is_superuser %}checked{% endif %}>
+            </label>
+          </div>
+
+          <div class="fid-action-bar">
+            <button type="submit" class="btn btn-primary fid-btn-accent">
+              <i class="fa-solid fa-user-plus me-1"></i> {{ _("Register User") }}
+            </button>
+            <a href="{{ url_for('admin:list', identity='user') }}" class="btn">{{ _("Back to Users") }}</a>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <aside class="fid-side-stack">
+      {% if created_user %}
+      <section class="card fid-panel fid-panel-accent">
+        <div class="card-body">
+          <span class="fid-kicker">{{ _("NEWLY REGISTERED") }}</span>
+          <div class="fid-user-spotlight mt-2">
+            <span class="fid-avatar fid-avatar-lg">{{ (created_user.first_name or 'U')[:1]|upper }}</span>
+            <div>
+              <h4 class="mb-0">{{ created_user.display_name }}</h4>
+              <p class="text-muted mb-1">{{ created_user.email }}</p>
+              <code class="fid-code-inline">{{ created_user.id }}</code>
+            </div>
+          </div>
+          <div class="fid-stack-actions mt-3">
+            <a class="btn btn-primary fid-btn-accent w-100" href="{{ url_for('admin:user_tools') }}?tab=token&user_id={{ created_user.id }}">
+              <i class="fa-solid fa-key me-1"></i> {{ _("Generate Token for User") }}
+            </a>
+            <a class="btn w-100" href="{{ url_for('admin:user_tools') }}?tab=impersonate&user_id={{ created_user.id }}">
+              <i class="fa-solid fa-user-secret me-1"></i> {{ _("Impersonate User") }}
+            </a>
+            <a class="btn w-100" href="{{ url_for('admin:details', identity='user', pk=created_user.id) }}">
+              <i class="fa-solid fa-eye me-1"></i> {{ _("Open User Details") }}
+            </a>
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      <section class="card fid-panel">
+        <div class="card-body">
+          <span class="fid-kicker">{{ _("PASSWORD SECURITY") }}</span>
+          <h4 class="mt-1 mb-2">{{ _("Automatic hashing") }}</h4>
+          <p class="text-muted mb-2">{{ _("Passwords entered here (and in the standard User create/edit form) are hashed server-side using FastID's configured Argon2/bcrypt policy.") }}</p>
+          <p class="text-muted mb-0">{{ _("Email uniqueness is enforced automatically before saving.") }}</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  {% elif tab == 'token' %}
+  <div class="fid-tools-grid">
+    <section class="card fid-panel">
+      <div class="card-header fid-card-header">
+        <div>
+          <span class="fid-kicker">{{ _("JWT ISSUER") }}</span>
+          <h3 class="card-title mb-0">{{ _("Generate User Token") }}</h3>
+        </div>
+        <span class="fid-badge">{{ _("Signed JWT") }}</span>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('admin:user_tools') }}?tab=token">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="action" value="token">
+
+          <div class="mb-3">
+            <label class="form-label required-label" for="tok-user">{{ _("Target User") }}</label>
+            <select id="tok-user" name="user_id" class="form-select" required>
+              {% for u in users %}
+              <option value="{{ u.id }}" {% if selected_user and selected_user.id == u.id %}selected{% endif %}>
+                {{ u.display_name }} - {{ u.email or u.id }}{% if u.is_superuser %} [Admin]{% endif %}{% if not u.is_active %} [Inactive]{% endif %}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="fid-form-grid-2 mb-3">
+            <div>
+              <label class="form-label required-label" for="tok-type">{{ _("Token Type") }}</label>
+              <select id="tok-type" name="token_type" class="form-select">
+                <option value="access" {% if form_values.token_type == 'access' %}selected{% endif %}>{{ _("Access Token (FastID API / Cookie)") }}</option>
+                <option value="oauth_access" {% if form_values.token_type == 'oauth_access' %}selected{% endif %}>{{ _("Delegated OAuth Access Token") }}</option>
+                <option value="id" {% if form_values.token_type == 'id' %}selected{% endif %}>{{ _("OIDC ID Token (RS256)") }}</option>
+                <option value="refresh" {% if form_values.token_type == 'refresh' %}selected{% endif %}>{{ _("Refresh Token") }}</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label" for="tok-app">{{ _("OAuth Application (optional / audience)") }}</label>
+              <select id="tok-app" name="app_client_id" class="form-select">
+                <option value="">{{ _("None (direct FastID token)") }}</option>
+                {% for a in apps %}
+                <option value="{{ a.client_id }}" {% if form_values.app_client_id == a.client_id %}selected{% endif %}>
+                  {{ a.name }} ({{ a.client_id[:10] }}…)
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">{{ _("Scopes") }}</label>
+            <div class="fid-scope-checks">
+              {% for scope in allowed_scopes %}
+              <label class="fid-scope-chip">
+                <input type="checkbox" name="scopes" value="{{ scope }}" {% if scope in form_values.scopes %}checked{% endif %}>
+                <span>{{ scope }}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="mb-4">
+            <div class="fid-label-row">
+              <label class="form-label" for="tok-ttl">{{ _("Lifetime (seconds)") }}</label>
+              <div class="fid-ttl-presets">
+                <button type="button" class="fid-ttl-btn" data-set-ttl="900">{{ _("15m") }}</button>
+                <button type="button" class="fid-ttl-btn" data-set-ttl="3600">{{ _("1h") }}</button>
+                <button type="button" class="fid-ttl-btn" data-set-ttl="86400">{{ _("24h") }}</button>
+                <button type="button" class="fid-ttl-btn" data-set-ttl="604800">{{ _("7d") }}</button>
+              </div>
+            </div>
+            <input id="tok-ttl" name="ttl_seconds" type="number" min="60" max="2592000" class="form-control"
+              value="{{ form_values.ttl_seconds }}" required>
+            <small class="text-muted">{{ _("Between 60 seconds and 30 days (2,592,000 s).") }}</small>
+          </div>
+
+          <div class="fid-action-bar">
+            <button type="submit" class="btn btn-primary fid-btn-accent" {% if not users %}disabled{% endif %}>
+              <i class="fa-solid fa-key me-1"></i> {{ _("Generate Signed Token") }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <aside class="fid-side-stack">
+      {% if generated_token %}
+      <section class="card fid-panel fid-panel-accent" id="generated-token-panel">
+        <div class="card-header fid-card-header">
+          <div>
+            <span class="fid-kicker">ISSUED JWT · {{ generated_token.algorithm }}</span>
+            <h3 class="card-title mb-0">{{ generated_token.token_type|replace('_', ' ')|title }}</h3>
+          </div>
+          <span class="fid-badge is-green">{{ _("Expires %(at)s", at=generated_token.expires_at) }}</span>
+        </div>
+        <div class="card-body">
+          <div class="mb-2 text-muted small">
+            {{ _("Subject:") }} <strong>{{ generated_token.user.display_name }}</strong> {{ _("· Scopes:") }} <code>{{ generated_token.scope }}</code>
+          </div>
+          <pre class="fid-code-block fid-token-raw" id="generated-token-value">{{ generated_token.token }}</pre>
+          <div class="fid-inline-actions mt-2 mb-3">
+            <button type="button" class="btn btn-primary btn-sm fid-btn-accent" data-copy-target="generated-token-value">
+              <i class="fa-regular fa-copy me-1"></i> {{ _("Copy Token") }}
+            </button>
+            <button type="button" class="btn btn-sm" data-copy-target="generated-token-value" data-copy-prefix="Bearer ">
+              <i class="fa-solid fa-terminal me-1"></i> {{ _("Copy Bearer Header") }}
+            </button>
+          </div>
+          <details class="fid-drawer" open>
+            <summary>{{ _("Decoded Claims (JSON)") }}</summary>
+            <pre class="fid-code-block mt-2">{{ generated_token.claims_json }}</pre>
+          </details>
+          <details class="fid-drawer mt-2">
+            <summary>{{ _("JWT Header") }}</summary>
+            <pre class="fid-code-block mt-2">{{ generated_token.header_json }}</pre>
+          </details>
+        </div>
+      </section>
+      {% else %}
+      <section class="card fid-panel">
+        <div class="card-body">
+          <span class="fid-kicker">{{ _("HOW IT WORKS") }}</span>
+          <h4 class="mt-1 mb-2">{{ _("Real FastID Signatures") }}</h4>
+          <p class="text-muted mb-2">{{ _("Tokens are signed with FastID's live keys and issuer URL, so they work immediately against") }} <code>{{ _("/api/v1/userinfo") }}</code> {{ _("and other endpoints.") }}</p>
+          <p class="text-muted mb-0">{{ _("Treat issued tokens as sensitive credentials - they are never logged or persisted in the database.") }}</p>
+        </div>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+
+  {% elif tab == 'impersonate' %}
+  <div class="fid-tools-grid">
+    <section class="card fid-panel">
+      <div class="card-header fid-card-header">
+        <div>
+          <span class="fid-kicker">{{ _("USER IMPERSONATION") }}</span>
+          <h3 class="card-title mb-0">{{ _("Sign In As Another User") }}</h3>
+        </div>
+        <span class="fid-badge">{{ _("Cookie Session") }}</span>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('admin:user_tools') }}?tab=impersonate">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="action" value="impersonate">
+
+          <div class="mb-3">
+            <label class="form-label required-label" for="imp-user">{{ _("Select User to Impersonate") }}</label>
+            <select id="imp-user" name="user_id" class="form-select" required>
+              {% for u in users %}
+              <option value="{{ u.id }}" {% if selected_user and selected_user.id == u.id %}selected{% endif %}>
+                {{ u.display_name }} - {{ u.email or u.id }}{% if u.is_superuser %} [Admin]{% endif %}{% if not u.is_active %} [Inactive]{% endif %}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label" for="imp-next">{{ _("Open Page After Impersonation") }}</label>
+            <select id="imp-next" name="next_path" class="form-select">
+              <option value="/profile" {% if form_values.next_path == '/profile' %}selected{% endif %}>{{ _("User Profile (/profile)") }}</option>
+              <option value="/settings" {% if form_values.next_path == '/settings' %}selected{% endif %}>{{ _("Account Settings (/settings)") }}</option>
+              <option value="/" {% if form_values.next_path == '/' %}selected{% endif %}>{{ _("FastID Home (/)") }}</option>
+            </select>
+          </div>
+
+          <div class="fid-alert fid-alert-info mb-4">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>{{ _("This sets the") }} <code>{{ _("fastidaccesstoken") }}</code> {{ _("browser cookie for the selected user. Your separate") }} <code>{{ _("/admin") }}</code> {{ _("session stays signed in, so you can return here anytime.") }}</span>
+          </div>
+
+          <div class="fid-action-bar">
+            <button type="submit" class="btn btn-primary fid-btn-accent" {% if not users %}disabled{% endif %}>
+              <i class="fa-solid fa-user-secret me-1"></i> {{ _("Start Impersonation") }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <aside class="fid-side-stack">
+      {% if browser_user %}
+      <section class="card fid-panel fid-panel-accent">
+        <div class="card-body">
+          <span class="fid-kicker">{{ _("CURRENT BROWSER SESSION") }}</span>
+          <div class="fid-user-spotlight mt-2">
+            <span class="fid-avatar fid-avatar-lg">{{ (browser_user.first_name or browser_user.email or 'U')[:1]|upper }}</span>
+            <div>
+              <h4 class="mb-0">{{ browser_user.display_name }}</h4>
+              <p class="text-muted mb-1">{{ browser_user.email or 'No email' }}</p>
+              <code class="fid-code-inline">{{ browser_user.id }}</code>
+            </div>
+          </div>
+          <div class="fid-stack-actions mt-3">
+            <a href="/profile" target="_blank" rel="noreferrer" class="btn w-100">
+              <i class="fa-solid fa-arrow-up-right-from-square me-1"></i> {{ _("Open User Profile") }}
+            </a>
+            <form method="POST" action="{{ url_for('admin:user_tools') }}?tab=impersonate">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="action" value="stop_impersonation">
+              <button type="submit" class="btn fid-btn-danger-soft w-100">
+                <i class="fa-solid fa-right-from-bracket me-1"></i> {{ _("Stop Impersonation (Clear Cookie)") }}
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+      {% else %}
+      <section class="card fid-panel">
+        <div class="card-body">
+          <span class="fid-kicker">{{ _("BROWSER SESSION") }}</span>
+          <h4 class="mt-1 mb-2">{{ _("No active FastID user cookie") }}</h4>
+          <p class="text-muted mb-0">{{ _("Start impersonation on the left to inspect FastID's profile, settings, and OAuth consent screens exactly as that user sees them.") }}</p>
+        </div>
+      </section>
+      {% endif %}
+
+      {% if selected_user %}
+      <section class="card fid-panel">
+        <div class="card-body">
+          <span class="fid-kicker">{{ _("SELECTED ACCOUNT") }}</span>
+          <div class="fid-user-spotlight mt-2">
+            <span class="fid-avatar">{{ (selected_user.first_name or selected_user.email or 'U')[:1]|upper }}</span>
+            <div>
+              <strong>{{ selected_user.display_name }}</strong>
+              <div class="text-muted small">{{ selected_user.email or 'No email' }}</div>
+            </div>
+          </div>
+          <div class="mt-3 d-flex flex-wrap gap-2">
+            <span class="fid-badge {{ 'is-green' if selected_user.is_active else 'is-red' }}">{{ _('Active') if selected_user.is_active else _('Inactive') }}</span>
+            <span class="fid-badge {{ 'is-green' if selected_user.is_verified else '' }}">{{ _('Verified') if selected_user.is_verified else _('Unverified') }}</span>
+            {% if selected_user.is_superuser %}<span class="fid-badge is-green">{{ _("Superuser") }}</span>{% endif %}
+          </div>
+        </div>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

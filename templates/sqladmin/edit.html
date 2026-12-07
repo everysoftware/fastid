@@ -1,0 +1,41 @@
+{% extends "sqladmin/layout.html" %}
+{% from 'sqladmin/_macros.html' import render_form_fields %}
+{% block content %}
+<div class="col-12">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">{{ _("Edit %(name)s", name=_(model_view.name)) }}</h3>
+    </div>
+    <div class="card-body border-bottom py-3">
+      <form action="{{ model_view._build_url_for('admin:edit', request, obj) }}" method="POST"
+        enctype="multipart/form-data">
+        {% if error %}
+        <div class="fid-alert fid-alert-danger mb-3" role="alert">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span>{{ error }}</span>
+        </div>
+        {% endif %}
+        <fieldset class="form-fieldset">
+          {{ render_form_fields(form, form_opts=form_opts) }}
+        </fieldset>
+        <div class="fid-action-bar mt-3">
+          <div class="fid-action-bar-left">
+            <input type="submit" name="save" value="Save" class="btn btn-primary">
+            <input type="submit" name="save" value="Save and continue editing" class="btn">
+            {% if model_view.can_create %}
+              {% if model_view.save_as %}
+              <input type="submit" name="save" value="Save as new" class="btn">
+              {% else %}
+              <input type="submit" name="save" value="Save and add another" class="btn">
+              {% endif %}
+            {% endif %}
+          </div>
+          <div class="fid-action-bar-right">
+            <a href="{{ url_for('admin:list', identity=model_view.identity) }}" class="btn">{{ _("Cancel") }}</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

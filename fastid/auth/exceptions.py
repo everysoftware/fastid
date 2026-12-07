@@ -54,3 +54,15 @@ class InvalidTokenError(UnauthorizedError):
 
 class InvalidTokenTypeError(UnauthorizedError):
     error_code = "invalid_token_type"
+
+
+class InvalidConsentError(ClientError):
+    message = "Invalid or expired consent request"
+    error_code = "invalid_request"
+    status_code = status.HTTP_400_BAD_REQUEST
+
+
+class InvalidScopeError(ClientError):
+    message = "Unsupported permissions requested"
+    error_code = "invalid_scope"
+    status_code = status.HTTP_400_BAD_REQUEST

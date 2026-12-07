@@ -1,109 +1,34 @@
 {% extends "base.html" %}
-{% block title %}Profile | {{ app_title }} {% endblock %}
-
-{% block scripts %}
-    <script type="module" src="/static/js/profile.js"></script>
-{% endblock %}
-
-{% block nav %}
-    <li class="nav-item">
-        <a class="nav-link active" href="/profile">Profile</a>
-    </li>
-    <li class="nav-item">
-        <a class="nav-link" href="/logout">Logout</a>
-    </li>
-{% endblock %}
-
+{% from "ui-icons.html" import icon %}
+{% from "account-avatar.html" import avatar with context %}
+{% block title %}{{ _("Profile") }} | {{ app_title }}{% endblock %}
+{% block scripts %}<script type="module" src="/static/js/profile.js?v=3"></script>{% endblock %}
 {% block main %}
-    <section class="vh-100">
-        <div class="container py-5">
-            <div class="row">
-                <div class="row-md-6 mb-4">
-                    <!-- User Card -->
-                    <div class="card">
-                        <div class="card-body text-center d-flex flex-column align-items-center">
-                            <!-- User Icon -->
-                            <div class="d-flex justify-content-center align-items-center mb-3"
-                                 style="width: 150px; height: 150px; border-radius: 50%;">
-                                <i class="fas fa-user fa-5x text-muted"></i>
-                            </div>
-                            <h4 class="mt-3">{{ user.display_name }}</h4>
-                            <p class="text-muted">ID: {{ user.id }}</p>
-
-                            <!-- Profile Info -->
-                            <form id="editProfileForm" class="w-100">
-                                <div class="d-flex justify-content-between mb-3">
-                                    <div data-mdb-input-init class="form-outline flex-grow-1 me-2">
-                                        <input type="text" id="firstName" class="form-control"
-                                               value="{{ user.first_name }}" required>
-                                        <label class="form-label" for="firstName">First Name</label>
-                                    </div>
-                                    <div data-mdb-input-init class="form-outline flex-grow-1 ms-2">
-                                        <input type="text" id="lastName" class="form-control"
-                                               value="{{ user.last_name if user.last_name else '' }}">
-                                        <label class="form-label" for="lastName">Last Name</label>
-                                    </div>
-                                </div>
-                                <button data-mdb-ripple-init type="submit" id="editProfileBtn"
-                                        class="btn btn-primary btn-block">Save Changes
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-                <div class="row-md-6 mb-4">
-                    <div class="card">
-                        <div class="card-body">
-                            <h4 class="card-title mb-4">Account Details</h4>
-                            <form id="emailForm">
-                                <div data-mdb-input-init class="form-outline mb-3">
-                                    <input type="email" id="email" class="form-control"
-                                           value="{{ user.email if user.email else '' }}" readonly>
-                                    <label class="form-label" for="email">Email</label>
-                                </div>
-                                <a href="/verify-action?action=change-email" class="btn btn-primary btn-block mb-2">Change
-                                    Email</a>
-                            </form>
-                            <hr class="my-4">
-                            <div class="d-flex flex-column">
-                                <a href="/verify-action?action=change-password" class="btn btn-primary btn-block mb-2">Change
-                                    Password</a>
-                                <a href="/verify-action?action=delete-account" class="btn btn-danger btn-block">Delete
-                                    Account</a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="row-md-6 mb-4">
-                    <div class="card">
-                        <div class="card-body">
-                            <h4 class="card-title mb-4">Connections</h4>
-
-                            {% for provider in providers_meta.enabled_providers %}
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <div class="d-flex align-items-center">
-                                        <i class="fab {{ provider.icon }} fa-2x fa-fw me-3"
-                                           style="color: {{ provider.color }}"></i>
-                                        <span class="fw-bold">{{ provider.title }}</span>
-                                    </div>
-                                    {% if provider.name in connected_providers %}
-                                        <a href="{{ provider.revoke_url }}" data-mdb-ripple-init
-                                           class="btn btn-danger btn-sm" role="button">
-                                            Disconnect
-                                        </a>
-                                    {% else %}
-                                        <a href="{{ provider.authorization_url }}" data-mdb-ripple-init
-                                           class="btn btn-success btn-sm"
-                                           role="button">
-                                            Connect
-                                        </a>
-                                    {% endif %}
-                                </div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
+<main class="account-shell account-layout">
+    <nav class="account-tabs" aria-label="{{ _('Account pages') }}"><a href="/profile" aria-current="page">{{ icon("user") }} {{ _("Profile") }}</a><a href="/settings">{{ icon("settings") }} {{ _("Settings") }}</a></nav>
+    <div class="account-content">
+    <div class="account-page-heading"><h1><span class="account-title-icon">{{ icon("user", 23) }}</span>{{ _("Your profile") }}</h1><p>{{ _("Your photo and the name people see.") }}</p></div>
+    <section class="card account-panel">
+        <div class="profile-identity">{{ avatar(user, true) }}<div><h2>{{ user.display_name }}</h2><p class="text-muted">{{ user.email or _('FastID account') }}</p></div></div>
+        <form id="avatarForm" class="avatar-upload">
+            <label for="avatarFile" class="form-label">{{ icon("camera", 16) }} {{ _("Profile photo") }}</label>
+            <label class="photo-picker" for="avatarFile">
+                <span class="photo-picker-icon">{{ icon("upload", 22) }}<img id="avatarPreview" alt="{{ _('Selected photo preview') }}" hidden></span>
+                <span class="photo-picker-copy"><strong id="avatarFileName">{{ _("Choose a photo") }}</strong><small id="avatarFileMeta">{{ _("Browse files on your device") }}</small></span>
+                <span class="photo-picker-action">{{ _("Browse") }}</span>
+                <input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" required aria-describedby="avatarHint">
+            </label>
+            <p id="avatarHint" class="text-muted small">{{ _("JPG, PNG or WebP · up to 5 MB / 16 MP. Cropped to a square.") }}</p>
+            <div class="account-button-row"><button type="submit" class="btn btn-primary" id="avatarUploadBtn" disabled>{{ icon("upload", 16) }}<span class="button-spinner" aria-hidden="true"></span> {{ _("Upload photo") }}</button>{% if user.has_avatar %}<button type="button" class="btn btn-outline-primary" id="avatarRemoveBtn">{{ icon("trash", 16) }} {{ _("Remove photo") }}</button>{% endif %}</div>
+        </form>
+        <hr>
+        <form id="editProfileForm">
+            <div class="profile-name-fields"><div><label class="form-label" for="firstName">{{ icon("user", 15) }} {{ _("First name") }}</label><input id="firstName" class="form-control" value="{{ user.first_name }}" autocomplete="given-name" required></div><div><label class="form-label" for="lastName">{{ icon("user", 15) }} {{ _("Last name") }}</label><input id="lastName" class="form-control" value="{{ user.last_name or '' }}" autocomplete="family-name"></div></div>
+            <button type="submit" class="btn btn-primary mt-3" id="editProfileBtn">{{ icon("save", 16) }}<span class="button-spinner" aria-hidden="true"></span> {{ _("Save changes") }}</button>
+        </form>
+        <p id="profileStatus" role="status" aria-live="polite" class="profile-status"></p>
     </section>
+    <p class="account-id">{{ icon("id", 14) }} {{ _("Account ID:") }} {{ user.id }}</p>
+    </div>
+</main>
 {% endblock %}

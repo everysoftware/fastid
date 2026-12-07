@@ -1,9 +1,9 @@
 from typing import Annotated, Any
 
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, status
-from starlette.responses import Response
+from starlette.responses import JSONResponse, Response
 
-from fastid.auth.dependencies import AuthDep, UserDep, cookie_transport, vt_transport
+from fastid.auth.dependencies import AuthDep, UserInfoDep, auth_bus, cookie_transport, vt_transport
 from fastid.auth.exceptions import NotSupportedGrantError
 from fastid.auth.grants import (
     AuthorizationCodeGrant,
@@ -30,6 +30,7 @@ from fastid.database.dependencies import UOWRawDep
 from fastid.database.uow import SQLAlchemyUOW
 from fastid.notify.dependencies import NotifyDep
 from fastid.notify.schemas import PushNotificationRequest
+from fastid.security.jwt import jwt_backend
 from fastid.webhooks.dependencies import WebhooksDep
 from fastid.webhooks.models import WebhookType
 from fastid.webhooks.schemas import SendWebhookRequest
@@ -130,8 +131,16 @@ async def authorize(  # noqa: PLR0913 - FastAPI-injected request dependencies
 
 
 @router.get("/userinfo", response_model=UserDTO, status_code=status.HTTP_200_OK)
-def me(user: UserDep) -> Any:
-    return user
+def me(user: UserInfoDep, token: Annotated[str, Depends(auth_bus)], server_url: ServerURLDep) -> Any:
+    payload = jwt_backend.validate("access", token, issuer=server_url)
+    if payload.oauth_client_id is None:
+        return user
+    fields = {"id"}
+    if "name" in payload.scopes:
+        fields.update({"first_name", "last_name"})
+    if "email" in payload.scopes:
+        fields.update({"email", "is_verified"})
+    return JSONResponse({"sub": str(user.id), **UserDTO.model_validate(user).model_dump(mode="json", include=fields)})
 
 
 @router.get(

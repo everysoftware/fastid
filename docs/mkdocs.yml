@@ -1,12 +1,12 @@
 site_name: FastID
-site_description: FastID authentication platform, high security, lightning fast, easy-to-use, customizable
-site_url: https://everysoftware.github.io/fastid/
+site_description: Self-hosted authentication, OAuth login and account management
+site_url: https://fastid.evsoft.dev/
 
 repo_name: everysoftware/fastid
 repo_url: https://github.com/everysoftware/fastid
 edit_uri: https://github.com/everysoftware/fastid
 
-copyright: Copyright &copy; 2024 - 2025 Stasevich Ivan
+copyright: Copyright &copy; 2024 - 2026 Stasevich Ivan
 
 docs_dir: docs
 
@@ -123,12 +123,20 @@ nav:
   - FastID: index.md
   - Overview: overview.md
   - User Guide:
-      - tutorial/index.md
-      - tutorial/get_started.md
-      - tutorial/notifications.md
-      - tutorial/social.md
-      - tutorial/observability.md
-      - tutorial/api.md
+      - Start here: tutorial/index.md
+      - Run FastID: tutorial/setup.md
+      - Connect an application: tutorial/get_started.md
+      - OAuth and OIDC: tutorial/oauth.md
+      - Accounts and profile: tutorial/accounts.md
+      - Administration: tutorial/admin.md
+      - Social login: tutorial/social.md
+      - Notifications: tutorial/notifications.md
+      - Webhooks: tutorial/webhooks.md
+      - Branding and policies: tutorial/customization.md
+      - Configuration: tutorial/configuration.md
+      - Security boundaries: tutorial/security.md
+      - Observability: tutorial/observability.md
+      - API reference: tutorial/api.md
 
 extra:
   social:

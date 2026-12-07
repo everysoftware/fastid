@@ -1,0 +1,179 @@
+{% extends "sqladmin/layout.html" %}
+{% macro app_selector(id) %}
+<div class="mb-3">
+  <label class="form-label required-label" for="{{ id }}">{{ _("Application") }}</label>
+  <select id="{{ id }}" name="app_id" class="form-select" required>
+    <option value="">{{ _("Select an application") }}</option>
+    {% for app in apps %}
+    <option value="{{ app.id }}" {% if selected_app and selected_app.id == app.id %}selected{% endif %}>
+      {{ app.name }} - {{ app.slug }}{% if not app.is_active %} [{{ _("Inactive") }}]{% endif %}
+    </option>
+    {% endfor %}
+  </select>
+</div>
+{% endmacro %}
+{% macro credentials(app) %}
+<section class="card fid-panel fid-panel-accent">
+  <div class="card-body">
+    <span class="fid-kicker">{{ _("APPLICATION CREDENTIALS") }}</span>
+    <h4 class="mt-2">{{ app.name }}</h4>
+    <label class="form-label">{{ _("Client ID") }}</label>
+    <pre id="app-client-id" class="fid-code-block">{{ app.client_id }}</pre>
+    <button type="button" class="btn btn-sm mt-2 mb-3" data-copy-target="app-client-id" data-copied-label="{{ _('Copied') }}">
+      <i class="fa-regular fa-copy me-1"></i> {{ _("Copy Client ID") }}
+    </button>
+    <details class="fid-drawer">
+      <summary>{{ _("Show client secret") }}</summary>
+      <pre id="app-client-secret" class="fid-code-block mt-2">{{ app.client_secret }}</pre>
+      <button type="button" class="btn btn-sm mt-2" data-copy-target="app-client-secret" data-copied-label="{{ _('Copied') }}">
+        <i class="fa-regular fa-copy me-1"></i> {{ _("Copy Client Secret") }}
+      </button>
+    </details>
+    <p class="text-muted mt-3">{{ _("Store the client secret on your application's server. Never include it in browser or mobile application code.") }}</p>
+    <a class="btn w-100" href="{{ url_for('admin:app_tools') }}?tab=token&app_id={{ app.id }}">{{ _("Generate App Token") }}</a>
+    <a class="btn w-100 mt-2" href="{{ url_for('admin:details', identity='app', pk=app.id) }}">{{ _("Open App Details") }}</a>
+  </div>
+</section>
+{% endmacro %}
+{% block content %}
+<div class="col-12">
+  <div class="fid-tabs-bar">
+    <nav class="fid-pill-tabs" aria-label="{{ _('App Tools') }}">
+      {% for value, icon, label in [('register', 'fa-cube', 'Register App'), ('token', 'fa-key', 'Generate App Token'), ('rotate', 'fa-arrows-rotate', 'Rotate Client Secret')] %}
+      <a class="fid-pill-tab {% if tab == value %}is-active{% endif %}" {% if tab == value %}aria-current="page"{% endif %}
+        href="{{ url_for('admin:app_tools') }}?tab={{ value }}{% if selected_app %}&app_id={{ selected_app.id }}{% endif %}">
+        <i class="fa-solid {{ icon }}"></i><span>{{ _(label) }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+    <a href="{{ url_for('admin:list', identity='app') }}" class="btn fid-btn-ghost">{{ _("Back to Apps") }}</a>
+  </div>
+  {% if error %}<div class="fid-alert fid-alert-danger mb-3" role="alert"><i class="fa-solid fa-circle-exclamation"></i><span>{{ error }}</span></div>{% endif %}
+  {% if success %}<div class="fid-alert fid-alert-success mb-3" role="status"><i class="fa-solid fa-circle-check"></i><span>{{ success }}</span></div>{% endif %}
+  <div class="fid-tools-grid">
+    <section class="card fid-panel">
+      <div class="card-header fid-card-header">
+        <div>
+          <span class="fid-kicker">{{ _("APPLICATION MANAGEMENT") }}</span>
+          <h3 class="card-title mb-0">{{ _('Register App') if tab == 'register' else (_('Generate App Token') if tab == 'token' else _('Rotate Client Secret')) }}</h3>
+        </div>
+        <span class="fid-badge is-green">{{ 'Client Credentials' if tab == 'token' else 'OAuth 2.0' }}</span>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('admin:app_tools') }}?tab={{ tab }}" autocomplete="off">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="action" value="{{ tab }}">
+          {% if tab == 'register' %}
+          <div class="fid-form-grid-2">
+            <div class="mb-3">
+              <label class="form-label required-label" for="app-name">{{ _("App Name") }}</label>
+              <input id="app-name" name="name" class="form-control" value="{{ form_values.name }}" placeholder="{{ _('My application') }}" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label" for="app-slug">{{ _("Slug") }}</label>
+              <input id="app-slug" name="slug" class="form-control" value="{{ form_values.slug }}" placeholder="my-application" aria-describedby="app-slug-help">
+              <input type="hidden" name="auto_slug" value="{{ 'on' if form_values.auto_slug else '' }}">
+              <small id="app-slug-help" class="text-muted">{{ _("Generated from the app name. You can edit it.") }}</small>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="app-redirects">{{ _("Redirect URIs") }}</label>
+            <textarea id="app-redirects" name="redirect_uris" class="form-control" rows="2" placeholder="https://app.example.com/callback">{{ form_values.redirect_uris }}</textarea>
+            <small class="text-muted">{{ _("Add each exact HTTP(S) callback URL separately. Leave empty for service-only clients.") }}</small>
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="app-description">{{ _("Description") }}</label>
+            <textarea id="app-description" name="description" class="form-control" rows="2">{{ form_values.description }}</textarea>
+          </div>
+          <div class="fid-form-grid-2">
+            {% for field, label in [('logo_url', 'Logo URL'), ('homepage_url', 'Homepage URL'), ('privacy_policy_url', 'Privacy Policy URL'), ('terms_of_service_url', 'Terms of Service URL')] %}
+            <div class="mb-3">
+              <label class="form-label" for="app-{{ field }}">{{ _(label) }}</label>
+              <input id="app-{{ field }}" name="{{ field }}" class="form-control" value="{{ form_values[field] }}" placeholder="https://app.example.com/">
+            </div>
+            {% endfor %}
+          </div>
+          <label class="fid-switch-card mb-4">
+            <div><strong>{{ _("Active application") }}</strong><small>{{ _("Allow this application to authenticate and request tokens") }}</small></div>
+            <input type="checkbox" class="form-check-input" name="is_active" {% if form_values.is_active %}checked{% endif %}>
+          </label>
+          {% else %}
+          {{ app_selector('app-target') }}
+          {% if not apps %}<p class="text-muted">{{ _("Register an application first to use this tool.") }}</p>{% endif %}
+          {% if tab == 'token' %}
+          <div class="mb-3">
+            <label class="form-label" for="app-scope">{{ _("Scopes") }}</label>
+            <input id="app-scope" name="scope" class="form-control" value="{{ form_values.scope }}" placeholder="{{ _('Optional, space-separated scopes') }}">
+            <small class="text-muted">{{ _("Scopes are application claims. They do not create a user session or grant access to userinfo.") }}</small>
+          </div>
+          <div class="mb-4">
+            <div class="fid-label-row">
+              <label class="form-label" for="tok-ttl">{{ _("Lifetime (seconds)") }}</label>
+              <div class="fid-ttl-presets">
+                {% for seconds, label in [(900, '15m'), (3600, '1h'), (86400, '24h'), (604800, '7d')] %}
+                <button type="button" class="fid-ttl-btn" data-set-ttl="{{ seconds }}">{{ _(label) }}</button>
+                {% endfor %}
+              </div>
+            </div>
+            <input id="tok-ttl" name="ttl_seconds" type="number" min="60" max="2592000" class="form-control" value="{{ form_values.ttl_seconds }}" required>
+            <small class="text-muted">{{ _("Between 60 seconds and 30 days. Only active applications can receive tokens.") }}</small>
+          </div>
+          {% else %}
+          <div class="fid-alert fid-alert-danger mb-3">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <span>{{ _("The old client secret stops working immediately. Update the application configuration after rotation. Already issued JWTs remain valid until they expire.") }}</span>
+          </div>
+          <label class="fid-switch-card mb-4">
+            <div><strong>{{ _("Confirm secret rotation") }}</strong><small>{{ _("I will replace the old secret in the application configuration.") }}</small></div>
+            <input type="checkbox" name="confirm_rotation" class="form-check-input" required>
+          </label>
+          {% endif %}
+          {% endif %}
+          <div class="fid-action-bar">
+            <button type="submit" class="btn {{ 'fid-btn-danger-soft' if tab == 'rotate' else 'btn-primary fid-btn-accent' }}" {% if tab != 'register' and not apps %}disabled{% endif %}>
+              <i class="fa-solid {{ 'fa-cube' if tab == 'register' else ('fa-key' if tab == 'token' else 'fa-arrows-rotate') }} me-1"></i>
+              {{ _('Register App') if tab == 'register' else (_('Generate App Token') if tab == 'token' else _('Rotate Client Secret')) }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+    <aside class="fid-side-stack">
+      {% if created_app or rotated_app %}
+      {{ credentials(created_app or rotated_app) }}
+      {% elif generated_token %}
+      <section class="card fid-panel fid-panel-accent">
+        <div class="card-body">
+          <span class="fid-kicker">{{ _("GENERATED APP TOKEN") }}</span>
+          <h4 class="mt-2">{{ generated_token.app.name }}</h4>
+          <div class="mb-3"><span class="fid-badge is-green">{{ generated_token.algorithm }}</span> <span class="fid-badge">{{ generated_token.ttl_seconds }}s</span></div>
+          <label class="form-label">{{ _("Access Token") }}</label>
+          <pre id="generated-token-value" class="fid-code-block fid-token-raw">{{ generated_token.token }}</pre>
+          <div class="fid-inline-actions mt-2 mb-3">
+            <button type="button" class="btn btn-sm fid-btn-accent" data-copy-target="generated-token-value" data-copied-label="{{ _('Copied') }}">{{ _("Copy Token") }}</button>
+            <button type="button" class="btn btn-sm" data-copy-target="generated-token-value" data-copy-prefix="Bearer " data-copied-label="{{ _('Copied') }}">{{ _("Copy Bearer Header") }}</button>
+          </div>
+          <p class="text-muted">{{ _("Expires at") }}: {{ generated_token.expires_at }}</p>
+          <details class="fid-drawer" open><summary>{{ _("Decoded Claims (JSON)") }}</summary><pre class="fid-code-block mt-2">{{ generated_token.claims_json }}</pre></details>
+          <details class="fid-drawer mt-2"><summary>{{ _("JWT Header") }}</summary><pre class="fid-code-block mt-2">{{ generated_token.header_json }}</pre></details>
+        </div>
+      </section>
+      {% else %}
+      <section class="card fid-panel">
+        <div class="card-body">
+          <span class="fid-kicker">{{ _("HOW IT WORKS") }}</span>
+          <h4 class="mt-2">{{ _("OAuth application credentials") }}</h4>
+          {% if tab == 'register' %}
+          <p class="text-muted mb-0">{{ _("FastID generates the client ID and secret on the server. Branding appears on the OAuth consent screen.") }}</p>
+          {% elif tab == 'token' %}
+          <p class="text-muted mb-0">{{ _("Client Credentials tokens identify the application by its ID. They contain no user identity and cannot be used for userinfo or account management.") }}</p>
+          {% else %}
+          <p class="text-muted mb-0">{{ _("Rotation keeps the client ID, registered callbacks and branding. Only the client secret is replaced.") }}</p>
+          {% endif %}
+        </div>
+      </section>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

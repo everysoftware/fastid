@@ -6,21 +6,33 @@ on:
     types: [completed]
     branches: [master]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: fastid-production
+  cancel-in-progress: false
+
 jobs:
   deploy:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
-
+    environment: production
     steps:
-      - uses: actions/checkout@v4
-      - name: Install SSH key
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.DEPLOY_SSH_KEY }}
-      - name: Deploy to server
+      - name: Deploy exact tested revision
+        env:
+          DEPLOY_KEY: ${{ secrets.HOMELAB_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.HOMELAB_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.HOMELAB_HOST }}
+          RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          ssh -o StrictHostKeyChecking=no ${{ secrets.DEPLOY_USERNAME }}@${{ secrets.DEPLOY_IP_ADDRESS }} <<EOF
-            cd home/fastid
-            git pull
-            make up-prod-obs
-          EOF
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o ConnectTimeout=30 \
+            "root@$DEPLOY_HOST" "deploy $RELEASE_SHA"

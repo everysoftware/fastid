@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         e.preventDefault();
         const code = document.getElementById("fullCodeInput").value;
         if (code.length !== 6) {
-            alert("Please enter the complete verification code.");
+            alert(t("Please enter the complete verification code."));
             return;
         }
         const body = {

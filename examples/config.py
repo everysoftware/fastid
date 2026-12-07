@@ -1,10 +1,5 @@
-from fastid.core.schemas import BaseSettings
+"""Совместимый импорт конфигурации минимальных примеров."""
 
+from examples.basic.config import Settings, settings
 
-class Settings(BaseSettings):
-    url: str = "http://localhost:8012"
-    client_id: str
-    client_secret: str
-
-
-settings = Settings()
+__all__ = ["Settings", "settings"]

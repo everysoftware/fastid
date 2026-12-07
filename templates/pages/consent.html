@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "ui-icons.html" import icon %}
+{% block body_class %}consent-page scenic-page{% endblock %}
+{% block title %}{{ _("Review access") }} | {{ app_title }}{% endblock %}
+
+{% block main %}
+<main class="consent-shell">
+    <section class="consent-card" aria-labelledby="consent-title">
+        <form method="post" action="{{ request.url.path }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="consent-layout">
+                <div>
+                    <div class="consent-mark"><img src="{{ app.logo_url or favicon_url }}" alt="{{ app.name }}" referrerpolicy="no-referrer"></div>
+                    <p class="text-muted mb-2">{{ _("Sign in with %(title)s", title=app_title) }}</p>
+                    <h1 class="consent-heading" id="consent-title">{{ _("%(name)s wants access to your account", name=app.name) }}</h1>
+                    {% if app.description %}<p class="small text-muted">{{ _(app.description) }}</p>{% endif %}
+                    <div class="consent-account">{{ icon("user", 14) }}<span>{{ user.email or user.display_name }}</span></div>
+                    <p class="small text-muted consent-destination">{{ _("You will return to") }} <strong>{{ redirect_host }}</strong></p>
+                    <p class="small text-muted">{{ _("Only continue if you trust this application. Your %(title)s password will not be shared.", title=app_title) }}</p>
+                    <p class="consent-note">{{ _("By choosing Allow access, you grant the selected permissions. Deny returns you to the application without granting access.") }}</p>
+            <nav class="app-policy-links" aria-label="{{ _('Application information') }}">
+                {% for url, label in [(app.homepage_url, _('Website')), (app.privacy_policy_url, _('Privacy policy')), (app.terms_of_service_url, _('Terms of service'))] %}
+                    {% if url %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }} ↗</a>{% endif %}
+                {% endfor %}
+            </nav>
+                </div>
+                <div>
+                    <h2 class="h5">{{ _("Choose what to share") }}</h2>
+                    <p class="small text-muted">{{ _("Optional permissions are off by default. You can continue without selecting them.") }}</p>
+                    {% if 'openid' in consent.scopes %}
+                    <div class="consent-permission">
+                        <span class="permission-symbol">{{ icon("id", 20) }}</span>
+                        <div class="permission-copy"><strong>{{ _("Identify you with %(title)s", title=app_title) }}</strong><span class="consent-detail">{{ _("Share your unique account identifier to sign you in. Included when you allow access.") }}</span></div>
+                        <span class="permission-included" title="{{ _('Included when you allow access') }}">{{ icon("check", 16) }}<span class="visually-hidden">{{ _("Included") }}</span></span>
+                    </div>
+                    {% endif %}
+                    {% for scope, icon_name, title, detail in [
+                        ('email', 'mail', _('Share your email address'), _('Allow the application to read your email address and its verification status.')),
+                        ('name', 'user', _('Share your name'), _('Allow the application to read your first name, last name and display name.')),
+                        ('offline_access', 'clock', _('Stay connected when you are away'), _('Allow the application to renew its access after this session, without asking you to sign in again.'))
+                    ] %}
+                    {% if scope in consent.scopes %}
+                    <div class="consent-permission">
+                        <label for="permission-{{ scope }}" class="permission-label"><span class="permission-symbol">{{ icon(icon_name, 20) }}</span><span class="permission-copy"><strong>{{ title }}</strong><span class="consent-detail">{{ detail }}</span></span></label>
+                        <input type="checkbox" name="scopes" value="{{ scope }}" id="permission-{{ scope }}">
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="consent-actions">
+                <button class="btn btn-outline-primary" type="submit" name="decision" value="deny">{{ icon("close", 16) }} {{ _("Deny") }}</button>
+                <button class="btn btn-primary" type="submit" name="decision" value="approve">{{ icon("check", 16) }} {{ _("Allow access") }}</button>
+            </div>
+        </form>
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "sqladmin/layout.html" %}
+{% block content %}
+<div class="col-12">
+  <div class="card">
+    <div class="card-header">
+      <h3 class="card-title">
+        {% for pk in model_view.pk_columns -%}
+        {{ pk.name }}
+        {%- if not loop.last %};{% endif -%}
+        {% endfor %}: {{ get_object_identifier(model) }}</h3>
+    </div>
+    <div class="card-body border-bottom py-3">
+      <div class="table-responsive">
+        <table class="table card-table table-vcenter text-nowrap table-hover table-bordered">
+          <thead>
+            <tr>
+              <th class="w-1">{{ _("Column") }}</th>
+              <th class="w-1">{{ _("Value") }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for name in model_view._details_prop_names %}
+            {% set label = _(model_view._column_labels.get(name, name)) %}
+            <tr>
+              <td class="fid-detail-key">{{ label }}</td>
+              {% set value, formatted_value = model_view.get_detail_value(model, name) %}
+              {% if name in model_view._relation_names %}
+              {% if is_list( value ) %}
+              <td>
+                {% for elem, formatted_elem in zip(value, formatted_value) %}
+                  {% if model_view.show_compact_lists %}
+                    <a href="{{ model_view._build_url_for('admin:details', request, elem) }}">({{ formatted_elem }})</a>
+                  {% else %}
+                    <a href="{{ model_view._build_url_for('admin:details', request, elem) }}">{{ formatted_elem }}</a><br/>
+                  {% endif %}
+                {% endfor %}
+              </td>
+              {% else %}
+              <td><a href="{{ model_view._url_for_details_with_prop(request, model, name) }}">{{ formatted_value }}</a>
+              </td>
+              {% endif %}
+              {% else %}
+              <td>{{ formatted_value }}</td>
+              {% endif %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="card-footer fid-action-bar">
+        <div class="fid-action-bar-left">
+          <a href="{{ url_for('admin:list', identity=model_view.identity) }}" class="btn">
+            <i class="fa-solid fa-arrow-left me-1"></i> {{ _("Go Back") }}
+          </a>
+          {% if model_view.can_edit %}
+          <a href="{{ model_view._build_url_for('admin:edit', request, model) }}" class="btn btn-primary">
+            <i class="fa-solid fa-pen me-1"></i> {{ _("Edit") }}
+          </a>
+          {% endif %}
+          {% for custom_action, label in model_view._custom_actions_in_detail.items() %}
+          {% if custom_action in model_view._custom_actions_confirmation %}
+          <a href="#" class="btn btn-secondary" data-bs-toggle="modal"
+            data-bs-target="#modal-confirmation-{{ custom_action }}">
+            {{ _(label) }}
+          </a>
+          {% else %}
+          <a href="{{ model_view._url_for_action(request, custom_action) }}?pks={{ get_object_identifier(model) }}"
+            class="btn btn-secondary">
+            {{ _(label) }}
+          </a>
+          {% endif %}
+          {% endfor %}
+        </div>
+        {% if model_view.can_delete %}
+        <div class="fid-action-bar-right">
+          <a href="#" data-name="{{ model_view.name }}" data-pk="{{ get_object_identifier(model) }}"
+            data-url="{{ model_view._url_for_delete(request, model) }}" data-bs-toggle="modal"
+            data-bs-target="#modal-delete" class="btn btn-danger">
+            <i class="fa-solid fa-trash me-1"></i> {{ _("Delete") }}
+          </a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% if model_view.can_delete %}
+{% include 'sqladmin/modals/delete.html' %}
+{% endif %}
+
+{% for custom_action in model_view._custom_actions_in_detail %}
+{% if custom_action in model_view._custom_actions_confirmation %}
+{% with confirmation_message = model_view._custom_actions_confirmation[custom_action], custom_action=custom_action,
+url=model_view._url_for_action(request, custom_action) + '?pks=' + (get_object_identifier(model) | string) %}
+{% include 'sqladmin/modals/details_action_confirmation.html' %}
+{% endwith %}
+{% endif %}
+{% endfor %}
+
+{% endblock %}

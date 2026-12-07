@@ -15,8 +15,7 @@ async def test_ac_grant_callback(frontend_client: AsyncClient, oauth_app: AppDTO
     assert callback.state == mocks.OAUTH_STATE
     assert callback.code is not None
     assert callback.code
-    assert callback.redirect_uri is not None
-    assert callback.redirect_uri == callback.redirect_uri
+    assert callback.redirect_uri is None
 
 
 async def test_ac_grant_callback_invalid_redirect_uri(

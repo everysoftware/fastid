@@ -64,6 +64,7 @@ class BaseVersionView(ModelView):
 
 
 class UserVersionAdmin(BaseVersionView, model=UserVersion):
+    column_details_exclude_list = ["transaction", "avatar_image"]
     name = "User Version"
     name_plural = "User Versions"
 

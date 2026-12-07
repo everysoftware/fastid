@@ -19,13 +19,17 @@ async def get_user_or_none(
     auth: AuthDep,
     request: Request,
 ) -> User | None:
+    request.state.user = None
     token = cookie_transport.get_token(request)
     if token is None:
         return None
     try:
-        return await auth.get_userinfo(token)
+        user = await auth.get_userinfo(token)
     except ClientError:
         return None
+    else:
+        request.state.user = user
+        return user
 
 
 async def get_user(

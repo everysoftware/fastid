@@ -1,0 +1,105 @@
+{% macro menu_active_class(menu, request) -%}
+{%- set state = namespace(active=menu.is_active(request)) -%}
+{%- if menu.type_ == "View" and not menu.view.is_model -%}
+  {%- set state.active = state.active or request.url.path == menu.url(request).path -%}
+{%- elif menu.type_ == "Category" -%}
+  {%- for child in menu.children if child.is_visible(request) and child.is_accessible(request) -%}
+    {%- if menu_active_class(child, request) -%}
+      {%- set state.active = true -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{{- "active" if state.active else "" -}}
+{%- endmacro %}
+
+{% macro menu_category(menu, request) %}
+{% if menu.is_visible(request) and menu.is_accessible(request) %}
+<li class="nav-item dropdown">
+  <a class="nav-link dropdown-toggle {{ menu_active_class(menu, request) }}" data-bs-toggle="dropdown"
+    href="#">
+    <span class="nav-link-icon d-md-none d-lg-inline-block">
+      {% if menu.icon %}<i class="{{ menu.icon }}"></i>{% endif %}
+    </span>
+    <span class="nav-link-title">{{ _(menu.display_name) }}</span>
+  </a>
+  <div class="dropdown-menu show">
+    <div class="dropdown-menu-columns">
+      <div class="dropdown-menu-column">
+        {% for sub_menu in menu.children %}
+        {% if sub_menu.is_visible(request) and sub_menu.is_accessible(request) %}
+        <a class="nav-link ps-lg-3 {{ menu_active_class(sub_menu, request) }}"
+          href="{{ sub_menu.url(request) }}">
+          <span class="nav-link-icon d-md-none d-lg-inline-block">
+            {% if sub_menu.icon %}<i class="{{ sub_menu.icon }}"></i>{% endif %}
+          </span>
+          <span class="nav-link-title">{{ _(sub_menu.display_name) }}</span>
+        </a>
+        {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</li>
+{% endif %}
+{% endmacro %}
+
+{% macro menu_item(menu, request) %}
+{% if menu.is_visible(request) and menu.is_accessible(request) %}
+<li class="nav-item">
+  <a class="nav-link {{ menu_active_class(menu, request) }}" href="{{ menu.url(request) }}">
+    <span class="nav-link-icon d-md-none d-lg-inline-block">
+      {% if menu.icon %}<i class="{{ menu.icon }}"></i>{% endif %}
+    </span>
+    <span class="nav-link-title">{{ _(menu.display_name) }}</span>
+  </a>
+</li>
+{% endif %}
+{% endmacro %}
+
+{% macro display_menu(menu, request) %}
+<div class="navbar-nav">
+  {% for item in menu.items %}
+  {% if item.type_ == "View" %}
+  {{ menu_item(item, request) }}
+  {% elif item.type_ == "Category" %}
+  {{ menu_category(item, request) }}
+  {% endif %}
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro render_field(field, kwargs={}) %}
+<div class="mb-3 form-group row">
+  {{ field.label(text=_(field.label.text),
+    class_="form-label col-sm-2 col-form-label" + (' required-label' if field.flags.required else ''),
+    **({'title': _("This is a required field")} if field.flags.required else {})
+  ) }}
+  <div class="col-sm-10">
+    {% if field.errors %}
+    {{ field(class_="form-control is-invalid") }}
+    {% else %}
+    {{ field() }}
+    {% endif %}
+    {% for error in field.errors %}
+    <div class="invalid-feedback">{{ error }}</div>
+    {% endfor %}
+    {% if field.description %}
+    <small class="text-muted">{{ field.description }}</small>
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}
+
+{% macro render_form_fields(form, form_opts=None) %}
+{% if form.hidden_tag is defined %}
+{{ form.hidden_tag() }}
+{% else %}
+{% for f in form if f.widget.input_type == 'hidden' %}
+{{ f }}
+{% endfor %}
+{% endif %}
+
+{% for f in form if f.widget.input_type != 'hidden' %}
+{{ render_field(f, kwargs) }}
+{% endfor %}
+{% endmacro %}
