@@ -341,3 +341,17 @@ async def test_playground_serves_favicon() -> None:
             assert icon.status_code == status.HTTP_200_OK
             assert "image/svg+xml" in icon.headers["content-type"]
             assert "<svg" in icon.text
+
+
+async def test_playground_detects_accept_language_and_allows_manual_override() -> None:
+    app = create_app(settings())
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://localhost:8742") as browser:
+        ru_response = await browser.get("/", headers={"Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8"})
+        assert ru_response.headers["content-language"] == "ru"
+        assert "Что запросить у FastID" in ru_response.text
+        override = await browser.get("/", params={"lang": "en"}, headers={"Accept-Language": "ru-RU,ru;q=0.9"})
+        assert override.headers["content-language"] == "en"
+        assert "What to request from FastID" in override.text
+        persisted = await browser.get("/", headers={"Accept-Language": "ru-RU,ru;q=0.9"})
+        assert persisted.headers["content-language"] == "en"
+        assert "What to request from FastID" in persisted.text

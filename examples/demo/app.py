@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from examples.demo.config import DemoSettings
-from examples.demo.i18n import LANGUAGE_COOKIE, LANGUAGES, translate
+from examples.demo.i18n import LANGUAGE_COOKIE, LANGUAGES, parse_accept_language, translate
 from examples.demo.oauth import OAuthClient, OAuthError
 from examples.demo.sessions import DemoSession, PendingAuthorization, SessionStore
 
@@ -74,8 +74,13 @@ def create_app(settings: DemoSettings | None = None, upstream: httpx.AsyncClient
 
     @app.middleware("http")
     async def session_middleware(request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
-        language = request.query_params.get("lang") or request.cookies.get(LANGUAGE_COOKIE, "en")
-        request.state.language = language if language in LANGUAGES else "en"
+        from_query = request.query_params.get("lang")
+        valid_query = from_query if from_query in LANGUAGES else None
+        from_cookie = request.cookies.get(LANGUAGE_COOKIE)
+        valid_cookie = from_cookie if from_cookie in LANGUAGES else None
+        request.state.language = (
+            valid_query or valid_cookie or parse_accept_language(request.headers.get("accept-language")) or "en"
+        )
         sid = request.cookies.get(COOKIE, "")
         session = store.get(sid)
         if session is None:
@@ -92,14 +97,15 @@ def create_app(settings: DemoSettings | None = None, upstream: httpx.AsyncClient
             max_age=settings.session_ttl,
         )
         response.headers["Content-Language"] = request.state.language
-        response.set_cookie(
-            LANGUAGE_COOKIE,
-            request.state.language,
-            httponly=True,
-            samesite="lax",
-            secure=settings.redirect_uri.startswith("https:"),
-            max_age=31536000,
-        )
+        if valid_query is not None:
+            response.set_cookie(
+                LANGUAGE_COOKIE,
+                valid_query,
+                httponly=True,
+                samesite="lax",
+                secure=settings.redirect_uri.startswith("https:"),
+                max_age=31536000,
+            )
         response.headers.update(
             {
                 "Cache-Control": "no-store",

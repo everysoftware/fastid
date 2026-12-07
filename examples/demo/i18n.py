@@ -196,5 +196,25 @@ RUSSIAN: dict[str, str] = {
 }
 
 
+def parse_accept_language(header: str | None) -> str | None:
+    if not header:
+        return None
+    candidates: list[tuple[float, str]] = []
+    for part in header.split(","):
+        lang, _, params = part.strip().partition(";")
+        quality = 1.0
+        if params.strip().startswith("q="):
+            try:
+                quality = float(params.strip()[2:])
+            except ValueError:
+                quality = 0.0
+        short = lang.strip().lower().replace("_", "-").split("-")[0]
+        if short in LANGUAGES and quality > 0:
+            candidates.append((quality, short))
+    if not candidates:
+        return None
+    return max(candidates, key=lambda item: item[0])[1]
+
+
 def translate(message: str, language: str) -> str:
     return RUSSIAN.get(message, message) if language == "ru" else message

@@ -7,7 +7,7 @@
       <ul class="md-select__list">
         {% for alt in config.extra.alternate %}
           <li class="md-select__item">
-            <a href="{{ alt.link }}{{ page.url if page else '' }}" hreflang="{{ alt.lang }}" lang="{{ alt.lang }}" class="md-select__link"{% if alt.lang == config.theme.language %} aria-current="true"{% endif %}>{{ alt.name }}</a>
+            <a href="{{ alt.link }}{{ page.url if page else '' }}" hreflang="{{ alt.lang }}" lang="{{ alt.lang }}" class="md-select__link"{% if alt.lang == config.theme.language %} aria-current="true"{% endif %} onclick="try{localStorage.setItem('fastid_docs_lang','{{ alt.lang }}')}catch(e){}">{{ alt.name }}</a>
           </li>
         {% endfor %}
       </ul>
