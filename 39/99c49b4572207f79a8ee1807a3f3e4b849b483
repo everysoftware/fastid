@@ -1,0 +1,538 @@
+fastid/auth/use_cases.py
+  s_ca3c8569d7bcff::t_466de3fb64f1ec 31
+  s_ca3c8569d7bcff::t_a87fce4ec66126 36-37
+examples/demo/__init__.py
+  s_ca3c8569d7bcff::t_f3cce065390ce6 1
+static/css/fastid.css
+  s_ca3c8569d7bcff::t_87510e423af3ac 24-26,28,37,43-81,123,145-147,174,202-243,300
+  s_ca3c8569d7bcff::t_79f5b2150067df 4-22,35,92-93
+  s_ca3c8569d7bcff::t_3798eeba85e4cb 105
+  s_ca3c8569d7bcff::t_faef38ede98af1 106-107
+  s_ca3c8569d7bcff::t_ec4520279eb26f 132-134
+  s_ca3c8569d7bcff::t_3799def22fde22 23,97-99,108-111
+  s_ca3c8569d7bcff::t_de3793ff81a8aa 163-173,175-200
+  s_ca3c8569d7bcff::t_9e17feddac8797 201
+  s_ca3c8569d7bcff::t_350166baab7ec4 278-285
+  s_ca3c8569d7bcff::t_a943b75b846c39 1-3
+  s_ca3c8569d7bcff::t_2fc3ab00b02f74 27
+  s_ca3c8569d7bcff::t_7f2500597e8c00 29-34
+  s_ca3c8569d7bcff::t_bdde1ddebe178a 36
+  s_ca3c8569d7bcff::t_cc2d9a25e4bcf4 38-42
+  s_ca3c8569d7bcff::t_deaeb31cbdc48e 82-84,89-91
+  s_ca3c8569d7bcff::t_15549ba34a69cc 94-96
+  s_ca3c8569d7bcff::t_021111d1ca068b 100-104
+  s_ca3c8569d7bcff::t_b12c360cdd84a0 112-114,120-122
+  s_ca3c8569d7bcff::t_f8ef24c130dccf 124-126,129-131
+  s_ca3c8569d7bcff::t_3c0f4045ee2e92 135-137,142-144
+  s_ca3c8569d7bcff::t_4f2524e48d007d 148-150,160-162
+  s_ca3c8569d7bcff::t_608c0ae05aef9b 244-246,275-277
+  s_ca3c8569d7bcff::t_30f6df94f86642 286-288,297-299
+  s_ca3c8569d7bcff::t_927012c59ecdb6 301-303
+fastid/security/schemas.py
+  s_ca3c8569d7bcff::t_e2137cac364eee 20
+fastid/admin/views/versioning.py
+  s_ca3c8569d7bcff::t_7251d9f803a008 67
+fastid/frontend/router.py
+  s_ca3c8569d7bcff::t_1d31d9e8133169 23,30,165-170,179,273-282
+  s_ca3c8569d7bcff::t_5ec0187e6f0cd4 1-2,4,6,10,67,76,78-93,95,97-130,132-133,135-142,144-160
+  s_ca3c8569d7bcff::t_1ff6832d32b431 15-16,61,94,96,131,134,143,161
+fastid/auth/router.py
+  s_ca3c8569d7bcff::t_3cf586aa99ef16 6,33,134
+  s_ca3c8569d7bcff::t_e2137cac364eee 135-143
+  s_ca3c8569d7bcff::t_a46390a42dd94b 4
+fastid/profile/avatars.py
+  s_ca3c8569d7bcff::t_c3b06c2b93303f 1-21,28-36,39-73,75-83
+  s_ca3c8569d7bcff::t_c422aedb338f87 22-27,37-38,74
+templates/pages/settings.html
+  s_ca3c8569d7bcff::t_de3793ff81a8aa 2
+  s_ca3c8569d7bcff::t_4822bdd3886891 1
+  s_ca3c8569d7bcff::t_b2defeac3fefe5 3-5
+templates/pages/privacy.html
+  s_ca3c8569d7bcff::t_1d31d9e8133169 1,4-15
+  s_ca3c8569d7bcff::t_315e8e4dd29b95 2-3
+fastid/frontend/legal.py
+  s_ca3c8569d7bcff::t_1d31d9e8133169 1-16
+examples/demo/templates/index.html
+  s_ca3c8569d7bcff::t_77a01ba03be56c 2-7,11-12,306,324-325,348,351,355-358,361,363,365-368,395,397-398,412,417,426,442-443,449,460-461,464,478,480-482,490,495,498-501,503,570,572-634,640-642
+  s_ca3c8569d7bcff::t_87510e423af3ac 9
+  s_ca3c8569d7bcff::t_7c230b3a1db8d1 8,13
+  s_ca3c8569d7bcff::t_898edbf3113252 637-639
+  s_ca3c8569d7bcff::t_04077d0077084f 1
+  s_ca3c8569d7bcff::t_858d1cb47239ac 10
+  s_ca3c8569d7bcff::t_080e4c793c4222 14-16,303-305
+  s_ca3c8569d7bcff::t_9cd3716a4ec65d 307-309,321-323
+  s_ca3c8569d7bcff::t_f8fc7515a155dd 326-328,345-347
+  s_ca3c8569d7bcff::t_a0ac6cfb32f770 349-350
+  s_ca3c8569d7bcff::t_8fcdc50a07c38f 352-354
+  s_ca3c8569d7bcff::t_f93ffa48f2708e 359-360
+  s_ca3c8569d7bcff::t_484bc8e5b2bc78 362
+  s_ca3c8569d7bcff::t_94e9cc6e580b48 364
+  s_ca3c8569d7bcff::t_5ec80caff07e47 369-371,392-394
+  s_ca3c8569d7bcff::t_93bb15a77046b8 396
+  s_ca3c8569d7bcff::t_dda6c1f791a1de 399-401,409-411
+  s_ca3c8569d7bcff::t_adc996822ee0f2 413-416
+  s_ca3c8569d7bcff::t_296f2e41d471cd 418-420,423-425
+  s_ca3c8569d7bcff::t_da60b902ea49b7 427-429,439-441
+  s_ca3c8569d7bcff::t_76b7d419b65990 444-448
+  s_ca3c8569d7bcff::t_56f3275898edbe 450-452,457-459
+  s_ca3c8569d7bcff::t_9fb726e55b63f5 462-463
+  s_ca3c8569d7bcff::t_dbf920aecc2335 465-467,475-477
+  s_ca3c8569d7bcff::t_5f81d2c525f9e8 479
+  s_ca3c8569d7bcff::t_e01b5d4b3be4fa 483-485,487-489
+  s_ca3c8569d7bcff::t_cf04a936c04a23 491-494
+  s_ca3c8569d7bcff::t_53b145bf5d8e37 496-497
+  s_ca3c8569d7bcff::t_085f407f54267d 502
+  s_ca3c8569d7bcff::t_f6df233a4d55ab 504-506,567-569
+  s_ca3c8569d7bcff::t_677973b8a20882 571
+  s_ca3c8569d7bcff::t_f910199fbb6ccb 635-636
+examples/demo/sessions.py
+  s_ca3c8569d7bcff::t_f3cce065390ce6 2-35,37-40,44-60,62-68
+  s_ca3c8569d7bcff::t_d11f9223a92053 1
+  s_ca3c8569d7bcff::t_1c057a1370066e 36
+  s_ca3c8569d7bcff::t_e46096a39a61a5 41-43
+  s_ca3c8569d7bcff::t_86da9aa68cf145 61
+examples/httpx.py
+  s_ca3c8569d7bcff::t_14f5da75d6f81e 1,3,5
+.gitignore
+  s_ca3c8569d7bcff::t_428db7b1c769c1 173-175
+examples/demo/oauth.py
+  s_ca3c8569d7bcff::t_f3cce065390ce6 2-34,37,40-42,44-46,49-53,56-62,65-87,89-90,93-104,107-115,119-124,127-128,131,133-140
+  s_ca3c8569d7bcff::t_b2d4e2c83a2433 35-36,38-39,47-48,54-55,91-92,105-106,116-117,129-130
+  s_ca3c8569d7bcff::t_fd8febad86acae 1
+  s_ca3c8569d7bcff::t_9a404d6c4484e7 43
+  s_ca3c8569d7bcff::t_9fee743a3403aa 63-64
+  s_ca3c8569d7bcff::t_6b397d66d00f4c 88
+  s_ca3c8569d7bcff::t_33cc51a4745cd8 118
+  s_ca3c8569d7bcff::t_6f6a81bdc3ba66 125-126
+  s_ca3c8569d7bcff::t_b17920c38e0237 132
+templates/sqladmin/list.html
+  s_5043ed613751b8::t_e0c11d65ea8020 233-254
+  s_5043ed613751b8::t_a3180d25b1d040 1-232,255-297
+fastid/auth/schemas.py
+  s_ca3c8569d7bcff::t_e2137cac364eee 10,24,170,211-215
+templates/pages/base.html
+  s_ca3c8569d7bcff::t_3799def22fde22 44
+  s_ca3c8569d7bcff::t_87510e423af3ac 15
+  s_ca3c8569d7bcff::t_de3793ff81a8aa 47
+  s_ca3c8569d7bcff::t_4dec71fae0dce3 46
+tests/examples/test_demo.py
+  s_ca3c8569d7bcff::t_324d9590aa92e9 161
+  s_ca3c8569d7bcff::t_337c832548ebc9 116-119
+  s_ca3c8569d7bcff::t_76d8d1ba86b58c 113-115
+  s_ca3c8569d7bcff::t_ec46dda13dfbe2 120-122,158-160
+  s_ca3c8569d7bcff::t_ad787b40b4d4cb 162-164
+fastid/auth/dependencies.py
+  s_ca3c8569d7bcff::t_3cf586aa99ef16 65-71
+tests/api/auth/test_consent.py
+  s_ca3c8569d7bcff::t_e2137cac364eee 146-151,153,155
+  s_ca3c8569d7bcff::t_dea0ef87dcc927 17,30,32-36,40-41,45-46,58,60,64-68,71-76,78-81,85-87,90,99-100,102-103,106-107,113-116,119,126,129-130,132,164,167,169-171,174,181,186,188,190-231,239-242,245,251,254-255,257,261-265,267-268,276,286,288-289,292-293,301,317-318
+  s_ca3c8569d7bcff::t_9aae02cbdc36f7 14,26,237,284,297-300,315
+  s_ca3c8569d7bcff::t_4034981fbadd2c 1-13,15-16,18-25,27-29,31,37-39,42-44,47-57,59,61-63,69-70,77,82-84,88-89,91-98,101,104-105,108-112,117-118,120-125,127-128,131,133-145,152,154,156-163,165-166,168,172-173,175-180,182-185,187,189,232-236,238,243-244,246-250,252-253,256,258-260,266,269-275,277-283,285,287,290-291,294-296,302-314,316,319-321
+fastid/auth/exceptions.py
+  s_ca3c8569d7bcff::t_5ec0187e6f0cd4 57-68
+tests/utils/auth.py
+  s_ca3c8569d7bcff::t_e2137cac364eee 3,66-72,74,76,95
+docs/docs/tutorial/api.md
+  s_ca3c8569d7bcff::t_331363f17d3285 56-67
+  s_ca3c8569d7bcff::t_30d13ec0b36bce 68-76
+  s_ca3c8569d7bcff::t_f053885a758862 55
+templates/pages/profile.html
+  s_ca3c8569d7bcff::t_de3793ff81a8aa 2-5,15,19-20
+  s_ca3c8569d7bcff::t_9afb8d104823b1 12-14
+  s_ca3c8569d7bcff::t_8254f518092570 16-18
+  s_ca3c8569d7bcff::t_f5481d6a3eb59c 21-23
+examples/basic/config.py
+  s_ca3c8569d7bcff::t_14f5da75d6f81e 1,3-4,6,9-14
+  s_ca3c8569d7bcff::t_f3cce065390ce6 2,5,7-8,15-17
+docs/docs/tutorial/get_started.md
+  s_ca3c8569d7bcff::t_428db7b1c769c1 14,16-17,21-24,26,29-30,32,34-36,38-39,41-44,47-49,61
+  s_ca3c8569d7bcff::t_e3f06788a3a104 25
+  s_ca3c8569d7bcff::t_dcdc188c8a310b 28
+examples/fastlink.py
+  s_ca3c8569d7bcff::t_14f5da75d6f81e 1,3,5
+examples/basic/httpx_client.py
+  s_ca3c8569d7bcff::t_ca36f2a20d853f 1-5,10,12,14,17-19,23-28,30-36,38,42-58,60-64,66-69
+  s_ca3c8569d7bcff::t_f3cce065390ce6 6-9,11,13,15-16,20-22,29,37,39-41
+  s_ca3c8569d7bcff::t_077a2c3db887e7 59,65
+examples/demo/static/demo.css
+  s_ca3c8569d7bcff::t_79f5b2150067df 24,27
+  s_ca3c8569d7bcff::t_87510e423af3ac 1-2,34,39,76,82,86,96,101,105,111,115,120,128,134,140,154,165,173,177,185,192,198,209,221,235,241,247,251,259,266,281,287,298,309,314,320,340,344,348,352,358,366,370,376,381,387,393,399,405,415,424,431,439,445,459,465,473,478,485,489,505,516,521,528,533,537,542,547,552,562,566,577,589,595,599,607,620,626,639,645,660,668,677,687,694,701,705,714,721,726,735,742,748,756,761,769,776,781,789,799,804,811,821,826,831,837,844,848,862,867,877,881,891,900,904,915,928,934,940,944,954,958,966,974,982,990,996,1012,1018,1024,1031,1043,1049,1054,1063,1071,1076,1088,1092,1098,1103,1109,1122,1128,1133,1140,1146,1155,1162,1178,1190,1195,1200,1211,1216,1226,1231,1238,1246,1254,1266,1281,1285,1296,1302,1314,1320,1327,1342,1346,1355,1363,1371,1379,1389,1393,1406,1412,1418,1426,1430,1434,1443,1447,1454,1460,1469,1475,1487,1493,1499,1504,1508,1515,1522,1528,1534,1547,1557,1563,1570,1576,1588,1592,1596,1602,1606,1613,1620,1624,1630,1634,1640,1651,1658,1667,1671,1679,1695,1699,1705,1739,1841,1849
+  s_ca3c8569d7bcff::t_77a01ba03be56c 13
+  s_ca3c8569d7bcff::t_6e05bccc885fd9 3-5,10-12
+  s_ca3c8569d7bcff::t_10c5f0b4cf8c54 14-16,21-23
+  s_ca3c8569d7bcff::t_d47e5e720a2a8a 25-26
+  s_ca3c8569d7bcff::t_828a5674a6e4de 28-33
+  s_ca3c8569d7bcff::t_e99bbe9bbe4947 35-38
+  s_ca3c8569d7bcff::t_ef52e1180a4a41 40-42,73-75
+  s_ca3c8569d7bcff::t_5e4e3d6bbad386 77-81
+  s_ca3c8569d7bcff::t_b89f9d2c9523f4 83-85
+  s_ca3c8569d7bcff::t_260d97526903f5 87-89,93-95
+  s_ca3c8569d7bcff::t_9dc9eb63c0f989 97-100
+  s_ca3c8569d7bcff::t_6383f40efd3715 102-104
+  s_ca3c8569d7bcff::t_75992bc2b05d46 106-110
+  s_ca3c8569d7bcff::t_c94c2dcb456028 112-114
+  s_ca3c8569d7bcff::t_2313f4b728220e 116-119
+  s_ca3c8569d7bcff::t_6dc55b4e37762a 121-123,125-127
+  s_ca3c8569d7bcff::t_3b686a944c6a4c 129-133
+  s_ca3c8569d7bcff::t_3fa208b7f27d49 135-139
+  s_ca3c8569d7bcff::t_f9c5494dae3b3a 141-143,151-153
+  s_ca3c8569d7bcff::t_590704a742bde8 155-157,162-164
+  s_ca3c8569d7bcff::t_0833f51b0dd1f3 166-168,170-172
+  s_ca3c8569d7bcff::t_1180012fbd858c 174-176
+  s_ca3c8569d7bcff::t_0d07862743de13 178-180,182-184
+  s_ca3c8569d7bcff::t_c99d2a91779bfc 186-191
+  s_ca3c8569d7bcff::t_bdfdfc6d5bcb0d 193-197
+  s_ca3c8569d7bcff::t_5ba71510d03651 199-201,206-208
+  s_ca3c8569d7bcff::t_a2b8b689f94fcf 210-212,218-220
+  s_ca3c8569d7bcff::t_6b04b9fff6bfc6 222-224,232-234
+  s_ca3c8569d7bcff::t_1e2b67a7c97029 236-240
+  s_ca3c8569d7bcff::t_2ba53c7722ae73 242-246
+  s_ca3c8569d7bcff::t_bf84d7eb4199d7 248-250
+  s_ca3c8569d7bcff::t_466f27f1643505 252-254,256-258
+  s_ca3c8569d7bcff::t_c7e273682b1cbe 260-265
+  s_ca3c8569d7bcff::t_fd99797b5a49b0 267-269,278-280
+  s_ca3c8569d7bcff::t_0deb724d57fe52 282-286
+  s_ca3c8569d7bcff::t_50f1a803abcbd9 288-290,295-297
+  s_ca3c8569d7bcff::t_e9e13eb4841099 299-301,306-308
+  s_ca3c8569d7bcff::t_891ded11e0ca9a 310-313
+  s_ca3c8569d7bcff::t_399d42a829e5a3 315-319
+  s_ca3c8569d7bcff::t_87b8a9a98079f0 321-323,337-339
+  s_ca3c8569d7bcff::t_29f0a9970c9ac1 341-343
+  s_ca3c8569d7bcff::t_3221b662317229 345-347
+  s_ca3c8569d7bcff::t_d1775cf32b6fe5 349-351
+  s_ca3c8569d7bcff::t_b05a59caa3ff22 353-357
+  s_ca3c8569d7bcff::t_4efd36df28424c 359-361,363-365
+  s_ca3c8569d7bcff::t_c49af426bde76e 367-369
+  s_ca3c8569d7bcff::t_4fec91701f469f 371-375
+  s_ca3c8569d7bcff::t_61d7a319524e27 377-380
+  s_ca3c8569d7bcff::t_cf7e446c490683 382-386
+  s_ca3c8569d7bcff::t_05878985d5b49e 388-392
+  s_ca3c8569d7bcff::t_7cd40ce9622413 394-398
+  s_ca3c8569d7bcff::t_638138894f5dc5 400-404
+  s_ca3c8569d7bcff::t_fb8cdbc29e9b0e 406-408,412-414
+  s_ca3c8569d7bcff::t_62cf3d100f6571 416-418,421-423
+  s_ca3c8569d7bcff::t_4719a6b5e3f02e 425-430
+  s_ca3c8569d7bcff::t_7465f87661642c 432-434,436-438
+  s_ca3c8569d7bcff::t_44a78cae7d1306 440-444
+  s_ca3c8569d7bcff::t_9bcd224e32bf06 446-448,456-458
+  s_ca3c8569d7bcff::t_be286d2c0b4e1d 460-464
+  s_ca3c8569d7bcff::t_776cceb3da579b 466-468,470-472
+  s_ca3c8569d7bcff::t_95a1e643d306c5 474-477
+  s_ca3c8569d7bcff::t_8829f7eb015605 479-484
+  s_ca3c8569d7bcff::t_03bbf1360131c4 486-488
+  s_ca3c8569d7bcff::t_12b5974dcdeddc 490-492,502-504
+  s_ca3c8569d7bcff::t_3b433842de243a 506-508,513-515
+  s_ca3c8569d7bcff::t_aadaed73efa697 517-520
+  s_ca3c8569d7bcff::t_bee9f509e9d229 522-527
+  s_ca3c8569d7bcff::t_df0a1c01b4aa51 529-532
+  s_ca3c8569d7bcff::t_d3a0e5d9297189 534-536
+  s_ca3c8569d7bcff::t_766f4d5f9fc708 538-541
+  s_ca3c8569d7bcff::t_269fff15e41fcd 543-546
+  s_ca3c8569d7bcff::t_a1ad9430cd55c0 548-551
+  s_ca3c8569d7bcff::t_c5ce087d1e07db 553-555,559-561
+  s_ca3c8569d7bcff::t_f7b5e2aa99d8cd 563-565
+  s_ca3c8569d7bcff::t_5bdd7c18b349c8 567-569,574-576
+  s_ca3c8569d7bcff::t_28e9ae72e4d910 578-580,586-588
+  s_ca3c8569d7bcff::t_1bdd5b2b51ad22 590-594
+  s_ca3c8569d7bcff::t_e53b44be2126ce 596-598
+  s_ca3c8569d7bcff::t_24100d8743a646 600-602,604-606
+  s_ca3c8569d7bcff::t_427ef94090b221 608-610,617-619
+  s_ca3c8569d7bcff::t_f170ea1752ea46 621-625
+  s_ca3c8569d7bcff::t_4faca7ceaaeb0c 627-629,636-638
+  s_ca3c8569d7bcff::t_c65a8dbe49c19c 640-644
+  s_ca3c8569d7bcff::t_82cdb43c00ddc0 646-648,657-659
+  s_ca3c8569d7bcff::t_0e7e2fc3621414 661-663,665-667
+  s_ca3c8569d7bcff::t_98aa6b279deeca 669-671,674-676
+  s_ca3c8569d7bcff::t_75072e5e88b9aa 678-680,684-686
+  s_ca3c8569d7bcff::t_39ae1246404d06 688-693
+  s_ca3c8569d7bcff::t_fc7977f1190d14 695-700
+  s_ca3c8569d7bcff::t_5d7736d9b04972 702-704
+  s_ca3c8569d7bcff::t_c57ef2a1aa100b 706-708,711-713
+  s_ca3c8569d7bcff::t_10e869a0264714 715-720
+  s_ca3c8569d7bcff::t_680db390381245 722-725
+  s_ca3c8569d7bcff::t_fa25371245e176 727-729,732-734
+  s_ca3c8569d7bcff::t_88c4faaf522977 736-741
+  s_ca3c8569d7bcff::t_db31127617406c 743-747
+  s_ca3c8569d7bcff::t_aa508c84e6e84e 749-751,753-755
+  s_ca3c8569d7bcff::t_b0e75356fd6568 757-760
+  s_ca3c8569d7bcff::t_d8d39a9e566add 762-764,766-768
+  s_ca3c8569d7bcff::t_57bcc10524d667 770-775
+  s_ca3c8569d7bcff::t_1c10804f0ebf98 777-780
+  s_ca3c8569d7bcff::t_4a28ff997b5000 782-784,786-788
+  s_ca3c8569d7bcff::t_bfcf0d778b18b7 790-792,796-798
+  s_ca3c8569d7bcff::t_2df1c132291fd9 800-803
+  s_ca3c8569d7bcff::t_064bb1412d5706 805-810
+  s_ca3c8569d7bcff::t_d4739210f9416f 812-814,818-820
+  s_ca3c8569d7bcff::t_aaf01c12ada797 822-825
+  s_ca3c8569d7bcff::t_27c28354c5bf5e 827-830
+  s_ca3c8569d7bcff::t_12e6d19d851cf0 832-836
+  s_ca3c8569d7bcff::t_0a9ddcbd1aa027 838-843
+  s_ca3c8569d7bcff::t_181b2952cbf96c 845-847
+  s_ca3c8569d7bcff::t_10a28e9de3f44b 849-851,859-861
+  s_ca3c8569d7bcff::t_39a7b1a69727d1 863-866
+  s_ca3c8569d7bcff::t_5e5f753cc9acfd 868-870,874-876
+  s_ca3c8569d7bcff::t_5c22370c80eb67 878-880
+  s_ca3c8569d7bcff::t_4cd160e4c99ebd 882-884,888-890
+  s_ca3c8569d7bcff::t_eaa3d3054ac414 892-894,897-899
+  s_ca3c8569d7bcff::t_edcf6d085a1201 901-903
+  s_ca3c8569d7bcff::t_d70157e3f23d7a 905-907,912-914
+  s_ca3c8569d7bcff::t_2ce3c44d127f53 916-918,925-927
+  s_ca3c8569d7bcff::t_3d07ebf85e01ad 929-933
+  s_ca3c8569d7bcff::t_3ab8f102420e61 935-939
+  s_ca3c8569d7bcff::t_5d823b9fdaa265 941-943
+  s_ca3c8569d7bcff::t_41d368479af7b9 945-947,951-953
+  s_ca3c8569d7bcff::t_75a9f7fe548bf0 955-957
+  s_ca3c8569d7bcff::t_9b7126619c3f97 959-961,963-965
+  s_ca3c8569d7bcff::t_073efdbc004d18 967-969,971-973
+  s_ca3c8569d7bcff::t_0576cd528d2997 975-977,979-981
+  s_ca3c8569d7bcff::t_9e267aef0ff3de 983-985,987-989
+  s_ca3c8569d7bcff::t_01e40aa9d70c23 991-995
+  s_ca3c8569d7bcff::t_a91378ac1d8b0d 997-999,1009-1011
+  s_ca3c8569d7bcff::t_c41b2a10f8a0ac 1013-1017
+  s_ca3c8569d7bcff::t_800339c77db108 1019-1023
+  s_ca3c8569d7bcff::t_233d740b0227aa 1025-1030
+  s_ca3c8569d7bcff::t_3f0f64ba9340aa 1032-1034,1040-1042
+  s_ca3c8569d7bcff::t_3aa95bd3e48c50 1044-1048
+  s_ca3c8569d7bcff::t_0ef4f60d89041d 1050-1053
+  s_ca3c8569d7bcff::t_171bcfbb33f4a6 1055-1057,1060-1062
+  s_ca3c8569d7bcff::t_001752d95a84a2 1064-1066,1068-1070
+  s_ca3c8569d7bcff::t_aa6065b3f97acb 1072-1075
+  s_ca3c8569d7bcff::t_59df9f09f1bf3f 1077-1079,1085-1087
+  s_ca3c8569d7bcff::t_2c9c68beb4b2c3 1089-1091
+  s_ca3c8569d7bcff::t_3dedc3894555c4 1093-1097
+  s_ca3c8569d7bcff::t_8737c379d69051 1099-1102
+  s_ca3c8569d7bcff::t_7ca68aa866e428 1104-1108
+  s_ca3c8569d7bcff::t_3d0bf27ab5d764 1110-1112,1119-1121
+  s_ca3c8569d7bcff::t_19a7de60dac84a 1123-1127
+  s_ca3c8569d7bcff::t_784991d708c498 1129-1132
+  s_ca3c8569d7bcff::t_ebae35ab9e95de 1134-1139
+  s_ca3c8569d7bcff::t_cf127f5a0c1e33 1141-1145
+  s_ca3c8569d7bcff::t_485401eefde84c 1147-1149,1152-1154
+  s_ca3c8569d7bcff::t_599e90c8600022 1156-1161
+  s_ca3c8569d7bcff::t_9d57fecf8556e2 1163-1165,1175-1177
+  s_ca3c8569d7bcff::t_41394a589a83e4 1179-1181,1187-1189
+  s_ca3c8569d7bcff::t_ef2a5769a82918 1191-1194
+  s_ca3c8569d7bcff::t_f6564e78aae25d 1196-1199
+  s_ca3c8569d7bcff::t_d97813384ed207 1201-1203,1208-1210
+  s_ca3c8569d7bcff::t_722921652f2b49 1212-1215
+  s_ca3c8569d7bcff::t_e0e2f5537f34a5 1217-1219,1223-1225
+  s_ca3c8569d7bcff::t_fdf73c2111c84a 1227-1230
+  s_ca3c8569d7bcff::t_f5f34c198def89 1232-1237
+  s_ca3c8569d7bcff::t_3347cb173c0ce2 1239-1241,1243-1245
+  s_ca3c8569d7bcff::t_1af4c40960c858 1247-1249,1251-1253
+  s_ca3c8569d7bcff::t_2dd38279833416 1255-1257,1263-1265
+  s_ca3c8569d7bcff::t_913d0f2ff04808 1267-1269,1278-1280
+  s_ca3c8569d7bcff::t_55005eb10917ed 1282-1284
+  s_ca3c8569d7bcff::t_e112a050c2b6a9 1286-1288,1293-1295
+  s_ca3c8569d7bcff::t_f134e9d0c40261 1297-1301
+  s_ca3c8569d7bcff::t_5e34a07a2f727a 1303-1305,1311-1313
+  s_ca3c8569d7bcff::t_c2645ec0d1a88a 1315-1319
+  s_ca3c8569d7bcff::t_0ece81a580b82e 1321-1326
+  s_ca3c8569d7bcff::t_9484f0742858a7 1328-1330,1339-1341
+  s_ca3c8569d7bcff::t_4c591c87f5d69e 1343-1345
+  s_ca3c8569d7bcff::t_5b4ee743ee74fb 1347-1349,1352-1354
+  s_ca3c8569d7bcff::t_63686bba474f26 1356-1358,1360-1362
+  s_ca3c8569d7bcff::t_04d922907bb1c9 1364-1366,1368-1370
+  s_ca3c8569d7bcff::t_1a343ca43d4536 1372-1374,1376-1378
+  s_ca3c8569d7bcff::t_9e212e478c98bd 1380-1382,1386-1388
+  s_ca3c8569d7bcff::t_aa3a8ec3a2b387 1390-1392
+  s_ca3c8569d7bcff::t_46f3868695c3af 1394-1396,1403-1405
+  s_ca3c8569d7bcff::t_cceb5f38d1d2ee 1407-1411
+  s_ca3c8569d7bcff::t_8c49517e5283b4 1413-1417
+  s_ca3c8569d7bcff::t_58c03360faf2a6 1419-1421,1423-1425
+  s_ca3c8569d7bcff::t_dfec955b37f694 1427-1429
+  s_ca3c8569d7bcff::t_a9d746893e40f9 1431-1433
+  s_ca3c8569d7bcff::t_a95e00c1da8098 1435-1437,1440-1442
+  s_ca3c8569d7bcff::t_08d30b14219952 1444-1446
+  s_ca3c8569d7bcff::t_35f161cf4adf61 1448-1453
+  s_ca3c8569d7bcff::t_b0cb39c38ba2c8 1455-1459
+  s_ca3c8569d7bcff::t_96e14c29f53731 1461-1463,1466-1468
+  s_ca3c8569d7bcff::t_94de16d22a54eb 1470-1474
+  s_ca3c8569d7bcff::t_0f4cdbf992f3f7 1476-1478,1484-1486
+  s_ca3c8569d7bcff::t_54521345d3b2e9 1488-1492
+  s_ca3c8569d7bcff::t_13e544273b63dc 1494-1498
+  s_ca3c8569d7bcff::t_e8308078a3f76f 1500-1503
+  s_ca3c8569d7bcff::t_ce2ab652f72987 1505-1507
+  s_ca3c8569d7bcff::t_3572c47e54bab6 1509-1514
+  s_ca3c8569d7bcff::t_14fe0a21c89aab 1516-1521
+  s_ca3c8569d7bcff::t_a101c4c575aa0e 1523-1527
+  s_ca3c8569d7bcff::t_32ff1d3ed82595 1529-1533
+  s_ca3c8569d7bcff::t_5fbed898661bb9 1535-1537,1544-1546
+  s_ca3c8569d7bcff::t_c5d63d885ecf28 1548-1550,1554-1556
+  s_ca3c8569d7bcff::t_24dc162a38bcf1 1558-1562
+  s_ca3c8569d7bcff::t_343b68246b31ab 1564-1569
+  s_ca3c8569d7bcff::t_591a61738f2c99 1571-1575
+  s_ca3c8569d7bcff::t_a9e972fdd729e8 1577-1579,1585-1587
+  s_ca3c8569d7bcff::t_92edcdf84fbc34 1589-1591
+  s_ca3c8569d7bcff::t_f733d00302baed 1593-1595
+  s_ca3c8569d7bcff::t_9db88c83ae940c 1597-1601
+  s_ca3c8569d7bcff::t_7a3a55c4e23da4 1603-1605
+  s_ca3c8569d7bcff::t_5946b790a0d0af 1607-1612
+  s_ca3c8569d7bcff::t_516155ddca173f 1614-1619
+  s_ca3c8569d7bcff::t_77969b012f8b0e 1621-1623
+  s_ca3c8569d7bcff::t_fbfcb5f6bc18a8 1625-1629
+  s_ca3c8569d7bcff::t_a0ef1cc9d5db4d 1631-1633
+  s_ca3c8569d7bcff::t_af5a14483af17e 1635-1639
+  s_ca3c8569d7bcff::t_9c5deff8b7ec75 1641-1643,1648-1650
+  s_ca3c8569d7bcff::t_6da77cfed9a0dc 1652-1657
+  s_ca3c8569d7bcff::t_c9889f687f482e 1659-1661,1664-1666
+  s_ca3c8569d7bcff::t_b8064c6b255088 1668-1670
+  s_ca3c8569d7bcff::t_11e3252fe91e39 1672-1674,1676-1678
+  s_ca3c8569d7bcff::t_cace00424e3544 1680-1682,1692-1694
+  s_ca3c8569d7bcff::t_af108618f47794 1696-1698
+  s_ca3c8569d7bcff::t_98407fd377cfac 1700-1704
+  s_ca3c8569d7bcff::t_43bac18e446d1c 1706-1708,1736-1738
+  s_ca3c8569d7bcff::t_e7f1334641e82b 1740-1742,1838-1840
+  s_ca3c8569d7bcff::t_9b9526b3a8ac4e 1842-1844,1846-1848
+examples/config.py
+  s_ca3c8569d7bcff::t_14f5da75d6f81e 1,3,5
+examples/README.md
+  s_ca3c8569d7bcff::t_ca36f2a20d853f 1-4,6-12,14-25,27-28,30-38,40-62
+  s_ca3c8569d7bcff::t_8958dad00dfcc4 5
+  s_ca3c8569d7bcff::t_3ccb9cd52e61a8 13
+  s_ca3c8569d7bcff::t_ec7ac20db57623 26
+  s_ca3c8569d7bcff::t_50758fe886f62b 29
+  s_ca3c8569d7bcff::t_17876f2ac681a5 39
+  s_ca3c8569d7bcff::t_ce5520f64b38f9 63-65
+templates/pages/legal-base.html
+  s_ca3c8569d7bcff::t_1d31d9e8133169 1-5,7,11-14
+  s_ca3c8569d7bcff::t_2838d9625ff439 6
+  s_ca3c8569d7bcff::t_5b6071cd05f352 8-10
+templates/pages/terms.html
+  s_ca3c8569d7bcff::t_1d31d9e8133169 1,4-11,14
+  s_ca3c8569d7bcff::t_5f94b594696189 2-3
+  s_ca3c8569d7bcff::t_2b36941cd4080c 12-13
+templates/pages/consent.html
+  s_ca3c8569d7bcff::t_3799def22fde22 13,23-25
+  s_ca3c8569d7bcff::t_77e897dc38c248 10-12
+  s_ca3c8569d7bcff::t_ca54dae32bc85f 14-16,20-22
+  s_ca3c8569d7bcff::t_82ed7f858f9e82 26-28
+examples/demo/static/playground.svg
+  s_ca3c8569d7bcff::t_350166baab7ec4 1-9
+examples/demo/config.py
+  s_ca3c8569d7bcff::t_f3cce065390ce6 1-2,4-8,10-11,13-20,23,26-30
+  s_ca3c8569d7bcff::t_b2d4e2c83a2433 21-22,24-25
+  s_ca3c8569d7bcff::t_7021617d3a06a6 3
+  s_ca3c8569d7bcff::t_22c254602d0287 9
+  s_ca3c8569d7bcff::t_6cc0e3367ba366 12
+README.md
+  s_ca3c8569d7bcff::t_428db7b1c769c1 108,111,113,116-118,123-124,126-128,130-132
+  s_ca3c8569d7bcff::t_e8d6e0798567c5 109
+  s_ca3c8569d7bcff::t_c8b6f4cbbae15d 119
+  s_ca3c8569d7bcff::t_2fa5062fb0e2ed 122
+templates/pages/ui-icons.html
+  s_ca3c8569d7bcff::t_ec4520279eb26f 18
+  s_ca3c8569d7bcff::t_de3793ff81a8aa 1-15,20-23
+  s_ca3c8569d7bcff::t_86d59ea744b930 16-17,19
+fastid/auth/grants.py
+  s_ca3c8569d7bcff::t_e2137cac364eee 2-6,22-23,167-168,171,177-181,224-227,233-236,242-245,248-253,278-290,296,299-303,305-306,318-324,327-333,348-350
+  s_ca3c8569d7bcff::t_9aae02cbdc36f7 169,184-186,188-194
+  s_ca3c8569d7bcff::t_94386fc285dd00 304,325-326
+static/apps/playground.svg
+  s_ca3c8569d7bcff::t_350166baab7ec4 1-9
+examples/demo/app.py
+  s_ca3c8569d7bcff::t_b2d4e2c83a2433 149-150
+  s_ca3c8569d7bcff::t_f82510291e480f 2-3,5-24,28-30,46-64,66-78,80-86,88-128,133,135-144,147-148,151-181,183-188,190-195,198-201,203-210,212,214-221,223-224,228-246,249-262,264-278
+  s_ca3c8569d7bcff::t_2f99aaf53fd42a 1
+  s_ca3c8569d7bcff::t_91f91e290035c2 4
+  s_ca3c8569d7bcff::t_99bd6575aa132f 25-27
+  s_ca3c8569d7bcff::t_9de4ea368184ea 31-33,43-45
+  s_ca3c8569d7bcff::t_bec1233cac2497 65
+  s_ca3c8569d7bcff::t_edc4dea6cb43cb 79
+  s_ca3c8569d7bcff::t_ad0f6fe6c7aac1 87
+  s_ca3c8569d7bcff::t_a2b02d868d9a05 129-132
+  s_ca3c8569d7bcff::t_37176b91bd7cf5 134
+  s_ca3c8569d7bcff::t_fd4e8a14fae311 145-146
+  s_ca3c8569d7bcff::t_22b505fc12f0b1 182
+  s_ca3c8569d7bcff::t_095e7c0ce4ad33 189
+  s_ca3c8569d7bcff::t_882d927dd954ff 196-197
+  s_ca3c8569d7bcff::t_8b34f771ba5249 202
+  s_ca3c8569d7bcff::t_fedf3fd5f9ffa4 211
+  s_ca3c8569d7bcff::t_957f35f05c3f6d 213
+  s_ca3c8569d7bcff::t_89c9b50331e2de 222
+  s_ca3c8569d7bcff::t_03eeb3ec0926ca 225-227
+  s_ca3c8569d7bcff::t_c851890e8023e1 247-248
+  s_ca3c8569d7bcff::t_bd25632ef344fa 263
+templates/pages/register.html
+  s_ca3c8569d7bcff::t_1d31d9e8133169 57
+  s_ca3c8569d7bcff::t_6df4fd4dd97d92 58
+examples/basic/fastlink_client.py
+  s_ca3c8569d7bcff::t_428db7b1c769c1 1
+  s_ca3c8569d7bcff::t_14f5da75d6f81e 15
+  s_ca3c8569d7bcff::t_f3cce065390ce6 3,10-14,16-17,20-33,41,51-53
+  s_ca3c8569d7bcff::t_db17c396287b71 2,4-9,18-19,34-40,42-50,54-64
+examples/basic/__init__.py
+  s_ca3c8569d7bcff::t_057706cfe152d0 1
+examples/demo/static/fonts/inter.css
+  s_ca3c8569d7bcff::t_1fe61224fe17e2 1-63
+fastid/admin/views/settings.py
+  s_ca3c8569d7bcff::t_e8d7b79feb3e44 9,24,35-36
+fastid/apps/models.py
+  s_ca3c8569d7bcff::t_6a7c535d3a8d0b 14-19
+fastid/apps/schemas.py
+  s_ca3c8569d7bcff::t_46e5bde72ff68e 2-4,11-29,58
+fastid/auth/models.py
+  s_ca3c8569d7bcff::t_4cfcdf491208cb 6,32-37
+fastid/frontend/dependencies.py
+  s_ca3c8569d7bcff::t_9be6876dafa4e4 22,27,30-32
+fastid/oauth/router.py
+  s_ca3c8569d7bcff::t_16d27b146a48d7 63,85,102
+fastid/profile/router.py
+  s_ca3c8569d7bcff::t_2b510e715d90f9 13,20
+migrations/versions/2026_12_05_1600-c714af92d603_add_app_branding.py
+  s_ca3c8569d7bcff::t_52e4622fbac1f2 1-29
+migrations/versions/2026_12_05_1700-d83be107f9a2_add_user_avatar.py
+  s_ca3c8569d7bcff::t_4608b9a11caf33 1-21
+pyproject.toml
+  s_ca3c8569d7bcff::t_059b17314cffb3 35
+static/fonts/inter.css
+  s_ca3c8569d7bcff::t_fe8a4f06b179e0 1-63
+tests/api/apps/test_branding.py
+  s_ca3c8569d7bcff::t_35fa4867e6fac3 1-38
+tests/api/auth/test_callback_authorization_code_grant.py
+  s_ca3c8569d7bcff::t_5437b5fcdc4051 18
+tests/api/auth/test_legal_pages.py
+  s_ca3c8569d7bcff::t_c010817876cc30 1-21
+tests/api/profile/test_avatar.py
+  s_ca3c8569d7bcff::t_c59faf50a2c007 1-110
+uv.lock
+  s_ac81191cbb5152::t_d6c398d65b1529 1-3
+examples/demo/static/fonts/Inter-LICENSE.txt
+  s_ca3c8569d7bcff::t_5a5107c7f7b338 1-92
+poetry.lock
+  s_ca3c8569d7bcff::t_1d3204e928d192 1,1290,1311,1318,1547,3092-3192,3583,5252
+static/fonts/Inter-LICENSE.txt
+  s_ca3c8569d7bcff::t_b5ef3c0a7abce0 1-92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "3999c49b4572207f79a8ee1807a3f3e4b849b483",
+  "prompts": {},
+  "sessions": {
+    "s_5043ed613751b8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25029-0144-7b22-9e72-185995f9c7f0",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ivan Stasevich <github@evsoft.dev>"
+    },
+    "s_ac81191cbb5152": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a20e59-05dd-75a0-8caf-22b97e5106f6",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ivan Stasevich <github@evsoft.dev>"
+    },
+    "s_ca3c8569d7bcff": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a245fd-150f-77f1-ba82-ca6fd67d9583",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
