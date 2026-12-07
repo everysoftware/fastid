@@ -2,7 +2,7 @@
 
 set -e
 
-poetry run alembic upgrade head
+uv run --locked --no-sync alembic upgrade head
 
 APP=${FASTID_UVICORN_APP:-fastid.core.app:core_app}
 HOST=${FASTID_UVICORN_HOST:-0.0.0.0}
@@ -21,4 +21,4 @@ else
     RELOAD=""
 fi
 
-exec poetry run uvicorn "$APP" --host "$HOST" --port "$PORT" $RELOAD "$@"
+exec uv run --locked --no-sync uvicorn "$APP" --host "$HOST" --port "$PORT" $RELOAD "$@"

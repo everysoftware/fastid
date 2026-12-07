@@ -1,6 +1,6 @@
 # Releases and upgrades
 
-FastID releases are versioned distributions of the service and optional OAuth Playground. Install a release with its Compose bundle; a running server does not need a source checkout, Poetry or a local image build.
+FastID releases are versioned distributions of the service and optional OAuth Playground. Install a release with its Compose bundle; a running server does not need a source checkout, uv or a local image build.
 
 [Browse GitHub Releases](https://github.com/everysoftware/fastid/releases){ .md-button .md-button--primary }
 [Install with Compose](tutorial/setup.md){ .md-button }

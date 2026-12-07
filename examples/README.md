@@ -6,7 +6,7 @@
 | `basic/httpx_client.py` | Короткий пример Authorization Code + PKCE через HTTPX | `.venv/bin/uvicorn examples.basic.httpx_client:app --port 8000` |
 | `basic/fastlink_client.py` | Интеграция через библиотеку FastLink | `.venv/bin/uvicorn examples.basic.fastlink_client:app --port 8000` |
 
-Примеры запускаются по одному: они используют один порт и callback. Старые `examples/httpx.py`, `examples/fastlink.py` и `examples/config.py` оставлены как совместимые точки входа. Установка зависимостей - штатная для репозитория, `poetry install` (FastLink входит в dev-группу).
+Примеры запускаются по одному: они используют один порт и callback. Старые `examples/httpx.py`, `examples/fastlink.py` и `examples/config.py` оставлены как совместимые точки входа. Установка зависимостей - штатная для репозитория, `uv sync --locked` (FastLink входит в dev-группу).
 
 ## Интерактивное демо
 

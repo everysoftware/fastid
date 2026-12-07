@@ -1,4 +1,5 @@
-PYTHON ?= $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
+UV ?= uv
+RUN = $(UV) run --locked
 
 .PHONY: certs
 certs:
@@ -41,14 +42,14 @@ up-prod-obs:
 
 .PHONY: test
 test:
-	pytest . -x -s -v --ff -m 'not slow'
+	$(RUN) pytest . -x -s -v --ff -m 'not slow'
 
 .PHONY: testcov
 testcov:
-	coverage run -m pytest -x --ff -m 'not slow'
-	coverage combine
-	coverage report --show-missing --skip-covered --sort=cover --precision=2
-	coverage html
+	$(RUN) coverage run -m pytest -x --ff -m 'not slow'
+	$(RUN) coverage combine
+	$(RUN) coverage report --show-missing --skip-covered --sort=cover --precision=2
+	$(RUN) coverage html
 	rm .coverage*
 
 .PHONY: stop
@@ -66,45 +67,45 @@ restart:
 .PHONY: lint
 lint:
 	@echo "Running ruff linter (isort, flake, pyupgrade, etc. replacement)..."
-	ruff check . --fix
+	$(RUN) ruff check . --fix
 	@echo "Running ruff formatter (black replacement)..."
-	ruff format .
+	$(RUN) ruff format .
 	@echo "Running codespell to find typos..."
-	codespell .
+	$(RUN) codespell .
 
 .PHONY: lint-check
 lint-check:
-	$(PYTHON) -m ruff check .
-	$(PYTHON) -m ruff format --check .
+	$(RUN) ruff check .
+	$(RUN) ruff format --check .
 
 .PHONY: static
 static:
 	@echo "Running mypy..."
-	$(PYTHON) -m mypy .
+	$(RUN) mypy .
 
 .PHONY: check
 check:
-	pre-commit run
+	$(RUN) pre-commit run
 
 .PHONY: check-all
 check-all:
-	pre-commit run --all-files
+	$(RUN) pre-commit run --all-files
 
 .PHONY: generate
 generate: deps
-	alembic revision -m "$(NAME)" --autogenerate
-	alembic upgrade head
-	alembic downgrade -1
-	alembic upgrade head
-	alembic downgrade -1
+	$(RUN) alembic revision -m "$(NAME)" --autogenerate
+	$(RUN) alembic upgrade head
+	$(RUN) alembic downgrade -1
+	$(RUN) alembic upgrade head
+	$(RUN) alembic downgrade -1
 
 PHONY: upgrade
 upgrade: deps
-	alembic upgrade head
+	$(RUN) alembic upgrade head
 
 PHONY: downgrade
 downgrade: deps
-	alembic downgrade -1
+	$(RUN) alembic downgrade -1
 
 # Windows only
 PHONY: kill

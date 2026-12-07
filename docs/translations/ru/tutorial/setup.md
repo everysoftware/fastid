@@ -63,10 +63,10 @@ docker compose -f compose.yml -f compose-dev.yml up -d --build --wait
 
 ## Запуск Python из исходников
 
-Используйте Python 3.12+ и Poetry. Создайте ключи и `.env`, как описано выше, запустите зависимости и настройте локальный процесс на опубликованные порты:
+Используйте Python 3.12+ и uv. Создайте ключи и `.env`, как описано выше, запустите зависимости и настройте локальный процесс на опубликованные порты:
 
 ```bash
-poetry install
+uv sync --locked
 docker compose -f compose.yml -f compose-dev.yml up -d postgres redis mailpit --wait
 ```
 
@@ -82,8 +82,8 @@ FASTID_PUBLIC_URL=http://localhost:8012
 ```
 
 ```bash
-poetry run alembic upgrade head
-poetry run uvicorn fastid.core.app:core_app --host localhost --port 8012 --reload
+uv run --locked alembic upgrade head
+uv run --locked uvicorn fastid.core.app:core_app --host localhost --port 8012 --reload
 ```
 
 Запускайте из корня репозитория, чтобы относительные пути ключей, шаблонов и ресурсов разрешались правильно. Не запускайте одновременно приложение Compose на порту 8012.

@@ -79,6 +79,6 @@ Published [M2M token measurements](https://fastid.evsoft.dev/performance/) inclu
 
 ## Development
 
-Python 3.12+ and Poetry are required for source development. Install dependencies with `poetry install`, then install Git hooks with `poetry run pre-commit install --hook-type pre-commit --hook-type pre-push`. Before committing or pushing, run `poetry run mypy .`, `poetry run pre-commit run --all-files` and `poetry run pytest . -m "not slow"`. Build this documentation with `poetry run mkdocs build --strict -f docs/mkdocs.yml`. See the [setup guide](https://fastid.evsoft.dev/tutorial/setup/) before running the server outside Compose.
+Python 3.12+ and [uv](https://docs.astral.sh/uv/getting-started/installation/) are required for source development. Install dependencies with `uv sync --locked`, then install Git hooks with `uv run --locked pre-commit install --hook-type pre-commit --hook-type pre-push`. Before committing or pushing, run `uv run --locked mypy .`, `uv run --locked pre-commit run --all-files` and `uv run --locked pytest . -m "not slow"`. Build this documentation with `uv run --locked --group docs mkdocs build --strict -f docs/mkdocs.yml`. See the [setup guide](https://fastid.evsoft.dev/tutorial/setup/) before running the server outside Compose.
 
 Licensed under [MIT](LICENSE).

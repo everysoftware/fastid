@@ -47,26 +47,29 @@ jobs:
         with:
           python-version: 3.12
 
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.6"
+          enable-cache: true
+
       - name: Install dependencies
         run: |
-          pip install poetry
-          poetry config virtualenvs.create false
-          poetry install
+          uv sync --locked
 
       - name: Run checks
         run: |
-          poetry run make check-all
+          uv run --locked make check-all
 
       - name: Setup test environment
         run: |
           touch .env
           docker compose -f compose.yml -f compose-dev.yml down -v --remove-orphans
           docker compose -f compose.yml -f compose-dev.yml up postgres redis -d --wait --remove-orphans
-          poetry run make certs
+          uv run --locked make certs
 
       - name: Run tests
         run: |
-          poetry run make testcov
+          uv run --locked make testcov
         env:
           FASTID_TEST_DB_URL: postgresql+asyncpg://${{ matrix.database-user }}:${{ matrix.database-password }}@${{ matrix.database-host }}:${{ matrix.database-port }}/${{ matrix.database-name }}
           FASTID_TEST_REDIS_URL: redis://${{ matrix.redis-username }}:${{ matrix.redis-password }}@${{ matrix.redis-host }}:${{ matrix.redis-port }}

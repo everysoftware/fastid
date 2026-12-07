@@ -2,9 +2,9 @@
 # See https://pre-commit.com/hooks.html for more hooks
 # Quick Start:
 #
-# pip install pre-commit
-# pre-commit install && pre-commit install -t pre-push
-# pre-commit run --all-files
+# uv sync --locked
+# uv run --locked pre-commit install --hook-type pre-commit --hook-type pre-push
+# uv run --locked pre-commit run --all-files
 #
 
 default_stages: [pre-commit, pre-merge-commit]

@@ -21,7 +21,7 @@ def validate_version(tag: str, package_version: str) -> str:
     if match is None:
         msg = "Ожидается SemVer-тег vX.Y.Z или vX.Y.Z-prerelease"
         raise ValueError(msg)
-    # Poetry records the base version; prereleases are distribution channels of it.
+    # The project metadata records the base version; prereleases are distribution channels of it.
     if ".".join(match.group(1, 2, 3)) != package_version:
         msg = "Версии тега и pyproject.toml должны совпадать"
         raise ValueError(msg)
@@ -30,7 +30,7 @@ def validate_version(tag: str, package_version: str) -> str:
 
 def build_bundle(tag: str, revision: str, app_digest: str, demo_digest: str, output: Path) -> None:
     root = Path(__file__).resolve().parent.parent
-    package = tomllib.loads((root / "pyproject.toml").read_text())["tool"]["poetry"]["version"]
+    package = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
     version = validate_version(tag, package)
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
         msg = "Нужен полный SHA коммита"
@@ -68,7 +68,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path("dist/release"))
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
-    package = tomllib.loads((root / "pyproject.toml").read_text())["tool"]["poetry"]["version"]
+    package = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
     version = validate_version(args.tag, package)
     if args.revision:
         build_bundle(args.tag, args.revision, args.app_digest, args.demo_digest, args.output)
