@@ -1,0 +1,26 @@
+README.md
+  h_529fe6ff27bd38 28,32-33,36,40
+docs/docs/releases.md
+  h_529fe6ff27bd38 10,14-17,21,39,42-43,50,52-55
+docs/docs/tutorial/setup.md
+  h_529fe6ff27bd38 5,9,11,14-15,45
+docs/translations/ru/releases.md
+  h_529fe6ff27bd38 10,14-17,21,39,42-43,50,52-55
+docs/translations/ru/tutorial/setup.md
+  h_529fe6ff27bd38 5,9,11,14-15,45
+packaging/install.sh
+  h_529fe6ff27bd38 3,5-10,13,16-17,37
+tests/packaging/test_release.py
+  h_529fe6ff27bd38 6,8,85-149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6257a1c5393838aa48f6dff5af53f868d4312dec",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
