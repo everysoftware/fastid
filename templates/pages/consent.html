@@ -1,57 +1,102 @@
 {% extends "base.html" %}
+{% from "account-avatar.html" import avatar with context %}
 {% from "ui-icons.html" import icon %}
 {% block body_class %}consent-page scenic-page{% endblock %}
 {% block title %}{{ _("Review access") }} | {{ app_title }}{% endblock %}
 
 {% block main %}
 <main class="consent-shell">
-    <section class="consent-card" aria-labelledby="consent-title">
-        <form method="post" action="{{ request.url.path }}">
+    <section class="consent-pass" aria-labelledby="consent-title">
+        <form method="post" action="{{ request.url.path }}" class="consent-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <div class="consent-layout">
-                <div>
-                    <div class="consent-mark"><img src="{{ app.logo_url or favicon_url }}" alt="{{ app.name }}" referrerpolicy="no-referrer"></div>
-                    <p class="text-muted mb-2">{{ _("Sign in with %(title)s", title=app_title) }}</p>
-                    <h1 class="consent-heading" id="consent-title">{{ _("%(name)s wants access to your account", name=app.name) }}</h1>
-                    {% if app.description %}<p class="small text-muted">{{ _(app.description) }}</p>{% endif %}
-                    <div class="consent-account">{{ icon("user", 14) }}<span>{{ user.email or user.display_name }}</span></div>
-                    <p class="small text-muted consent-destination">{{ _("You will return to") }} <strong>{{ redirect_host }}</strong></p>
-                    <p class="small text-muted">{{ _("Only continue if you trust this application. Your %(title)s password will not be shared.", title=app_title) }}</p>
-                    <p class="consent-note">{{ _("By choosing Allow access, you grant the selected permissions. Deny returns you to the application without granting access.") }}</p>
-            <nav class="app-policy-links" aria-label="{{ _('Application information') }}">
-                {% for url, label in [(app.homepage_url, _('Website')), (app.privacy_policy_url, _('Privacy policy')), (app.terms_of_service_url, _('Terms of service'))] %}
-                    {% if url %}<a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }} ↗</a>{% endif %}
-                {% endfor %}
-            </nav>
+
+            <header class="consent-pass-head">
+                <div class="consent-bridge" aria-hidden="true">
+                    <div class="consent-node consent-node-user">
+                        {{ avatar(user) }}
+                    </div>
+                    <div class="consent-link-track">
+                        <span class="consent-link-line"></span>
+                        <span class="consent-link-badge">{{ icon("arrow", 14) }}</span>
+                        <span class="consent-link-line"></span>
+                    </div>
+                    <div class="consent-node consent-node-app">
+                        <img src="{{ app.logo_url or favicon_url }}" alt="" referrerpolicy="no-referrer">
+                    </div>
                 </div>
-                <div>
-                    <h2 class="h5">{{ _("Choose what to share") }}</h2>
-                    <p class="small text-muted">{{ _("Optional permissions are off by default. You can continue without selecting them.") }}</p>
+
+                {% if redirect_host %}
+                <div class="consent-origin">
+                    {{ icon("lock", 12) }}
+                    <span>{{ redirect_host }}</span>
+                </div>
+                {% endif %}
+
+                <h1 class="consent-heading" id="consent-title">{{ app.name }}</h1>
+                <p class="consent-subtitle">
+                    {% if app.description %}{{ _(app.description) }}{% else %}{{ _("wants to sign you in with %(title)s", title=app_title) }}{% endif %}
+                </p>
+
+                {% if app.homepage_url or app.privacy_policy_url or app.terms_of_service_url %}
+                <nav class="consent-links" aria-label="{{ _('Application information') }}">
+                    {% for url, label in [(app.homepage_url, _('Website')), (app.privacy_policy_url, _('Privacy policy')), (app.terms_of_service_url, _('Terms of service'))] if url %}
+                        <a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ label }}</a>{% if not loop.last %}<span class="consent-dot" aria-hidden="true">&middot;</span>{% endif %}
+                    {% endfor %}
+                </nav>
+                {% endif %}
+            </header>
+
+            <div class="consent-seam" aria-hidden="true"></div>
+
+            <div class="consent-body">
+                <div class="consent-bar">
+                    <span class="consent-bar-label">{{ _("Shared with app") }}</span>
+                    <span class="consent-bar-account" title="{{ user.email or user.display_name }}">{{ user.email or user.display_name }}</span>
+                </div>
+
+                <div class="consent-manifest" role="group" aria-label="{{ _('Permissions') }}">
                     {% if 'openid' in consent.scopes %}
-                    <div class="consent-permission">
-                        <span class="permission-symbol">{{ icon("id", 20) }}</span>
-                        <div class="permission-copy"><strong>{{ _("Identify you with %(title)s", title=app_title) }}</strong><span class="consent-detail">{{ _("Share your unique account identifier to sign you in. Included when you allow access.") }}</span></div>
-                        <span class="permission-included" title="{{ _('Included when you allow access') }}">{{ icon("check", 16) }}<span class="visually-hidden">{{ _("Included") }}</span></span>
+                    <div class="consent-item consent-item-locked">
+                        <div class="consent-item-copy">
+                            <span class="consent-item-title">{{ _("Account ID") }}</span>
+                            <span class="consent-item-value">{{ _("Unique %(title)s sign-in identifier", title=app_title) }}</span>
+                        </div>
+                        <span class="consent-tag consent-tag-required">{{ _("Required") }}</span>
                     </div>
                     {% endif %}
-                    {% for scope, icon_name, title, detail in [
-                        ('email', 'mail', _('Share your email address'), _('Allow the application to read your email address and its verification status.')),
-                        ('name', 'user', _('Share your name'), _('Allow the application to read your first name, last name and display name.')),
-                        ('offline_access', 'clock', _('Stay connected when you are away'), _('Allow the application to renew its access after this session, without asking you to sign in again.'))
+
+                    {% set scope_items = [
+                        ('email', _('Email address'), user.email or _('Your email address and verification status'), true, false),
+                        ('name', _('Full name'), user.display_name or _('Your first, last and display name'), true, false),
+                        ('offline_access', _('Stay signed in'), _('Renew access automatically between sessions'), false, true),
                     ] %}
+                    {% for scope, title, preview, default_checked, is_extended in scope_items %}
                     {% if scope in consent.scopes %}
-                    <div class="consent-permission">
-                        <label for="permission-{{ scope }}" class="permission-label"><span class="permission-symbol">{{ icon(icon_name, 20) }}</span><span class="permission-copy"><strong>{{ title }}</strong><span class="consent-detail">{{ detail }}</span></span></label>
-                        <input type="checkbox" name="scopes" value="{{ scope }}" id="permission-{{ scope }}">
-                    </div>
+                    <label for="permission-{{ scope }}" class="consent-item consent-item-toggle{% if is_extended %} consent-item-extended{% endif %}">
+                        <span class="consent-item-copy">
+                            <span class="consent-item-head">
+                                <span class="consent-item-title">{{ title }}</span>
+                                {% if is_extended %}<span class="consent-tag consent-tag-optional">{{ _("Optional") }}</span>{% endif %}
+                            </span>
+                            <span class="consent-item-value{% if not is_extended and ((scope == 'email' and user.email) or (scope == 'name' and user.display_name)) %} consent-item-data{% endif %}">{{ preview }}</span>
+                        </span>
+                        <span class="consent-switch">
+                            <input type="checkbox" name="scopes" value="{{ scope }}" id="permission-{{ scope }}"{% if default_checked %} checked{% endif %}>
+                            <span class="consent-switch-track" aria-hidden="true"></span>
+                        </span>
+                    </label>
                     {% endif %}
                     {% endfor %}
                 </div>
             </div>
-            <div class="consent-actions">
-                <button class="btn btn-outline-primary" type="submit" name="decision" value="deny">{{ icon("close", 16) }} {{ _("Deny") }}</button>
-                <button class="btn btn-primary" type="submit" name="decision" value="approve">{{ icon("check", 16) }} {{ _("Allow access") }}</button>
-            </div>
+
+            <footer class="consent-dock">
+                <div class="consent-actions">
+                    <button class="btn consent-btn-deny" type="submit" name="decision" value="deny">{{ _("Deny") }}</button>
+                    <button class="btn consent-btn-allow" type="submit" name="decision" value="approve">{{ _("Allow access") }} {{ icon("arrow", 15) }}</button>
+                </div>
+                <p class="consent-guarantee">{{ icon("shield", 13) }}<span>{{ _("Your %(title)s password is never shared.", title=app_title) }}</span></p>
+            </footer>
         </form>
     </section>
 </main>
