@@ -200,7 +200,7 @@
             <select id="tok-user" name="user_id" class="form-select" required>
               {% for u in users %}
               <option value="{{ u.id }}" {% if selected_user and selected_user.id == u.id %}selected{% endif %}>
-                {{ u.display_name }} — {{ u.email or u.id }}{% if u.is_superuser %} [Admin]{% endif %}{% if not u.is_active %} [Inactive]{% endif %}
+                {{ u.display_name }} - {{ u.email or u.id }}{% if u.is_superuser %} [Admin]{% endif %}{% if not u.is_active %} [Inactive]{% endif %}
               </option>
               {% endfor %}
             </select>
@@ -304,7 +304,7 @@
           <span class="fid-kicker">{{ _("HOW IT WORKS") }}</span>
           <h4 class="mt-1 mb-2">{{ _("Real FastID Signatures") }}</h4>
           <p class="text-muted mb-2">{{ _("Tokens are signed with FastID's live keys and issuer URL, so they work immediately against") }} <code>{{ _("/api/v1/userinfo") }}</code> {{ _("and other endpoints.") }}</p>
-          <p class="text-muted mb-0">{{ _("Treat issued tokens as sensitive credentials — they are never logged or persisted in the database.") }}</p>
+          <p class="text-muted mb-0">{{ _("Treat issued tokens as sensitive credentials - they are never logged or persisted in the database.") }}</p>
         </div>
       </section>
       {% endif %}
@@ -331,7 +331,7 @@
             <select id="imp-user" name="user_id" class="form-select" required>
               {% for u in users %}
               <option value="{{ u.id }}" {% if selected_user and selected_user.id == u.id %}selected{% endif %}>
-                {{ u.display_name }} — {{ u.email or u.id }}{% if u.is_superuser %} [Admin]{% endif %}{% if not u.is_active %} [Inactive]{% endif %}
+                {{ u.display_name }} - {{ u.email or u.id }}{% if u.is_superuser %} [Admin]{% endif %}{% if not u.is_active %} [Inactive]{% endif %}
               </option>
               {% endfor %}
             </select>

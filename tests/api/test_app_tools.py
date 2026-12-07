@@ -205,6 +205,9 @@ async def test_app_tools_active_navigation_and_localized_errors(
     assert heading in page.text
     assert page.headers["content-language"] == locale
     assert 'aria-current="page"' in page.text
+    assert "—" not in page.text
+    assert "data-add-redirect-label=" in page.text
+    assert "data-remove-redirect-label=" in page.text
 
     rejected = await admin_client.post(
         f"/admin/app-tools?tab={tab}&lang={locale}", data={"action": tab, "csrf_token": "wrong"}
@@ -214,3 +217,49 @@ async def test_app_tools_active_navigation_and_localized_errors(
     assert rejected.headers["cache-control"] == "no-store"
     if locale == "ru":
         assert "Session CSRF token expired" not in rejected.text
+
+
+@pytest.mark.parametrize(
+    ("name", "slug"),
+    [("Мой тестовый сервис", "moy-testovyy-servis"), ("Café & Identity", "cafe-identity"), ("🔑", "app")],
+)
+@pytest.mark.parametrize("slug_source", ["server", "browser"])
+async def test_app_tools_generate_unique_slugs(
+    admin_client: AsyncClient,
+    session_factory: async_sessionmaker[AsyncSession],
+    name: str,
+    slug: str,
+    slug_source: str,
+) -> None:
+    await _login_admin(admin_client)
+    csrf = _extract_csrf((await admin_client.get("/admin/app-tools")).text)
+    browser_generated = slug_source == "browser"
+    form = {
+        "action": "register",
+        "csrf_token": csrf,
+        "name": name,
+        "slug": slug if browser_generated else "",
+        "auto_slug": "on" if browser_generated else "",
+        "is_active": "on",
+    }
+    for _ in range(2):
+        response = await admin_client.post("/admin/app-tools", data=form)
+        assert "OAuth application registered" in response.text
+    async with session_factory() as session:
+        slugs = set((await session.execute(select(App.slug).where(App.name == name))).scalars())
+    assert slugs == {slug, f"{slug}-2"}
+
+
+async def test_app_tools_preserve_manual_slug_and_reject_duplicate(
+    admin_client: AsyncClient, session_factory: async_sessionmaker[AsyncSession]
+) -> None:
+    await _login_admin(admin_client)
+    csrf = _extract_csrf((await admin_client.get("/admin/app-tools")).text)
+    form = {"action": "register", "csrf_token": csrf, "name": "My app", "slug": "custom.slug"}
+    response = await admin_client.post("/admin/app-tools", data=form)
+    assert "OAuth application registered" in response.text
+    duplicate = await admin_client.post("/admin/app-tools", data=form)
+    assert "already exists" in duplicate.text
+    async with session_factory() as session:
+        slugs = list((await session.execute(select(App.slug).where(App.name == "My app"))).scalars())
+    assert slugs == ["custom.slug"]

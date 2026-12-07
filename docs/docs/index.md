@@ -4,10 +4,10 @@
 
 FastID is a self-hosted authentication service with OAuth login, account management and an administration workspace. It combines a FastAPI API with server-rendered account pages, PostgreSQL persistence and Redis-backed temporary state.
 
-[Open FastID](https://fastid.evsoft.dev){ .md-button .md-button--primary }
+[Open FastID](https://fastid-demo.evsoft.dev){ .md-button .md-button--primary }
 [Run locally](tutorial/setup.md){ .md-button }
 [Connect an application](tutorial/get_started.md){ .md-button }
-[OAuth demo](https://fastid-demo.evsoft.dev){ .md-button }
+[OAuth demo](https://fastid-playground.evsoft.dev){ .md-button }
 
 ![FastID sign in](img/screenshots/login.png)
 

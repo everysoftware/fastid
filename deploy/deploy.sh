@@ -18,12 +18,23 @@ fi
 backup="/opt/fastid/backups/$(date -u +%Y%m%dT%H%M%SZ)-$sha"
 mkdir -p "$backup"
 cp compose.yaml "$backup/compose.yaml"
+cp /etc/nginx/sites-available/fastid "$backup/nginx.conf"
+if [[ -L docs-site ]]; then readlink docs-site > "$backup/docs-site-target"; fi
 for file in .env .env.demo .release.env; do
     if [[ -f "$file" ]]; then cp "$file" "$backup/$file"; fi
 done
 docker inspect --format '{{.Image}}' fastid-fastid-app-1 > "$backup/previous-image" 2>/dev/null || true
 docker build --target prod -f "$source_dir/docker/Dockerfile" -t "fastid-local:$sha" "$source_dir"
 docker build --target demo -f "$source_dir/docker/Dockerfile" -t "fastid-demo-local:$sha" "$source_dir"
+docker build -f "$source_dir/deploy/Dockerfile.docs" -t "fastid-docs-local:$sha" "$source_dir"
+docs_release="/opt/fastid/docs-releases/$sha"
+rm -rf "$docs_release"
+mkdir -p "$docs_release"
+chmod 755 /opt/fastid/docs-releases "$docs_release"
+docs_container=$(docker create "fastid-docs-local:$sha")
+docker cp "$docs_container:/site/." "$docs_release/"
+docker rm "$docs_container" > /dev/null
+chmod -R a+rX "$docs_release"
 docker exec platform-postgres-1 sh -c 'pg_dump -U "$POSTGRES_USER" -Fc fastid' > "$backup/database.dump"
 [[ -s "$backup/database.dump" ]]
 # Preserve the existing application environment and token signing keys.
@@ -39,5 +50,14 @@ compose=(docker compose --env-file .env --env-file .release.env -f compose.yaml)
 "${compose[@]}" up -d --wait --wait-timeout 180 --remove-orphans
 curl --fail --silent --output /dev/null http://127.0.0.1:8012/readiness
 curl --fail --silent --output /dev/null http://127.0.0.1:8742/
+ln -sfn "$docs_release" /opt/fastid/docs-site
+test -f /opt/fastid/docs-site/index.html
+install -m 644 "$source_dir/deploy/nginx.conf" /etc/nginx/sites-available/fastid
+ln -sfn /etc/nginx/sites-available/fastid /etc/nginx/sites-enabled/fastid
+if ! nginx -t; then
+    install -m 644 "$backup/nginx.conf" /etc/nginx/sites-available/fastid
+    exit 1
+fi
+systemctl reload nginx
 printf '%s\n' "$sha" > deployed-sha
 printf 'Deployment healthy: %s; backup: %s\n' "$sha" "$backup"

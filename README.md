@@ -6,7 +6,7 @@
 
 FastID is a self-hosted authentication service built with FastAPI, SQLAlchemy, PostgreSQL and Redis. Give your applications an OAuth login flow and your users a dedicated place to manage their identity.
 
-[Try FastID](https://fastid.evsoft.dev) · [OAuth demo](https://fastid-demo.evsoft.dev) · [Documentation](https://everysoftware.github.io/fastid/) · [Source](https://github.com/everysoftware/fastid)
+[Try FastID](https://fastid-demo.evsoft.dev) · [OAuth demo](https://fastid-playground.evsoft.dev) · [Documentation](https://fastid.evsoft.dev/) · [Source](https://github.com/everysoftware/fastid)
 
 ![FastID sign in](docs/docs/img/screenshots/login.png)
 
@@ -47,7 +47,7 @@ docker compose -f compose.yml -f compose-dev.yml up -d --build --wait
 
 Open [FastID](http://localhost:8012), the [admin panel](http://localhost:8012/admin/) and [API reference](http://localhost:8012/api/v1/docs). Use the admin credentials from `.env`. Local notification email is captured in [Mailpit](http://localhost:8025). The container applies database migrations on startup.
 
-For the published image, `docker compose up -d --wait` uses the base Compose file. See the [setup guide](https://everysoftware.github.io/fastid/tutorial/setup/) for source execution, configuration and storage details.
+For the published image, `docker compose up -d --wait` uses the base Compose file. See the [setup guide](https://fastid.evsoft.dev/tutorial/setup/) for source execution, configuration and storage details.
 
 ## Connect an application
 
@@ -78,10 +78,10 @@ Configure providers and application identity in the admin panel. Change notifica
 
 FastID serves its own `/terms` and `/privacy` pages separately from each client's documents. They are marked as drafts by default: configure the operator, contact and policy content for your installation before publishing them.
 
-Learn more: [account management](https://everysoftware.github.io/fastid/tutorial/accounts/) · [OAuth integration](https://everysoftware.github.io/fastid/tutorial/oauth/) · [configuration](https://everysoftware.github.io/fastid/tutorial/configuration/) · [security boundaries](https://everysoftware.github.io/fastid/tutorial/security/).
+Learn more: [account management](https://fastid.evsoft.dev/tutorial/accounts/) · [OAuth integration](https://fastid.evsoft.dev/tutorial/oauth/) · [configuration](https://fastid.evsoft.dev/tutorial/configuration/) · [security boundaries](https://fastid.evsoft.dev/tutorial/security/).
 
 ## Development
 
-Python 3.12+ and Poetry are required for source development. Install dependencies with `poetry install`, then install Git hooks with `poetry run pre-commit install --hook-type pre-commit --hook-type pre-push`. Before committing or pushing, run `poetry run mypy .`, `poetry run pre-commit run --all-files` and `poetry run pytest . -m "not slow"`. Build this documentation with `poetry run mkdocs build --strict -f docs/mkdocs.yml`. See the [setup guide](https://everysoftware.github.io/fastid/tutorial/setup/) before running the server outside Compose.
+Python 3.12+ and Poetry are required for source development. Install dependencies with `poetry install`, then install Git hooks with `poetry run pre-commit install --hook-type pre-commit --hook-type pre-push`. Before committing or pushing, run `poetry run mypy .`, `poetry run pre-commit run --all-files` and `poetry run pytest . -m "not slow"`. Build this documentation with `poetry run mkdocs build --strict -f docs/mkdocs.yml`. See the [setup guide](https://fastid.evsoft.dev/tutorial/setup/) before running the server outside Compose.
 
 Licensed under [MIT](LICENSE).

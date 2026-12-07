@@ -225,7 +225,7 @@ class UserToolsView(SQLAdminBaseView):
                     raw_scopes=raw_scopes,
                 )
                 if generated_token is not None:
-                    success = translate("Signed JWT token generated. Copy it now — it is not stored on the server.")
+                    success = translate("Signed JWT token generated. Copy it now - it is not stored on the server.")
 
             elif action_name == "impersonate":
                 tab = "impersonate"
@@ -424,7 +424,7 @@ class UserToolsView(SQLAdminBaseView):
         )
         header = jwt.get_unverified_header(token)
         exp_dt = claims.get("exp")
-        exp_label = exp_dt.strftime("%Y-%m-%d %H:%M:%S UTC") if isinstance(exp_dt, datetime.datetime) else "—"
+        exp_label = exp_dt.strftime("%Y-%m-%d %H:%M:%S UTC") if isinstance(exp_dt, datetime.datetime) else "-"
 
         return (
             {

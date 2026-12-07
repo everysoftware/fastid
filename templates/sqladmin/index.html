@@ -132,7 +132,7 @@
                 </div>
               </div>
             </td>
-            <td>{{ user.email or '—' }}</td>
+            <td>{{ user.email or '-' }}</td>
             <td>
               <span class="fid-badge {{ 'is-green' if user.is_active else 'is-red' }}">
                 {{ _('Active') if user.is_active else _('Inactive') }}

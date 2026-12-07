@@ -2,30 +2,42 @@ name: Docs
 
 on:
   push:
-    branches:
-      - master
+    branches: [master]
     paths:
       - docs/**
       - .github/workflows/docs.yml
+      - pyproject.toml
+      - poetry.lock
+  workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: fastid-documentation
+  cancel-in-progress: false
+
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
-          python-version: 3.12
+          python-version: '3.12'
       - uses: actions/cache@v4
         with:
-          key: ${{ github.ref }}
+          key: docs-${{ runner.os }}-${{ hashFiles('poetry.lock') }}
           path: .cache
-      - run: |
-          pip install poetry
-          poetry config virtualenvs.create false
-          poetry install --only docs
-      - working-directory: ./docs
-        run: poetry run mkdocs gh-deploy --force
+      - name: Install documentation dependencies
+        run: |
+          pip install poetry==2.2.1
+          poetry install --only docs --no-root --no-interaction
+      - name: Publish documentation and custom-domain CNAME
+        working-directory: ./docs
+        run: |
+          test "$(cat docs/CNAME)" = fastid.evsoft.dev
+          poetry run mkdocs gh-deploy --strict --force

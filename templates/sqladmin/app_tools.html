@@ -6,7 +6,7 @@
     <option value="">{{ _("Select an application") }}</option>
     {% for app in apps %}
     <option value="{{ app.id }}" {% if selected_app and selected_app.id == app.id %}selected{% endif %}>
-      {{ app.name }} — {{ app.slug }}{% if not app.is_active %} [{{ _("Inactive") }}]{% endif %}
+      {{ app.name }} - {{ app.slug }}{% if not app.is_active %} [{{ _("Inactive") }}]{% endif %}
     </option>
     {% endfor %}
   </select>
@@ -70,14 +70,16 @@
               <input id="app-name" name="name" class="form-control" value="{{ form_values.name }}" placeholder="{{ _('My application') }}" required>
             </div>
             <div class="mb-3">
-              <label class="form-label required-label" for="app-slug">{{ _("Slug") }}</label>
-              <input id="app-slug" name="slug" class="form-control" value="{{ form_values.slug }}" placeholder="my-application" required>
+              <label class="form-label" for="app-slug">{{ _("Slug") }}</label>
+              <input id="app-slug" name="slug" class="form-control" value="{{ form_values.slug }}" placeholder="my-application" aria-describedby="app-slug-help">
+              <input type="hidden" name="auto_slug" value="{{ 'on' if form_values.auto_slug else '' }}">
+              <small id="app-slug-help" class="text-muted">{{ _("Generated from the app name. You can edit it.") }}</small>
             </div>
           </div>
           <div class="mb-3">
             <label class="form-label" for="app-redirects">{{ _("Redirect URIs") }}</label>
             <textarea id="app-redirects" name="redirect_uris" class="form-control" rows="2" placeholder="https://app.example.com/callback">{{ form_values.redirect_uris }}</textarea>
-            <small class="text-muted">{{ _("Separate exact HTTP(S) callback URLs with semicolons. Leave empty for service-only clients.") }}</small>
+            <small class="text-muted">{{ _("Add each exact HTTP(S) callback URL separately. Leave empty for service-only clients.") }}</small>
           </div>
           <div class="mb-3">
             <label class="form-label" for="app-description">{{ _("Description") }}</label>

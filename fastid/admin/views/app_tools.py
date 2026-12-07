@@ -1,6 +1,8 @@
 import datetime
 import json
+import re
 import secrets
+import unicodedata
 from typing import Any
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -36,6 +38,57 @@ REGISTER_FIELDS = (
     "privacy_policy_url",
     "terms_of_service_url",
 )
+
+
+CYRILLIC_SLUG = str.maketrans(
+    dict(
+        zip(
+            "абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
+            (
+                "a",
+                "b",
+                "v",
+                "g",
+                "d",
+                "e",
+                "e",
+                "zh",
+                "z",
+                "i",
+                "y",
+                "k",
+                "l",
+                "m",
+                "n",
+                "o",
+                "p",
+                "r",
+                "s",
+                "t",
+                "u",
+                "f",
+                "kh",
+                "ts",
+                "ch",
+                "sh",
+                "shch",
+                "",
+                "y",
+                "",
+                "e",
+                "yu",
+                "ya",
+            ),
+            strict=True,
+        )
+    )
+)
+
+
+def _app_slug(name: str) -> str:
+    normalized = unicodedata.normalize("NFKD", name.lower().translate(CYRILLIC_SLUG))
+    ascii_name = normalized.encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", ascii_name).strip("-") or "app"
 
 
 def _valid_redirects(value: str) -> bool:
@@ -90,7 +143,9 @@ class AppToolsView(SQLAdminBaseView):
             tab = "register"
         app_id = request.query_params.get("app_id", "").strip()
         values: dict[str, Any] = dict.fromkeys(REGISTER_FIELDS, "")
-        values.update(is_active=True, ttl_seconds=str(jwt_backend.get_lifetime("access") or 3600), scope="")
+        values.update(
+            auto_slug=True, is_active=True, ttl_seconds=str(jwt_backend.get_lifetime("access") or 3600), scope=""
+        )
         created_app = rotated_app = generated_token = None
         error = success = ""
         status_code = 200
@@ -111,6 +166,9 @@ class AppToolsView(SQLAdminBaseView):
                         }
                     )
                     values["is_active"] = form.get("is_active") == "on"
+                    values["auto_slug"] = not values["slug"] or (
+                        form.get("auto_slug") == "on" and values["slug"] == _app_slug(values["name"])
+                    )
                     created_app, error = await self._register(values)
                     if created_app is not None:
                         app_id = str(created_app.id)
@@ -122,7 +180,7 @@ class AppToolsView(SQLAdminBaseView):
                     )
                     generated_token, error = await self._generate_token(request, app_id, values)
                     if generated_token is not None:
-                        success = translate("Signed JWT token generated. Copy it now — it is not stored on the server.")
+                        success = translate("Signed JWT token generated. Copy it now - it is not stored on the server.")
                 elif action_name == "rotate":
                     app_id = str(form.get("app_id", "")).strip()
                     if form.get("confirm_rotation") != "on":
@@ -161,12 +219,12 @@ class AppToolsView(SQLAdminBaseView):
         return response
 
     async def _register(self, values: dict[str, Any]) -> tuple[App | None, str]:
-        if not values["name"] or not values["slug"]:
-            return None, translate("Application name and slug are required.")
+        if not values["name"]:
+            return None, translate("Application name is required.")
+        if values["auto_slug"]:
+            values["slug"] = _app_slug(values["name"])
         if values["redirect_uris"] and not _valid_redirects(values["redirect_uris"]):
-            return None, translate(
-                "Enter absolute HTTP(S) redirect URIs separated by semicolons, without credentials or fragments."
-            )
+            return None, translate("Enter absolute HTTP(S) redirect URIs without credentials or fragments.")
         try:
             dto = AppCreate.model_validate(
                 {
@@ -186,6 +244,13 @@ class AppToolsView(SQLAdminBaseView):
             client_secret=secrets.token_urlsafe(32),
         )
         async with self._admin_ref.session_maker() as session:
+            if values["auto_slug"]:
+                base_slug = app.slug
+                suffix = 2
+                while (await session.execute(select(App.id).where(App.slug == app.slug))).scalar_one_or_none():
+                    app.slug = f"{base_slug}-{suffix}"
+                    suffix += 1
+                values["slug"] = app.slug
             session.add(app)
             try:
                 await session.commit()
@@ -228,7 +293,7 @@ class AppToolsView(SQLAdminBaseView):
             "algorithm": header.get("alg"),
             "expires_at": expiration.strftime("%Y-%m-%d %H:%M:%S UTC")
             if isinstance(expiration, datetime.datetime)
-            else "—",
+            else "-",
             "ttl_seconds": ttl,
             "app": app,
             "scope": values["scope"],

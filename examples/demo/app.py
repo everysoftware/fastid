@@ -30,7 +30,7 @@ PERMISSIONS = [
 
 def format_remaining(seconds: int | None) -> str:
     if seconds is None:
-        return "—"
+        return "-"
     if seconds <= 0:
         return "Истёк"
     hours, rem = divmod(seconds, 3600)
@@ -218,7 +218,7 @@ def create_app(settings: DemoSettings | None = None, upstream: httpx.AsyncClient
         request.state.session_id, _ = store.create(session)
         session.csrf = secrets.token_urlsafe(32)
         session.error = ""
-        session.notice = "Вход выполнен. Ниже — только данные, доступ к которым вы предоставили."
+        session.notice = "Вход выполнен. Ниже - только данные, доступ к которым вы предоставили."
         session.event("Код обменян на токены · state и PKCE проверены", category="Токены", tone="accent")
         if session.claims:
             session.event(

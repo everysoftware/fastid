@@ -77,7 +77,7 @@ class UserAdmin(BaseView, model=User):
                     "Password",
                     validators=[OptionalValidator()],
                     description=(
-                        "Plaintext password — hashed automatically with FastID's password hasher. "
+                        "Plaintext password - hashed automatically with FastID's password hasher. "
                         "Leave blank when editing to keep the existing password."
                     ),
                     render_kw={

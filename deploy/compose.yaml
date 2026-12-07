@@ -6,7 +6,7 @@ services:
     environment:
       FASTID_DB_ECHO: "false"
       FASTID_DEBUG: "false"
-      FASTID_PUBLIC_URL: https://fastid.evsoft.dev
+      FASTID_PUBLIC_URL: https://fastid-demo.evsoft.dev
       FASTID_GUNICORN_WORKERS: "2"
     ports: ["127.0.0.1:8012:8000"]
     volumes: ["./certs:/opt/fastid/certs:ro"]

@@ -351,7 +351,7 @@
                                 {% for scope in session.requested %}
                                 <span class="scope-pill">{{ scope }}</span>
                                 {% else %}
-                                <span class="muted-inline">—</span>
+                                <span class="muted-inline">-</span>
                                 {% endfor %}
                             </div>
                         </div>
@@ -420,9 +420,9 @@
             {% elif view == 'tokens' %}
             <div class="sub-toolbar">
                 <div class="sub-pills">
-                    <span class="sub-pill {{ 'is-active' if session.tokens.get('access_token') else '' }}">Access {{ '✓' if session.tokens.get('access_token') else '—' }}</span>
-                    <span class="sub-pill {{ 'is-active' if session.tokens.get('id_token') else '' }}">ID {{ '✓' if session.tokens.get('id_token') else '—' }}</span>
-                    <span class="sub-pill {{ 'is-active' if session.tokens.get('refresh_token') else '' }}">Refresh {{ '✓' if session.tokens.get('refresh_token') else '—' }}</span>
+                    <span class="sub-pill {{ 'is-active' if session.tokens.get('access_token') else '' }}">Access {{ '✓' if session.tokens.get('access_token') else '-' }}</span>
+                    <span class="sub-pill {{ 'is-active' if session.tokens.get('id_token') else '' }}">ID {{ '✓' if session.tokens.get('id_token') else '-' }}</span>
+                    <span class="sub-pill {{ 'is-active' if session.tokens.get('refresh_token') else '' }}">Refresh {{ '✓' if session.tokens.get('refresh_token') else '-' }}</span>
                 </div>
                 <form method="post" action="/refresh">
                     <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
@@ -510,7 +510,7 @@
                 <div class="sub-pills">
                     <span class="sub-pill is-active">{{ icon('globe', 13) }} Провайдер</span>
                     <span class="sub-pill">{{ icon('activity', 13) }} События ({{ session.events|length }})</span>
-                    <span class="sub-pill {{ 'is-active' if metadata else '' }}">{{ icon('code', 13) }} Discovery {{ '✓' if metadata else '—' }}</span>
+                    <span class="sub-pill {{ 'is-active' if metadata else '' }}">{{ icon('code', 13) }} Discovery {{ '✓' if metadata else '-' }}</span>
                 </div>
                 <span class="muted-inline">Без секретов</span>
             </div>
@@ -616,7 +616,7 @@
                         <div class="timeline-card">
                             <div class="timeline-meta"><span>Шаг 2</span><b>·</b><span>Экран согласия FastID</span></div>
                             <strong>Вы контролируете каждое право</strong>
-                            <p>Можно снять лишние галочки или отказаться от входа — пароль остаётся в FastID.</p>
+                            <p>Можно снять лишние галочки или отказаться от входа - пароль остаётся в FastID.</p>
                         </div>
                     </li>
                     <li class="timeline-item">

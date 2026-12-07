@@ -1,4 +1,4 @@
-"""Минимальный Authorization Code клиент. Полный интерфейс — examples.demo.app."""
+"""Минимальный Authorization Code клиент. Полный интерфейс - examples.demo.app."""
 
 import base64
 import hashlib

@@ -1,6 +1,6 @@
 site_name: FastID
 site_description: Self-hosted authentication, OAuth login and account management
-site_url: https://everysoftware.github.io/fastid/
+site_url: https://fastid.evsoft.dev/
 
 repo_name: everysoftware/fastid
 repo_url: https://github.com/everysoftware/fastid

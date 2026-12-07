@@ -6,7 +6,7 @@
 | `basic/httpx_client.py` | Короткий пример Authorization Code + PKCE через HTTPX | `.venv/bin/uvicorn examples.basic.httpx_client:app --port 8000` |
 | `basic/fastlink_client.py` | Интеграция через библиотеку FastLink | `.venv/bin/uvicorn examples.basic.fastlink_client:app --port 8000` |
 
-Примеры запускаются по одному: они используют один порт и callback. Старые `examples/httpx.py`, `examples/fastlink.py` и `examples/config.py` оставлены как совместимые точки входа. Установка зависимостей — штатная для репозитория, `poetry install` (FastLink входит в dev-группу).
+Примеры запускаются по одному: они используют один порт и callback. Старые `examples/httpx.py`, `examples/fastlink.py` и `examples/config.py` оставлены как совместимые точки входа. Установка зависимостей - штатная для репозитория, `poetry install` (FastLink входит в dev-группу).
 
 ## Интерактивное демо
 
@@ -44,7 +44,7 @@
 
 ### Устройство и ограничения
 
-`config.py` — отдельная конфигурация клиента; `oauth.py` — discovery, PKCE, обмен, refresh и проверка ID token; `sessions.py` — серверные сессии; `app.py` — маршруты; `templates/` и `static/` — интерфейс.
+`config.py` - отдельная конфигурация клиента; `oauth.py` - discovery, PKCE, обмен, refresh и проверка ID token; `sessions.py` - серверные сессии; `app.py` - маршруты; `templates/` и `static/` - интерфейс.
 
 В cookie хранится случайный ID сессии, токены и verifier остаются на сервере. POST защищены CSRF, callback state одноразовый и действует 10 минут. При входе ID сессии меняется. Локальная сессия живёт час, максимум 512 сессий на процесс. Перезапуск очищает все сессии. Для production нужны общее хранилище, HTTPS и политика управления/отзыва токенов. Запускайте **один worker**. Не публикуйте эту диагностическую страницу с реальными токенами в общий доступ.
 
@@ -59,11 +59,11 @@ FASTID_CLIENT_SECRET=your-client-secret
 FASTID_REDIRECT_URI=http://localhost:8000/callback
 ```
 
-Откройте `http://localhost:8000/login`. HTTPX-пример показывает обмен кода с PKCE и возвращает JSON userinfo. Он не использует ID token для установления локальной идентичности. FastLink-пример демонстрирует API сторонней библиотеки; его поведение зависит от установленной версии FastLink. Полноценная проверяемая реализация в этом репозитории — `demo/`.
+Откройте `http://localhost:8000/login`. HTTPX-пример показывает обмен кода с PKCE и возвращает JSON userinfo. Он не использует ID token для установления локальной идентичности. FastLink-пример демонстрирует API сторонней библиотеки; его поведение зависит от установленной версии FastLink. Полноценная проверяемая реализация в этом репозитории - `demo/`.
 
 ## Оформление приложения в FastID
 
-В админке Apps и API создания/обновления приложения доступны `logo_url`, `description`, `homepage_url`, `privacy_policy_url` и `terms_of_service_url`. Поля необязательны. Для локального Playground можно указать `/static/apps/playground.svg`; его копия используется в демо. Изображение и описание показываются при согласии, ссылки на сайт и документы — только при заполнении. Поддерживаются HTTP(S) URL и пути от корня FastID. Client secret в эти страницы не передаётся.
+В админке Apps и API создания/обновления приложения доступны `logo_url`, `description`, `homepage_url`, `privacy_policy_url` и `terms_of_service_url`. Поля необязательны. Для локального Playground можно указать `/static/apps/playground.svg`; его копия используется в демо. Изображение и описание показываются при согласии, ссылки на сайт и документы - только при заполнении. Поддерживаются HTTP(S) URL и пути от корня FastID. Client secret в эти страницы не передаётся.
 
 ### Навигация Playground
 
