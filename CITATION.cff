@@ -10,7 +10,7 @@ type: software
 authors:
   - given-names: Ivan
     family-names: Stasevich
-    email: pravitel2015ify@gmail.com
+    email: github@evsoft.dev
 repository-code: 'https://github.com/everysoftware/fastid'
 url: 'https://fastid.evsoft.dev/'
 abstract: >-

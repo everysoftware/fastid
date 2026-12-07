@@ -21,7 +21,7 @@ vulnerability"*.
 
 ![Screenshot of repo security tab showing "Report a vulnerability" button](https://github.com/encode/.github/raw/master/img/github-demos-private-vulnerability-reporting.png)
 
-Alternatively, you can send an email to: [pravitel2015ify@gmail.com](pravitel2015ify@gmail.com).
+Alternatively, you can send an email to: [github@evsoft.dev](mailto:github@evsoft.dev).
 
 Ensure your report contains sufficient detail. As with standard issue reports, a minimal, reproducible example expedites
 issue resolution.

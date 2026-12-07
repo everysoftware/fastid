@@ -2,7 +2,7 @@
 name = "fastid"
 version = "0.1.0"
 description = "Effortless authentication solution for your services"
-authors = [{name = "Ivan Stasevich", email = "pravitel2015ify@gmail.com"}]
+authors = [{name = "Ivan Stasevich", email = "github@evsoft.dev"}]
 readme = "README.md"
 requires-python = ">=3.12,<4.0"
 dependencies = [
