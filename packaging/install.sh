@@ -10,7 +10,7 @@ case "$version" in *[!a-zA-Z0-9.-]*) echo 'Invalid version tag' >&2; exit 1 ;; e
 base="https://github.com/everysoftware/fastid/releases/download/$version"
 staging=$(mktemp -d)
 trap 'rm -rf "$staging"' EXIT HUP INT TERM
-for asset in compose.yaml .env.example .env.demo.example generate-keys.sh release.json SHA256SUMS; do
+for asset in compose.yaml env.example env.demo.example generate-keys.sh release.json SHA256SUMS; do
     curl --fail --silent --show-error --location "$base/$asset" -o "$staging/$asset"
 done
 # install.sh is covered by the same release manifest.
@@ -20,7 +20,9 @@ if command -v sha256sum >/dev/null 2>&1; then
 else
     (cd "$staging" && shasum -a 256 -c SHA256SUMS)
 fi
-for asset in compose.yaml .env.example .env.demo.example generate-keys.sh release.json SHA256SUMS; do
+cp "$staging/env.example" .env.example
+cp "$staging/env.demo.example" .env.demo.example
+for asset in compose.yaml generate-keys.sh release.json SHA256SUMS; do
     cp "$staging/$asset" "$asset"
 done
 chmod 700 generate-keys.sh

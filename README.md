@@ -30,7 +30,7 @@ Install Docker with Compose, curl and OpenSSL. Download a versioned [release](ht
 ```bash
 mkdir fastid && cd fastid
 # Set this to a published release tag (including prereleases when testing).
-VERSION=v0.1.0-rc.1
+VERSION=v0.1.0-rc.2
 curl -fL "https://github.com/everysoftware/fastid/releases/download/$VERSION/install.sh" -o install.sh
 sh install.sh "$VERSION"
 docker compose pull

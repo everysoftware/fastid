@@ -2,11 +2,11 @@
 
 ## Install a release with Compose
 
-Published images currently target Linux AMD64. Install Docker with Compose, curl and OpenSSL. Choose a published tag from [GitHub Releases](https://github.com/everysoftware/fastid/releases); prereleases have an explicit suffix such as `-rc.1`.
+Published images currently target Linux AMD64. Install Docker with Compose, curl and OpenSSL. Choose a published tag from [GitHub Releases](https://github.com/everysoftware/fastid/releases); prereleases have an explicit suffix such as `-rc.2`.
 
 ```bash
 mkdir fastid && cd fastid
-VERSION=v0.1.0-rc.1
+VERSION=v0.1.0-rc.2
 curl -fL "https://github.com/everysoftware/fastid/releases/download/$VERSION/install.sh" -o install.sh
 sh install.sh "$VERSION"
 # Review .env: public URL, administrator email and SMTP settings.

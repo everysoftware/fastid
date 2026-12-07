@@ -125,7 +125,7 @@ jobs:
         run: |
           args=(--verify-tag --generate-notes --title "FastID $TAG")
           if [ "$PRERELEASE" = true ]; then args+=(--prerelease --latest=false); fi
-          gh release create "$TAG" "${args[@]}" dist/release/* dist/release/.env.example dist/release/.env.demo.example
+          gh release create "$TAG" "${args[@]}" dist/release/*
       - name: Update stable image aliases
         if: steps.version.outputs.prerelease == 'false'
         env:

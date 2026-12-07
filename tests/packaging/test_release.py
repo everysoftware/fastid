@@ -62,3 +62,11 @@ def test_bundle_refuses_output_with_unrelated_files(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="пустым"):
         release.build_bundle("v0.1.0-rc.1", "b" * 40, digest, digest, tmp_path)
     assert existing.read_text() == "LOCAL_CONFIGURATION_DO_NOT_PUBLISH\n"
+
+
+def test_published_assets_have_portable_names(tmp_path: Path) -> None:
+    digest = "sha256:" + "a" * 64
+    release.build_bundle("v0.1.0-rc.2", "b" * 40, digest, digest, tmp_path)
+    assert (tmp_path / "env.example").is_file()
+    assert (tmp_path / "env.demo.example").is_file()
+    assert not any(item.name.startswith(".") for item in tmp_path.iterdir())

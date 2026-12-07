@@ -46,8 +46,8 @@ def build_bundle(tag: str, revision: str, app_digest: str, demo_digest: str, out
     compose = (root / "packaging/compose.yaml").read_text()
     compose = compose.replace("@FASTID_IMAGE@", images["fastid"]).replace("@PLAYGROUND_IMAGE@", images["playground"])
     (output / "compose.yaml").write_text(compose)
-    shutil.copyfile(root / "packaging/env.example", output / ".env.example")
-    shutil.copyfile(root / "examples/demo/.env.example", output / ".env.demo.example")
+    shutil.copyfile(root / "packaging/env.example", output / "env.example")
+    shutil.copyfile(root / "examples/demo/.env.example", output / "env.demo.example")
     for name in ("install.sh", "generate-keys.sh"):
         shutil.copyfile(root / "packaging" / name, output / name)
     (output / "release.json").write_text(
