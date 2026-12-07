@@ -6,10 +6,7 @@
   "include-component-in-tag": false,
   "packages": {
     ".": {
-      "changelog-path": "CHANGELOG.md",
-      "extra-files": [
-        "fastid/api/factory.py"
-      ]
+      "changelog-path": "CHANGELOG.md"
     }
   }
 }

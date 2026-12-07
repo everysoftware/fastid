@@ -17,6 +17,7 @@ class Environment(BaseEnum):
 
 class CoreSettings(BaseSettings):
     env: Environment = Environment.prod
+    version: str = "dev"
     debug: bool = False
     behind_proxy: bool = True
     public_url: str | None = None

@@ -2,6 +2,7 @@ ARG APP_DIR=fastid
 ARG APP_PATH=/opt/$APP_DIR
 ARG PYTHON_VERSION=3.12-bullseye
 ARG UV_VERSION=0.13.6
+ARG FASTID_VERSION=dev
 
 FROM ghcr.io/astral-sh/uv:$UV_VERSION AS uv
 
@@ -39,6 +40,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM base AS dev
 ARG APP_DIR
 ARG APP_PATH
+ARG FASTID_VERSION=dev
+ENV FASTID_VERSION=$FASTID_VERSION
 
 # Install development tools into the same environment as runtime dependencies.
 RUN --mount=type=cache,target=/root/.cache/uv \
@@ -62,8 +65,10 @@ ENTRYPOINT ["/entrypoint-dev.sh"]
 FROM python:$PYTHON_VERSION AS prod
 ARG APP_DIR
 ARG APP_PATH
+ARG FASTID_VERSION=dev
 
 ENV PATH="/opt/venv/bin:$PATH"
+ENV FASTID_VERSION=$FASTID_VERSION
 
 WORKDIR $APP_PATH
 COPY --from=base /opt/venv /opt/venv

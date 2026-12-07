@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastid.api.exceptions import add_exception_handlers
 from fastid.api.routing import api_router
 from fastid.core.base import AppFactory, Plugin
+from fastid.core.config import core_settings
 from fastid.core.dependencies import log
 from fastid.webhooks.router import router as webhooks_router
 
@@ -17,7 +18,7 @@ class APIAppFactory(AppFactory):
     def __init__(  # noqa: PLR0913
         self,
         title: str = "FastID API",
-        version: str = "0.1.0",  # x-release-please-version
+        version: str = core_settings.version,
         base_url: str = "/api/v1",
         allow_origins: Sequence[str] = ("*",),
         allow_origin_regex: str | None = None,

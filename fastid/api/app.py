@@ -25,6 +25,7 @@ if observability_settings.tracing_enabled:
 
 api_app = APIAppFactory(
     title=branding_settings.api_swagger_title,
+    version=core_settings.version,
     base_url=core_settings.api_path,
     allow_origins=api_settings.cors_origins,
     allow_origin_regex=api_settings.cors_origin_regex,

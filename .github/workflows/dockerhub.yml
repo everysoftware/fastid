@@ -115,6 +115,8 @@ jobs:
           file: docker/Dockerfile
           target: prod
           push: true
+          build-args: |
+            FASTID_VERSION=${{ steps.version.outputs.version }}
           tags: everysoftware/fastid:${{ steps.version.outputs.version }}
           labels: |
             org.opencontainers.image.version=${{ steps.version.outputs.version }}
@@ -129,6 +131,8 @@ jobs:
           file: docker/Dockerfile
           target: demo
           push: true
+          build-args: |
+            FASTID_VERSION=${{ steps.version.outputs.version }}
           tags: everysoftware/fastid:${{ steps.version.outputs.version }}-playground
           labels: |
             org.opencontainers.image.version=${{ steps.version.outputs.version }}
