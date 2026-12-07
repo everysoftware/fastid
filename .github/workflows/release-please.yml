@@ -1,0 +1,53 @@
+name: Release Please
+
+on:
+  workflow_run:
+    workflows: [Run all tests]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fastid-release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        github.event.workflow_run.event == 'push'
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      release_created: ${{ steps.release.outputs.release_created }}
+      tag_name: ${{ steps.release.outputs.tag_name }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      - uses: googleapis/release-please-action@v5.0.0
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+          target-branch: master
+
+  publish:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/dockerhub.yml
+    with:
+      version: ${{ needs.release-please.outputs.tag_name }}
+      ref: ${{ needs.release-please.outputs.sha }}
+      attach_to_existing_release: true
+    secrets: inherit  # pragma: allowlist secret

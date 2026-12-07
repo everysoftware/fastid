@@ -17,7 +17,7 @@ class APIAppFactory(AppFactory):
     def __init__(  # noqa: PLR0913
         self,
         title: str = "FastID API",
-        version: str = "0.1.0",
+        version: str = "0.1.0",  # x-release-please-version
         base_url: str = "/api/v1",
         allow_origins: Sequence[str] = ("*",),
         allow_origin_regex: str | None = None,
