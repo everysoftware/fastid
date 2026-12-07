@@ -1,0 +1,22 @@
+docs/overrides/main.html
+  h_529fe6ff27bd38 1-27
+docs/overrides/partials/alternate.html
+  h_529fe6ff27bd38 10
+examples/demo/app.py
+  h_529fe6ff27bd38 18,77-83,100-108
+examples/demo/i18n.py
+  h_529fe6ff27bd38 199-218
+tests/examples/test_demo.py
+  h_529fe6ff27bd38 344-357
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "42c0f8ac905d46fd45c95a76804726824a74213c",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
