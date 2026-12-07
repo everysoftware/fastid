@@ -27,7 +27,7 @@ class OAuthClient:
 
     async def request(self, method: str, url: str, **kwargs: Any) -> dict[str, Any]:
         if self.settings.internal_provider_url:
-            # Меняем только транспортный адрес своего provider; issuer остаётся публичным.
+            # Change only the provider transport address; keep the public issuer.
             public = self.settings.provider_url
             if url == public or url.startswith(public + "/"):
                 url = self.settings.internal_provider_url + url[len(public) :]
@@ -36,11 +36,11 @@ class OAuthClient:
             response.raise_for_status()
             data = response.json()
         except (httpx.HTTPError, ValueError) as exc:
-            # Не выводить тело ответа, токены или client secret в сообщение об ошибке.
-            msg = "FastID не ответил корректно. Проверьте подключение и настройки приложения."
+            # Never include response bodies, tokens or client secrets in errors.
+            msg = "FastID did not respond correctly. Check the connection and application settings."
             raise OAuthError(msg) from exc
         if not isinstance(data, dict):
-            msg = "FastID вернул ответ неожиданного формата."
+            msg = "FastID returned an unexpected response format."
             raise OAuthError(msg)
         return data
 
@@ -49,14 +49,14 @@ class OAuthClient:
             return self.document
         document = await self.request("GET", f"{self.settings.provider_url}/.well-known/openid-configuration")
         if document.get("issuer", "").rstrip("/") != self.settings.provider_url:
-            msg = "Issuer FastID не совпадает с FASTID_DEMO_PROVIDER_URL."
+            msg = "FastID issuer does not match FASTID_DEMO_PROVIDER_URL."
             raise OAuthError(msg)
-        # Секреты и bearer-токены отправляются только на тот же origin, что и настроенный FastID.
+        # Send secrets and bearer tokens only to the configured FastID origin.
         expected = urlsplit(self.settings.provider_url)
         for name in ("authorization_endpoint", "token_endpoint", "userinfo_endpoint", "jwks_uri"):
             value = urlsplit(document.get(name, ""))
             if (value.scheme, value.netloc) != (expected.scheme, expected.netloc) or value.username or value.fragment:
-                msg = "Discovery содержит недопустимый адрес endpoint."
+                msg = "Discovery contains an invalid endpoint URL."
                 raise OAuthError(msg)
         self.document = document
         self.loaded_at = time.monotonic()
@@ -93,7 +93,7 @@ class OAuthClient:
             },
         )
         if not isinstance(result.get("access_token"), str) or not result["access_token"]:
-            msg = "FastID не выдал access token."
+            msg = "FastID did not issue an access token."
             raise OAuthError(msg)
         return result
 
@@ -107,7 +107,7 @@ class OAuthClient:
         try:
             header = jwt.get_unverified_header(token)
             if header.get("alg") != "RS256":
-                msg = "Неподдерживаемый алгоритм ID token."
+                msg = "Unsupported ID token algorithm."
                 raise OAuthError(msg)
             keys = [
                 key
@@ -116,9 +116,9 @@ class OAuthClient:
             ]
             if header.get("kid"):
                 keys = [key for key in keys if key.get("kid") == header["kid"]]
-            # FastID также выпускает ID token без kid: допустим единственный signing key.
+            # FastID also issues ID tokens without kid; accept a single signing key.
             if len(keys) != 1:
-                msg = "Не удалось выбрать ключ проверки ID token."
+                msg = "Unable to select an ID token verification key."
                 raise OAuthError(msg)
             return dict(
                 jwt.decode(
@@ -131,13 +131,13 @@ class OAuthClient:
                 )
             )
         except (jwt.PyJWTError, ValueError, KeyError, TypeError) as exc:
-            msg = "ID token не прошёл проверку подписи, issuer, audience или срока действия."
+            msg = "ID token signature, issuer, audience or expiry validation failed."
             raise OAuthError(msg) from exc
 
     async def validated_claims(self, tokens: dict[str, Any], *, require_id: bool = False) -> dict[str, Any]:
         if not tokens.get("id_token"):
             if require_id and "openid" in tokens.get("scope", "").split():
-                message = "FastID не выдал ID token для подтверждённого openid."
+                message = "FastID did not issue an ID token for the granted openid scope."
                 raise OAuthError(message)
             return {}
         metadata = await self.discovery()

@@ -1,0 +1,27 @@
+INHERIT: mkdocs.yml
+site_description: Собственный сервис аутентификации, OAuth и управления аккаунтами
+site_url: https://fastid.evsoft.dev/ru/
+docs_dir: translations/ru
+site_dir: site/ru
+theme:
+  language: ru
+nav:
+  - FastID: index.md
+  - Возможности: overview.md
+  - Производительность: performance.md
+  - Релизы: releases.md
+  - Руководство:
+      - Начало работы: tutorial/index.md
+      - Запуск FastID: tutorial/setup.md
+      - Подключение приложения: tutorial/get_started.md
+      - OAuth и OIDC: tutorial/oauth.md
+      - Аккаунт и профиль: tutorial/accounts.md
+      - Администрирование: tutorial/admin.md
+      - Вход через внешние сервисы: tutorial/social.md
+      - Уведомления: tutorial/notifications.md
+      - Вебхуки: tutorial/webhooks.md
+      - Оформление и политики: tutorial/customization.md
+      - Конфигурация: tutorial/configuration.md
+      - Границы безопасности: tutorial/security.md
+      - Наблюдаемость: tutorial/observability.md
+      - Справочник API: tutorial/api.md

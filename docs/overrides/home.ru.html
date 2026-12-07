@@ -1,0 +1,60 @@
+{% extends "main.html" %}
+{% block tabs %}{{ super() }}{% endblock %}
+{% block content %}
+<div class="fid-home">
+  <section class="fid-hero fid-wrap">
+    <div class="fid-eyebrow"><span></span> ОТКРЫТЫЙ СЕРВИС ИДЕНТИФИКАЦИИ · ЛИЦЕНЗИЯ MIT</div>
+    <h1>Один аккаунт.<br><span>Ваши приложения.</span></h1>
+    <p class="fid-lead">Аутентификация, которую можно сделать своей. Подключайте приложения через OAuth и OpenID Connect, дайте пользователям контроль над аккаунтом и разместите сервис в своей среде.</p>
+    <div class="fid-actions">
+      <a class="fid-button fid-button-primary" href="{{ 'tutorial/setup/' | url }}">Начать работу <span aria-hidden="true">↗</span></a>
+      <a class="fid-button" href="https://fastid-demo.evsoft.dev">Открыть демо <span aria-hidden="true">↗</span></a>
+      <a class="fid-text-link" href="https://github.com/everysoftware/fastid">Исходники на GitHub <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="fid-stack">FastAPI <span>/</span> PostgreSQL <span>/</span> Redis <span>/</span> Docker</div>
+    <figure class="fid-product">
+      <div class="fid-window-bar"><span class="fid-window-dots" aria-hidden="true">● ● ●</span><span>FastID / Согласие на доступ</span><span class="fid-window-status">Ваши данные. Ваш выбор.</span></div>
+      <img src="{{ 'img/screenshots/consent.png' | url }}" alt="Экран согласия FastID с отдельным выбором передачи почты, имени и автономного доступа" width="1353" height="935" fetchpriority="high">
+      <figcaption>Реальный продукт и контроль данных. Необязательные разрешения изначально выключены.</figcaption>
+    </figure>
+  </section>
+
+  <section class="fid-wrap fid-section" aria-labelledby="identity-title">
+    <div class="fid-section-intro"><p class="fid-eyebrow">ВСЁ ДЛЯ РАБОТЫ С АККАУНТОМ</p><h2 id="identity-title">Создавайте свой продукт.<br>Доверьте вход FastID.</h2><p>От первого входа до восстановления доступа - все нужные приложениям сценарии работы с аккаунтом в одном месте.</p></div>
+    <div class="fid-capabilities">
+      <article><span class="fid-index">01 / ПОДКЛЮЧАЙТЕ</span><h3>Одна интеграция, много приложений</h3><p>Authorization Code с PKCE S256, OIDC discovery, JWKS и refresh token. Изучите полный поток в интерактивном Playground.</p><a href="https://fastid-playground.evsoft.dev">Открыть Playground <span aria-hidden="true">↗</span></a></article>
+      <article><span class="fid-index">02 / ДАВАЙТЕ КОНТРОЛЬ</span><h3>Аккаунт, который принадлежит пользователю</h3><p>Профили, связанные провайдеры, смена почты и пароля, восстановление и удаление аккаунта. Интерфейс на русском и английском.</p><a href="{{ 'tutorial/accounts/' | url }}">Управление аккаунтом <span aria-hidden="true">→</span></a></article>
+      <article><span class="fid-index">03 / УПРАВЛЯЙТЕ</span><h3>Ваш сервис, ваши правила</h3><p>Настраивайте оформление и провайдеров, редактируйте уведомления, отправляйте подписанные вебхуки, подключайте метрики Prometheus и трассировки OpenTelemetry.</p><a href="{{ 'tutorial/configuration/' | url }}">Настройки сервиса <span aria-hidden="true">→</span></a></article>
+    </div>
+  </section>
+
+  <section class="fid-admin-section">
+    <div class="fid-wrap fid-admin-grid">
+      <div><p class="fid-eyebrow">ДЛЯ ТЕХ, КТО УПРАВЛЯЕТ СЕРВИСОМ</p><h2>Рабочее пространство<br>вашего сервиса.</h2><p>Управляйте пользователями, OAuth-клиентами и внешними провайдерами в одной панели. Регистрируйте приложения, меняйте секреты, проверяйте доставку и историю изменений моделей.</p><a class="fid-text-link" href="{{ 'tutorial/admin/' | url }}">Панель администратора <span aria-hidden="true">→</span></a><div class="fid-provider-list"><span>Google</span><span>Yandex</span><span>VK</span><span>Telegram</span><small>Подключайте внешние сервисы на своих условиях.</small></div></div>
+      <figure class="fid-admin-image"><img src="{{ 'img/screenshots/admin.png' | url }}" alt="Панель администратора FastID: список пользователей и переходы к приложениям, провайдерам и инструментам" width="1353" height="935" loading="lazy"></figure>
+    </div>
+  </section>
+
+  <section class="fid-wrap fid-section fid-performance" aria-labelledby="performance-title">
+    <div class="fid-section-intro"><p class="fid-eyebrow">ИЗМЕРЕНИЯ С КОНТЕКСТОМ</p><h2 id="performance-title">Небольшой расход ресурсов.<br>Измеримая скорость.</h2><p>Опубликованные измерения выдачи OAuth-токенов между сервисами. Изучите результаты, конфигурацию и ограничения перед выбором ресурсов.</p></div>
+    <div class="fid-benchmark">
+      <div class="fid-bench-summary"><span class="fid-index">FASTID · КВОТА 1 CPU</span><strong>3,803<span>успешных запросов / с</span></strong><p>Один включённый прогон. Access token HS256, 2 000 одновременных клиентов без пауз.</p><a class="fid-text-link" href="{{ 'performance/' | url }}">Результаты измерений <span aria-hidden="true">→</span></a></div>
+      <div class="fid-chart" role="img" aria-label="Успешные запросы в секунду по квоте CPU. 1 CPU: FastID 3803, Keycloak 705. 4 CPU: FastID 10706, Keycloak 12739. 8 CPU: FastID 11187, Keycloak 14385. У FastID один, два и один прогон; у Keycloak три, два и один. У Authentik ноль успешных запросов в секунду на 1 CPU и 100% ошибок в трёх прогонах; результатов для 4 и 8 CPU нет.">
+        <div class="fid-chart-heading"><strong>Успешных запросов / с</strong><span><i class="fid-key-fastid"></i> FastID <i class="fid-key-keycloak"></i> Keycloak <i class="fid-key-authentik"></i> Authentik</span></div>
+        <div class="fid-chart-group"><span>1 CPU <small>n = 1 / 3 / 3</small></span><div><div class="fid-bar fid-bar-fastid" style="--bar:26.44%"><b>3,803</b></div><div class="fid-bar fid-bar-keycloak" style="--bar:4.9%"><b>705</b></div><div class="fid-bar fid-bar-authentik" style="--bar:0%"><b>0 <span>(100% ошибок)</span></b></div></div></div>
+        <div class="fid-chart-group"><span>4 CPU <small>n = 2 / 2 / 0</small></span><div><div class="fid-bar fid-bar-fastid" style="--bar:74.42%"><b>10,706</b></div><div class="fid-bar fid-bar-keycloak" style="--bar:88.56%"><b>12,739</b></div><div class="fid-chart-unavailable">Authentik: нет включённых прогонов</div></div></div>
+        <div class="fid-chart-group"><span>8 CPU <small>n = 1 / 1 / 0</small></span><div><div class="fid-bar fid-bar-fastid" style="--bar:77.77%"><b>11,187</b></div><div class="fid-bar fid-bar-keycloak" style="--bar:100%"><b>14,385</b></div><div class="fid-chart-unavailable">Authentik: нет включённых прогонов</div></div></div>
+      </div>
+    </div>
+    <p class="fid-bench-note">4 декабря 2026 · локальный ARM64 Docker на macOS · лимит памяти IAM 4 GiB · прогрев 120 с, измерение 60 с. Наблюдения при фиксированной конкурентности, а не предельная пропускная способность или интерактивный вход. Claims токенов и объём работы при ответе различаются. <a href="{{ 'performance/#evidence' | url }}">Источники и полное сравнение</a>. Число прогонов на графике: FastID / Keycloak / Authentik. У Authentik не было успешных запросов в трёх прогонах на 1 CPU; эта неработающая конфигурация не определяет его нормальную пропускную способность.</p>
+  </section>
+
+  <section class="fid-wrap fid-architecture" aria-labelledby="architecture-title">
+    <div><p class="fid-eyebrow">ПОНЯТНЫЙ ТЕХНОЛОГИЧЕСКИЙ СТЕК</p><h2 id="architecture-title">На ваших ресурсах.<br>Полностью открытый код.</h2><p>Сервис FastAPI, серверные страницы аккаунта, постоянное хранение в PostgreSQL и временное состояние в Redis. Изучайте исходники, адаптируйте шаблоны и запускайте через Docker Compose.</p><a class="fid-text-link" href="{{ 'overview/' | url }}">Все возможности <span aria-hidden="true">→</span></a></div>
+    <div class="fid-flow" aria-label="Приложения подключаются к FastID через OAuth и OIDC. FastID использует PostgreSQL для постоянных данных и Redis для временного состояния."><div class="fid-flow-apps"><span>Веб-приложение</span><span>Мобильное приложение</span><span>Backend</span></div><div class="fid-flow-protocol">OAuth 2.0 / OpenID Connect ↓</div><div class="fid-flow-core"><img src="{{ 'img/favicon.png' | url }}" alt="" width="38" height="38"><strong>FastID</strong><span>Идентификация и аккаунты</span></div><div class="fid-flow-protocol">↓</div><div class="fid-flow-storage"><span>PostgreSQL<small>Постоянные данные</small></span><span>Redis<small>Временное состояние</small></span></div></div>
+  </section>
+
+  <section class="fid-bottom"><div class="fid-wrap"><p class="fid-eyebrow">СДЕЛАЙТЕ СВОИМ</p><h2>Следующий вход начинается здесь.</h2><p>Запустите сервис, подключите первого клиента и пройдите полный OAuth-поток.</p><div class="fid-actions"><a class="fid-button fid-button-primary" href="{{ 'tutorial/setup/' | url }}">Запустить FastID <span aria-hidden="true">↗</span></a><a class="fid-button" href="{{ 'tutorial/get_started/' | url }}">Подключить приложение <span aria-hidden="true">→</span></a></div></div></section>
+</div>
+{% endblock %}
+{% block footer %}{{ super() }}{% endblock %}

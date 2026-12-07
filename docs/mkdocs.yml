@@ -138,6 +138,13 @@ nav:
       - API reference: tutorial/api.md
 
 extra:
+  alternate:
+    - name: English
+      link: /
+      lang: en
+    - name: Русский
+      link: /ru/
+      lang: ru
   social:
     - icon: fontawesome/brands/github-alt
       link: https://github.com/everysoftware/fastid

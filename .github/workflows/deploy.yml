@@ -38,9 +38,9 @@ jobs:
           test "$(jq -r .tag release.json)" = "$VERSION"
       - name: Deploy published Compose bundle
         env:
-          DEPLOY_KEY: ${{ secrets.HOMELAB_DEPLOY_KEY }}
-          KNOWN_HOSTS: ${{ secrets.HOMELAB_KNOWN_HOSTS }}
-          DEPLOY_HOST: ${{ secrets.HOMELAB_HOST }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           VERSION: ${{ inputs.version }}
         run: |
           install -m 700 -d ~/.ssh
