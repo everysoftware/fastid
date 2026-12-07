@@ -63,10 +63,10 @@ The development override builds this checkout and mounts code, templates and sta
 
 ## Run Python from source
 
-Use Python 3.12+ and Poetry. Create the keys and `.env` above, start dependencies, and point the local process at their published ports:
+Use Python 3.12+ and [uv](https://docs.astral.sh/uv/getting-started/installation/). Create the keys and `.env` above, start dependencies, and point the local process at their published ports:
 
 ```bash
-poetry install
+uv sync --locked
 docker compose -f compose.yml -f compose-dev.yml up -d postgres redis mailpit --wait
 ```
 
@@ -82,8 +82,8 @@ FASTID_PUBLIC_URL=http://localhost:8012
 ```
 
 ```bash
-poetry run alembic upgrade head
-poetry run uvicorn fastid.core.app:core_app --host localhost --port 8012 --reload
+uv run --locked alembic upgrade head
+uv run --locked uvicorn fastid.core.app:core_app --host localhost --port 8012 --reload
 ```
 
 Run from the repository root so relative key, template and asset paths resolve. Avoid running the Compose application on port 8012 at the same time.

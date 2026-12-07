@@ -13,7 +13,7 @@
 Из корня репозитория установите Python-зависимости и настройте демонстрацию:
 
 ```bash
-poetry install
+uv sync --locked
 cp examples/demo/.env.example .env.demo
 chmod 600 .env.demo
 ```
@@ -21,7 +21,7 @@ chmod 600 .env.demo
 Задайте `FASTID_DEMO_CLIENT_ID` и `FASTID_DEMO_CLIENT_SECRET` в `.env.demo`. Провайдер по умолчанию - `http://localhost:8012`, redirect URI - `http://localhost:8742/callback`.
 
 ```bash
-poetry run uvicorn examples.demo.app:app --host localhost --port 8742
+uv run --locked uvicorn examples.demo.app:app --host localhost --port 8742
 ```
 
 Откройте `http://localhost:8742` с тем же именем хоста, что и у callback. Без учётных данных демонстрация показывает инструкции настройки. После изменения конфигурации перезапустите процесс.
@@ -52,7 +52,7 @@ FASTID_REDIRECT_URI=http://localhost:8000/callback
 Зарегистрируйте в приложении этот точный callback и запустите один пример:
 
 ```bash
-poetry run uvicorn examples.basic.httpx_client:app --port 8000
+uv run --locked uvicorn examples.basic.httpx_client:app --port 8000
 ```
 
 Для FastLink используйте `examples.basic.fastlink_client:app`. Откройте `http://localhost:8000/login`; callback возвращает userinfo в JSON. Оба примера проверяют state callback и используют PKCE. Пример HTTPX не устанавливает локальную идентичность из ID token. Полная демонстрация включает проверку ID token. Старые точки входа `examples/httpx.py` и `examples/fastlink.py` доступны по-прежнему.
