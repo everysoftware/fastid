@@ -62,7 +62,8 @@
       try {
         await navigator.clipboard.writeText(text);
         const original = copyBtn.innerHTML;
-        copyBtn.innerHTML = '<i class="fa-solid fa-check me-1"></i> Copied';
+        copyBtn.innerHTML = '<i class="fa-solid fa-check me-1"></i> ';
+        copyBtn.appendChild(document.createTextNode(copyBtn.getAttribute("data-copied-label") || "Copied"));
         setTimeout(() => {
           copyBtn.innerHTML = original;
         }, 1600);

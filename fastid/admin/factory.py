@@ -11,6 +11,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from fastid.admin.auth import admin_auth
+from fastid.admin.views.app_tools import AppToolsView
 from fastid.admin.views.entities import NotificationAdmin, OAuthAccountAdmin, UserAdmin
 from fastid.admin.views.settings import (
     AppAdmin,
@@ -129,6 +130,7 @@ class AdminAppFactory(AppFactory):
         admin.add_view(NotificationAdmin)
         # Settings
         admin.add_view(AppAdmin)
+        admin.add_base_view(AppToolsView)
         admin.add_view(OAuthProviderAdmin)
         admin.add_view(WebhookAdmin)
         admin.add_view(WebhookEventAdmin)

@@ -1,8 +1,12 @@
 from typing import Any
+from urllib.parse import urlencode
 
+from sqladmin import action
+from sqladmin.authentication import login_required
 from sqladmin.filters import AllUniqueStringValuesFilter, BooleanFilter, OperationColumnFilter
 from sqlalchemy.ext.asyncio import async_object_session
 from starlette.requests import Request
+from starlette.responses import RedirectResponse, Response
 
 from fastid.admin.views.base import BaseView
 from fastid.admin.views.utils import json_format
@@ -31,6 +35,22 @@ class AppAdmin(BaseView, model=App):
         OperationColumnFilter(App.client_id),
         OperationColumnFilter(App.redirect_uris),
     ]
+
+    @action(name="generate_token", label="Generate Token", add_in_detail=True, add_in_list=True)
+    @login_required
+    async def action_generate_token(self, request: Request) -> Response:
+        return self._tools_redirect(request, "token")
+
+    @action(name="rotate_secret", label="Rotate Client Secret", add_in_detail=True, add_in_list=True)
+    @login_required
+    async def action_rotate_secret(self, request: Request) -> Response:
+        return self._tools_redirect(request, "rotate")
+
+    @staticmethod
+    def _tools_redirect(request: Request, tab: str) -> Response:
+        pk = request.query_params.get("pks", "").split(",")[0].strip()
+        query = urlencode({"tab": tab, **({"app_id": pk} if pk else {})})
+        return RedirectResponse(f"{request.url_for('admin:app_tools')}?{query}", status_code=302)
 
     async def on_model_change(self, data: dict[str, Any], model: App, is_created: bool, request: Request) -> None:  # noqa: FBT001 - SQLAdmin callback signature
         AppBranding.model_validate({key: value for key, value in data.items() if key in AppBranding.model_fields})

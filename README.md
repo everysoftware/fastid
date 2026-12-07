@@ -15,7 +15,7 @@ FastID is a self-hosted authentication service built with FastAPI, SQLAlchemy, P
 - **OAuth and OpenID Connect:** Authorization Code with PKCE S256, explicit consent, selective email/name sharing, refresh tokens, discovery and RSA public keys through JWKS. The token API also implements password and client credentials grants.
 - **Account pages:** registration, email/password login, recovery, profile names and photo, email/password changes, connected providers and account deletion. Sensitive account changes use OTP verification.
 - **Social login:** Google, Yandex, VK and Telegram, enabled and configured in the admin panel.
-- **An administration workspace:** users, OAuth applications, connected accounts, notification templates, webhooks, delivery records and version history. User Tools can create users, generate signed tokens and impersonate active accounts.
+- **An administration workspace:** users, OAuth applications, connected accounts, notification templates, webhooks, delivery records and version history. User Tools can create users, generate signed tokens and impersonate active accounts. App Tools registers OAuth clients, issues application JWTs and rotates client secrets.
 - **Application identity on consent:** name, logo, description, callback destination and links to the application's homepage, privacy policy and terms.
 - **English and Russian interfaces:** language selection, remembered preference and browser-language detection.
 - **Notifications and integrations:** SMTP and Telegram messages, editable templates and signed webhooks for account events.

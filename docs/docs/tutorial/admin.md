@@ -26,6 +26,20 @@ Open **Entities → User Tools** (`/admin/user-tools`) or use **Generate Token**
 
 These tools grant direct access to identity and signed credentials. Restrict the admin panel to trusted operators. Tool POST requests require the admin session's CSRF value, and responses use `Cache-Control: no-store`.
 
+![User Tools](../img/screenshots/user-tools.png)
+
+## App Tools
+
+Open **Settings → App Tools** (`/admin/app-tools`). The Apps list also provides **Generate App Token** and **Rotate Client Secret** actions for a selected application.
+
+- **Register app:** create an OAuth client with a name, unique slug, active status and optional consent branding. FastID generates the client ID and a strong client secret on the server. Separate exact HTTP(S) callback URLs with semicolons; leave callbacks empty for service-only clients. Branding URLs may also be local absolute paths.
+- **Generate app token:** issue a signed Client Credentials access JWT for an active application. Choose a lifetime of 60 seconds–30 days and optional space-separated scopes. The `sub` claim is the application's database ID, matching the Client Credentials grant. These tokens do not represent users and cannot be used for `/userinfo` or account management. The page shows the signed token, header and claims.
+- **Rotate client secret:** select an application and explicitly confirm replacement. The client ID, callbacks and branding remain unchanged. The previous secret stops authenticating immediately, including cached client lookups; copy the replacement into the application's server configuration. Already issued JWTs remain valid until expiration. Rotating the Playground secret also requires updating the demo configuration.
+
+Client secrets are shown after creation or rotation, behind a disclosure control. Keep them out of frontend and mobile code. App Tools uses the separate admin session, CSRF validation and `Cache-Control: no-store`, like User Tools.
+
+![App Tools](../img/screenshots/app-tools.png)
+
 ## Version history
 
 The **Versioning** section exposes read-only transactions and versions for users, connected accounts, applications, providers, email/Telegram templates and webhooks. Inspect operation types, transaction times and stored changes. This is model change history, not a complete security-event audit log or an automatic retention policy.

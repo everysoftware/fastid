@@ -4,10 +4,12 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from alembic.command import upgrade
+from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, async_sessionmaker
 
+from fastid.admin.factory import AdminAppFactory
 from fastid.api.app import api_app
 from fastid.cache.config import redis_settings
 from fastid.cache.dependencies import get_cache
@@ -156,3 +158,23 @@ async def redis_client() -> AsyncIterator[Redis]:
 async def cache(redis_client: Redis) -> AsyncIterator[RedisStorage]:
     yield RedisStorage(redis_client, key=redis_settings.major_key)
     await test_redis.flushdb()
+
+
+@pytest.fixture
+async def admin_client(engine: AsyncEngine) -> AsyncIterator[AsyncClient]:
+    api_app.dependency_overrides[get_uow_raw] = get_test_uow
+    api_app.dependency_overrides[get_cache] = get_test_cache
+    frontend_app.dependency_overrides[get_uow_raw] = get_test_uow
+    frontend_app.dependency_overrides[get_cache] = get_test_cache
+
+    root = FastAPI()
+    test_admin_app = AdminAppFactory(engine, base_url="", title="FastID Admin").create()
+    root.mount("/api/v1", api_app)
+    root.mount("/admin", test_admin_app)
+    root.mount("", frontend_app)
+
+    async with AsyncClient(transport=ASGITransport(app=root), base_url="http://testserver") as client:
+        yield client
+
+    api_app.dependency_overrides = {}
+    frontend_app.dependency_overrides = {}

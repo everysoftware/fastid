@@ -1,7 +1,21 @@
+{% macro menu_active_class(menu, request) -%}
+{%- set state = namespace(active=menu.is_active(request)) -%}
+{%- if menu.type_ == "View" and not menu.view.is_model -%}
+  {%- set state.active = state.active or request.url.path == menu.url(request).path -%}
+{%- elif menu.type_ == "Category" -%}
+  {%- for child in menu.children if child.is_visible(request) and child.is_accessible(request) -%}
+    {%- if menu_active_class(child, request) -%}
+      {%- set state.active = true -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
+{{- "active" if state.active else "" -}}
+{%- endmacro %}
+
 {% macro menu_category(menu, request) %}
 {% if menu.is_visible(request) and menu.is_accessible(request) %}
 <li class="nav-item dropdown">
-  <a class="nav-link dropdown-toggle {% if menu.is_active(request) %}active{% endif %}" data-bs-toggle="dropdown"
+  <a class="nav-link dropdown-toggle {{ menu_active_class(menu, request) }}" data-bs-toggle="dropdown"
     href="#">
     <span class="nav-link-icon d-md-none d-lg-inline-block">
       {% if menu.icon %}<i class="{{ menu.icon }}"></i>{% endif %}
@@ -13,7 +27,7 @@
       <div class="dropdown-menu-column">
         {% for sub_menu in menu.children %}
         {% if sub_menu.is_visible(request) and sub_menu.is_accessible(request) %}
-        <a class="nav-link ps-lg-3 {% if sub_menu.is_active(request) %}active{% endif %}"
+        <a class="nav-link ps-lg-3 {{ menu_active_class(sub_menu, request) }}"
           href="{{ sub_menu.url(request) }}">
           <span class="nav-link-icon d-md-none d-lg-inline-block">
             {% if sub_menu.icon %}<i class="{{ sub_menu.icon }}"></i>{% endif %}
@@ -32,7 +46,7 @@
 {% macro menu_item(menu, request) %}
 {% if menu.is_visible(request) and menu.is_accessible(request) %}
 <li class="nav-item">
-  <a class="nav-link {% if menu.is_active(request) %}active{% endif %}" href="{{ menu.url(request) }}">
+  <a class="nav-link {{ menu_active_class(menu, request) }}" href="{{ menu.url(request) }}">
     <span class="nav-link-icon d-md-none d-lg-inline-block">
       {% if menu.icon %}<i class="{{ menu.icon }}"></i>{% endif %}
     </span>

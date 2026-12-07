@@ -1,23 +1,15 @@
 import re
-from collections.abc import AsyncIterator
 
 import jwt
 import pytest
-from fastapi import FastAPI
-from httpx import ASGITransport, AsyncClient
+from httpx import AsyncClient
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from starlette import status
 
 from fastid.admin.config import admin_settings
-from fastid.admin.factory import AdminAppFactory
-from fastid.api.app import api_app
 from fastid.auth.models import User
-from fastid.cache.dependencies import get_cache
-from fastid.database.dependencies import get_uow_raw
 from fastid.database.uow import SQLAlchemyUOW
-from fastid.frontend.app import frontend_app
-from tests.dependencies import get_test_cache, get_test_uow
 
 
 def _extract_csrf(html: str) -> str:
@@ -32,26 +24,6 @@ def _extract_generated_token(html: str) -> str:
     return match.group(1).strip()
 
 
-@pytest.fixture
-async def admin_client(engine: AsyncEngine) -> AsyncIterator[AsyncClient]:
-    api_app.dependency_overrides[get_uow_raw] = get_test_uow
-    api_app.dependency_overrides[get_cache] = get_test_cache
-    frontend_app.dependency_overrides[get_uow_raw] = get_test_uow
-    frontend_app.dependency_overrides[get_cache] = get_test_cache
-
-    root = FastAPI()
-    test_admin_app = AdminAppFactory(engine, base_url="", title="FastID Admin").create()
-    root.mount("/api/v1", api_app)
-    root.mount("/admin", test_admin_app)
-    root.mount("", frontend_app)
-
-    async with AsyncClient(transport=ASGITransport(app=root), base_url="http://testserver") as client:
-        yield client
-
-    api_app.dependency_overrides = {}
-    frontend_app.dependency_overrides = {}
-
-
 async def _login_admin(client: AsyncClient) -> None:
     response = await client.post(
         "/admin/login",
@@ -59,6 +31,53 @@ async def _login_admin(client: AsyncClient) -> None:
         follow_redirects=False,
     )
     assert response.status_code == status.HTTP_302_FOUND
+
+
+def _active_navigation_titles(html: str) -> set[str]:
+    sidebar = html.split("</aside>", 1)[0]
+    links = re.findall(r'<a class="([^"]*)"[^>]*>(.*?)</a>', sidebar, re.DOTALL)
+    return {
+        title.group(1).strip()
+        for classes, content in links
+        if "nav-link" in classes.split()
+        and "active" in classes.split()
+        and (title := re.search(r'<span class="nav-link-title">([^<]+)</span>', content))
+    }
+
+
+@pytest.mark.parametrize("tab", ["register", "token", "impersonate"])
+async def test_user_tools_navigation_stays_active_on_tabs_and_validation_errors(
+    admin_client: AsyncClient, tab: str
+) -> None:
+    await _login_admin(admin_client)
+    page = await admin_client.get(f"/admin/user-tools?tab={tab}")
+    assert page.status_code == status.HTTP_200_OK
+    assert _active_navigation_titles(page.text) == {"Entities", "User Tools"}
+
+    invalid_form = await admin_client.post(
+        f"/admin/user-tools?tab={tab}",
+        data={"action": tab, "csrf_token": _extract_csrf(page.text)},
+    )
+    assert invalid_form.status_code == status.HTTP_200_OK
+    assert 'role="alert"' in invalid_form.text
+    assert _active_navigation_titles(invalid_form.text) == {"Entities", "User Tools"}
+
+
+@pytest.mark.parametrize(
+    ("path", "active_titles"),
+    [
+        ("/admin/", {"Overview"}),
+        ("/admin/user/list", {"Entities", "Users"}),
+        ("/admin/user/create", {"Entities", "Users"}),
+    ],
+)
+async def test_admin_navigation_highlights_current_page(
+    admin_client: AsyncClient, path: str, active_titles: set[str]
+) -> None:
+    await _login_admin(admin_client)
+    page = await admin_client.get(path)
+    assert page.status_code == status.HTTP_200_OK
+    assert _active_navigation_titles(page.text) == active_titles
 
 
 async def test_admin_routes_require_authentication(admin_client: AsyncClient) -> None:
