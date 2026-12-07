@@ -6,9 +6,14 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'SemVer release tag, e.g. v0.1.0 or v0.1.0-rc.1'
+        description: 'SemVer release tag, e.g. v1.0.0 or v1.0.0-rc.1'
         required: true
         type: string
+      attach_to_existing_release:
+        description: 'Upload packaged assets to an existing GitHub release'
+        required: false
+        default: false
+        type: boolean
   workflow_call:
     inputs:
       version:

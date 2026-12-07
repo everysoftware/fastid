@@ -1,5 +1,5 @@
 # ruff: noqa: INP001
-"""Проверка версии и сборка переносимых артефактов релиза без секретов."""
+"""Validate release versions and package portable secret-free release bundles."""
 
 import argparse
 import hashlib
@@ -16,31 +16,40 @@ SEMVER = re.compile(
 DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 
 
-def validate_version(tag: str, package_version: str) -> str:
+def read_expected_version(root: Path) -> str:
+    manifest_path = root / ".release-please-manifest.json"
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text())
+        version = manifest.get(".")
+        if isinstance(version, str) and version:
+            return version
+    return str(tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"])
+
+
+def validate_version(tag: str, expected_version: str) -> str:
     match = SEMVER.fullmatch(tag)
     if match is None:
-        msg = "Ожидается SemVer-тег vX.Y.Z или vX.Y.Z-prerelease"
+        msg = "Expected SemVer tag vX.Y.Z or vX.Y.Z-prerelease"
         raise ValueError(msg)
-    # The project metadata records the base version; prereleases are distribution channels of it.
-    if ".".join(match.group(1, 2, 3)) != package_version:
-        msg = "Версии тега и pyproject.toml должны совпадать"
+    # The release manifest records the base version; prereleases are distribution channels of it.
+    if ".".join(match.group(1, 2, 3)) != expected_version:
+        msg = f"Tag version {tag} must match release version {expected_version}"
         raise ValueError(msg)
     return tag[1:]
 
 
 def build_bundle(tag: str, revision: str, app_digest: str, demo_digest: str, output: Path) -> None:
     root = Path(__file__).resolve().parent.parent
-    package = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
-    version = validate_version(tag, package)
+    version = validate_version(tag, read_expected_version(root))
     if not re.fullmatch(r"[0-9a-f]{40}", revision):
-        msg = "Нужен полный SHA коммита"
+        msg = "Full 40-character commit SHA is required"
         raise ValueError(msg)
     if not all(DIGEST.fullmatch(value) for value in (app_digest, demo_digest)):
-        msg = "Нужны sha256 digest обоих опубликованных образов"
+        msg = "Both published image sha256 digests are required"
         raise ValueError(msg)
     images = {"fastid": f"everysoftware/fastid@{app_digest}", "playground": f"everysoftware/fastid@{demo_digest}"}
     if output.exists() and any(output.iterdir()):
-        message = "Каталог артефактов должен быть пустым"
+        message = "Release output directory must be empty"
         raise ValueError(message)
     output.mkdir(parents=True, exist_ok=True)
     compose = (root / "packaging/compose.yaml").read_text()
@@ -68,8 +77,7 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=Path("dist/release"))
     args = parser.parse_args()
     root = Path(__file__).resolve().parent.parent
-    package = tomllib.loads((root / "pyproject.toml").read_text())["project"]["version"]
-    version = validate_version(args.tag, package)
+    version = validate_version(args.tag, read_expected_version(root))
     if args.revision:
         build_bundle(args.tag, args.revision, args.app_digest, args.demo_digest, args.output)
     else:
