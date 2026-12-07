@@ -1,0 +1,20 @@
+CITATION.cff
+  h_529fe6ff27bd38 13
+CODE_OF_CONDUCT.md
+  h_529fe6ff27bd38 64
+SECURITY.md
+  h_529fe6ff27bd38 24
+pyproject.toml
+  h_529fe6ff27bd38 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8d70a5759b19d4973774543a4409ddd7e7079bc8",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
