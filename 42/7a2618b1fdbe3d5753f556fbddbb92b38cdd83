@@ -1,0 +1,18 @@
+.github/workflows/dockerhub.yml
+  h_529fe6ff27bd38 9,12-16
+packaging/release.py
+  h_529fe6ff27bd38 2,19-29,32,34-36,43,45,48,52,80
+tests/packaging/test_release.py
+  h_529fe6ff27bd38 1,12-13,27,31-37,39,41,55-56,67,71-72,77,79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "427a2618b1fdbe3d5753f556fbddbb92b38cdd83",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
