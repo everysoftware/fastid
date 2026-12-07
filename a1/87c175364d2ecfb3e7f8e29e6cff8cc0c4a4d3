@@ -1,0 +1,63 @@
+static/js/admin.js
+  s_5043ed613751b8::t_b528279347f344 65-66
+templates/sqladmin/base.html
+  s_5043ed613751b8::t_b528279347f344 43
+fastid/admin/views/app_tools.py
+  s_5043ed613751b8::t_e699da703a8e1d 47-52,173-178
+  s_5043ed613751b8::t_cd7a9b2b0eb0c1 166
+  s_5043ed613751b8::t_443283b266850a 107-112
+  s_5043ed613751b8::t_8447f4a76ba4cf 1-46,53-86,88-106,113-145,147-165,167-172,179-250
+  s_5043ed613751b8::t_fd241ebf2f48cc 87
+  s_5043ed613751b8::t_80d7716428c10a 146
+templates/sqladmin/app_tools.html
+  s_5043ed613751b8::t_67a5a1e2a4c332 1-162,164-177
+  s_5043ed613751b8::t_062eb3ac306aff 163
+templates/sqladmin/layout.html
+  s_5043ed613751b8::t_b528279347f344 68-74,87
+docs/docs/tutorial/admin.md
+  s_5043ed613751b8::t_42dc718658e257 31-42
+  s_5043ed613751b8::t_a0835227696bfa 29-30
+tests/conftest.py
+  s_5043ed613751b8::t_d19c7ee21e450b 7,12,161-180
+fastid/admin/views/settings.py
+  s_5043ed613751b8::t_7b3afcf335336d 2,4-5,9,39-53
+  s_5043ed613751b8::t_70c9f32b5404c2 54
+templates/sqladmin/_macros.html
+  s_5043ed613751b8::t_d6faaa0e1c12a9 1-14,18,30,49
+fastid/admin/factory.py
+  s_5043ed613751b8::t_cd7a9b2b0eb0c1 133
+  s_5043ed613751b8::t_fd241ebf2f48cc 14
+fastid/locales/ru.json
+  s_5043ed613751b8::t_42dc718658e257 438-440
+  s_5043ed613751b8::t_b528279347f344 293,303,390-437
+  s_5043ed613751b8::t_3cbd71dc55f051 441-443
+tests/api/test_admin.py
+  s_5043ed613751b8::t_d6faaa0e1c12a9 62
+  s_5043ed613751b8::t_d19c7ee21e450b 5,7
+  s_5043ed613751b8::t_653094d770a79d 36-61,63-82
+README.md
+  s_5043ed613751b8::t_42dc718658e257 18
+tests/api/test_app_tools.py
+  s_5043ed613751b8::t_d19c7ee21e450b 18,29,134,151,169,180
+  s_5043ed613751b8::t_a10fe792160592 28
+  s_5043ed613751b8::t_6c3f79b4ab9eb9 3-10,12,15,19-22,26-27,30-69,77-91,96-109,113-124,126-127,130-133,135-150,152-165,191,193,196-197,200,203
+  s_5043ed613751b8::t_443283b266850a 128-129
+  s_5043ed613751b8::t_eb7e22297c216e 1-2,11,13,23-25,70-76,92-95,110-112,166-167,170-179,181-187,201,211
+  s_5043ed613751b8::t_15685d15e1bd13 14,16-17,125,168,188-190,192,194-195,198-199,202,204-210,212-216
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a187c175364d2ecfb3e7f8e29e6cff8cc0c4a4d3",
+  "prompts": {},
+  "sessions": {
+    "s_5043ed613751b8": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a25029-0144-7b22-9e72-185995f9c7f0",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
