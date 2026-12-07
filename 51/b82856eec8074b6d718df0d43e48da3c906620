@@ -1,0 +1,24 @@
+.github/workflows/codeql.yml
+  h_529fe6ff27bd38 5-13,15-23,27-30,45-46,48-61
+.github/workflows/dockerhub.yml
+  h_529fe6ff27bd38 68-91
+.github/workflows/docs.yml
+  h_529fe6ff27bd38 9-13,17,20-21,24,26-27,46,54-57
+.github/workflows/release-please.yml
+  h_529fe6ff27bd38 4
+.github/workflows/smokeshow.yml
+  h_529fe6ff27bd38 10-12
+.github/workflows/test.yml
+  h_529fe6ff27bd38 7-18,23-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "51b82856eec8074b6d718df0d43e48da3c906620",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
