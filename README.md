@@ -75,6 +75,68 @@ Published [M2M token measurements](https://fastid.evsoft.dev/performance/) inclu
 
 ## Development
 
-Python 3.12+ and [uv](https://docs.astral.sh/uv/getting-started/installation/) are required for source development. Install dependencies with `uv sync --locked`, then install Git hooks with `uv run --locked pre-commit install --hook-type pre-commit --hook-type pre-push`. Before committing or pushing, run `uv run --locked mypy .`, `uv run --locked pre-commit run --all-files` and `uv run --locked pytest . -m "not slow"`. Build this documentation with `uv run --locked --group docs mkdocs build --strict -f docs/mkdocs.yml`. See the [setup guide](https://fastid.evsoft.dev/tutorial/setup/) before running the server outside Compose.
+Requires **Python 3.12+**, **[uv](https://docs.astral.sh/uv/getting-started/installation/)**, and **Docker with Compose**.
+
+### 1. Clone and install dependencies
+
+```bash
+git clone https://github.com/everysoftware/fastid.git
+cd fastid
+uv sync --locked
+uv run --locked pre-commit install --hook-type pre-commit --hook-type pre-push
+```
+
+### 2. Initialize credentials and start local services
+
+Generate `.env` and RSA signing keys in `certs/`, then start the backing services (PostgreSQL on `:5412`, Redis on `:6312`, Mailpit on `:8025` / `:1025`) or the full development Compose stack:
+
+```bash
+cp packaging/env.example .env.example
+sh packaging/generate-keys.sh
+
+# Backing services only (for running pytest or uvicorn locally)
+docker compose -f compose.yml -f compose-dev.yml up -d postgres redis mailpit --wait
+
+# Or run FastID inside Compose with live code mounts on http://localhost:8012
+docker compose -f compose.yml -f compose-dev.yml up -d --build --wait
+```
+
+To run the test suite or `uvicorn` directly on the host, add the generated `.env` passwords to `.env.local`:
+
+```dotenv
+FASTID_DB_URL=postgresql+asyncpg://fastid:<POSTGRES_PASSWORD>@localhost:5412/fastid
+FASTID_REDIS_URL=redis://:<REDIS_PASSWORD>@localhost:6312/0
+FASTID_TEST_DB_URL=postgresql+asyncpg://fastid:<POSTGRES_PASSWORD>@localhost:5412/fastid
+FASTID_TEST_REDIS_URL=redis://:<REDIS_PASSWORD>@localhost:6312/0
+```
+
+See the [setup guide](https://fastid.evsoft.dev/tutorial/setup/#run-python-from-source) for running migrations and `uvicorn` outside Compose.
+
+### 3. Run checks and tests
+
+Before committing or opening a pull request, run:
+
+```bash
+uv run --locked mypy .
+uv run --locked pre-commit run --all-files
+uv run --locked pytest . -m "not slow"
+```
+
+Useful `Makefile` shortcuts: `make lint` (auto-fix with Ruff and codespell), `make static` (`mypy`), `make test`, and `make testcov`.
+
+### 4. Build documentation
+
+```bash
+uv sync --locked --group docs
+uv run --locked --group docs mkdocs build --strict -f docs/mkdocs.yml
+uv run --locked --group docs mkdocs build --strict -f docs/mkdocs.ru.yml
+```
+
+### 5. Contributing
+
+- Target pull requests to `master` and use [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:`, `chore:`) so Release Please can automate versioning and changelogs.
+- When updating user-facing documentation, keep both English (`docs/docs/`) and Russian (`docs/translations/ru/`) in sync.
+
+## License
 
 Licensed under [MIT](LICENSE).
