@@ -1,13 +1,20 @@
 #!/bin/sh
 # Download a release into the current directory; no source checkout is required.
+# Usage: sh install.sh [latest | vX.Y.Z]
 set -eu
-version=${1:?Usage: sh install.sh vX.Y.Z (or vX.Y.Z-rc.N)}
+repo="https://github.com/everysoftware/fastid"
+version=${1:-latest}
+if [ "$version" = "latest" ]; then
+    resolved=$(curl --fail --silent --show-error --location --output /dev/null --write-out '%{url_effective}' "$repo/releases/latest")
+    version=${resolved##*/}
+fi
 case "$version" in
     v[0-9]*.[0-9]*.[0-9]*) ;;
-    *) echo 'Expected a version tag starting with v' >&2; exit 1 ;;
+    *) echo "Expected a release tag starting with v (got: $version)" >&2; exit 1 ;;
 esac
 case "$version" in *[!a-zA-Z0-9.-]*) echo 'Invalid version tag' >&2; exit 1 ;; esac
-base="https://github.com/everysoftware/fastid/releases/download/$version"
+printf 'Installing FastID %s...\n' "$version"
+base="$repo/releases/download/$version"
 staging=$(mktemp -d)
 trap 'rm -rf "$staging"' EXIT HUP INT TERM
 for asset in compose.yaml env.example env.demo.example generate-keys.sh release.json SHA256SUMS; do
@@ -27,4 +34,4 @@ for asset in compose.yaml generate-keys.sh release.json SHA256SUMS; do
 done
 chmod 700 generate-keys.sh
 ./generate-keys.sh
-printf '%s\n' 'Installed. Review .env, then run: docker compose pull && docker compose up -d --wait'
+printf 'Installed FastID %s. Review .env, then run: docker compose pull && docker compose up -d --wait\n' "$version"

@@ -2,17 +2,16 @@
 
 ## Установка релиза через Compose
 
-Опубликованные образы сейчас предназначены для Linux AMD64. Установите Docker с Compose, curl и OpenSSL. Выберите опубликованный тег на странице [GitHub Releases](https://github.com/everysoftware/fastid/releases); у предварительных релизов есть явный суффикс, например `-rc.2`.
+Опубликованные образы сейчас предназначены для Linux AMD64. Установите Docker с Compose, curl и OpenSSL. Запустите установщик в пустом каталоге, чтобы загрузить последний стабильный релиз с [GitHub Releases](https://github.com/everysoftware/fastid/releases/latest):
 
 ```bash
 mkdir fastid && cd fastid
-VERSION=v0.1.0-rc.2
-curl -fL "https://github.com/everysoftware/fastid/releases/download/$VERSION/install.sh" -o install.sh
-sh install.sh "$VERSION"
+curl -fsSL https://github.com/everysoftware/fastid/releases/latest/download/install.sh | sh
 # Review .env: public URL, administrator email and SMTP settings.
-docker compose pull
-docker compose up -d --wait
+docker compose pull && docker compose up -d --wait
 ```
+
+Чтобы установить конкретную версию или предварительный релиз (например, с суффиксом `-rc.1`), передайте тег аргументом: `curl -fsSL https://github.com/everysoftware/fastid/releases/latest/download/install.sh | sh -s -- v1.0.0`.
 
 Установщик загружает `compose.yaml`, примеры окружения, скрипт инициализации ключей и `release.json`, проверяет `SHA256SUMS`, при первой установке создаёт секреты и ключи подписи. Существующие `.env` и ключи сохраняются при обновлениях. Compose содержит неизменяемые digest образов FastID и Playground: серверы не клонируют и не собирают исходники.
 
@@ -43,7 +42,7 @@ Playground использует внутренний адрес Compose для �
 
 ## Обновление и версии
 
-Сохраните резервные копии PostgreSQL, `.env`, `.env.demo` и `certs/`. В том же каталоге установки запустите установщик со следующим тегом релиза, прочитайте примечания, затем выполните `docker compose pull && docker compose up -d --wait`. Установщик заменяет файлы релиза и примеры окружения, сохраняя фактическую конфигурацию и ключи. Для отката миграций может потребоваться восстановление базы: замена образа сама по себе не отменяет миграцию.
+Сохраните резервные копии PostgreSQL, `.env`, `.env.demo` и `certs/`. В том же каталоге установки повторно запустите установщик (или передайте нужный тег через `sh -s -- vX.Y.Z`), прочитайте примечания к релизу, затем выполните `docker compose pull && docker compose up -d --wait`. Установщик заменяет файлы релиза и примеры окружения, сохраняя фактическую конфигурацию и ключи. Для отката миграций может потребоваться восстановление базы: замена образа сама по себе не отменяет миграцию.
 
 Релизы используют `vMAJOR.MINOR.PATCH` с необязательными суффиксами предварительных релизов. Docker-теги `MAJOR.MINOR.PATCH` и `MAJOR.MINOR.PATCH-playground` версионированы; только стабильные релизы обновляют псевдонимы приложения `MAJOR`, `MAJOR.MINOR` и `latest`. Файлы релиза всегда используют digest образов. `release.json` фиксирует обе ссылки на образы и коммит исходников; `SHA256SUMS` покрывает загружаемые файлы.
 

@@ -25,23 +25,19 @@ FastID is a self-hosted authentication service built with FastAPI, SQLAlchemy, P
 
 ## Run locally
 
-Install Docker with Compose, curl and OpenSSL. Download a versioned [release](https://github.com/everysoftware/fastid/releases) into an empty directory; no source checkout or image build is required:
+Install Docker with Compose, curl and OpenSSL. Download the latest [release](https://github.com/everysoftware/fastid/releases/latest) into an empty directory; no source checkout or image build is required:
 
 ```bash
 mkdir fastid && cd fastid
-# Set this to a published release tag (including prereleases when testing).
-VERSION=v0.1.0-rc.2
-curl -fL "https://github.com/everysoftware/fastid/releases/download/$VERSION/install.sh" -o install.sh
-sh install.sh "$VERSION"
-docker compose pull
-docker compose up -d --wait
+curl -fsSL https://github.com/everysoftware/fastid/releases/latest/download/install.sh | sh
+docker compose pull && docker compose up -d --wait
 ```
 
-The installer checks release asset checksums, creates `.env` and signing keys, and preserves existing credentials on upgrades. Each release Compose file pins FastID and playground images by immutable digest. Review `.env` before starting: set the public URL and administrator email; use an SMTP provider for real email delivery.
+To install a specific version or prerelease, pass the tag to the installer (for example `... | sh -s -- v1.0.0`). The installer checks release asset checksums, creates `.env` and signing keys, and preserves existing credentials on upgrades. Each release Compose file pins FastID and playground images by immutable digest. Review `.env` before starting: set the public URL and administrator email; use an SMTP provider for real email delivery.
 
 Open [FastID](http://localhost:8012), the [admin panel](http://localhost:8012/admin/) and [API reference](http://localhost:8012/api/v1/docs). Administrator credentials are in `.env`; local email appears in [Mailpit](http://localhost:8025). The container applies database migrations on startup. PostgreSQL and Redis use persistent volumes.
 
-To upgrade, back up PostgreSQL and signing keys, rerun the installer with the new release tag in the same directory, then run `docker compose pull && docker compose up -d --wait`. See the [setup guide](https://fastid.evsoft.dev/tutorial/setup/) for the optional playground, source development and storage details.
+To upgrade, back up PostgreSQL and signing keys, rerun the installer in the same directory, then run `docker compose pull && docker compose up -d --wait`. See the [setup guide](https://fastid.evsoft.dev/tutorial/setup/) for the optional playground, source development and storage details.
 
 ## Connect an application
 

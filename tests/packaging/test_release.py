@@ -3,7 +3,9 @@
 import hashlib
 import importlib.util
 import json
+import os
 import shutil
+import stat
 import subprocess
 from pathlib import Path
 
@@ -80,3 +82,68 @@ def test_published_assets_have_portable_names(tmp_path: Path) -> None:
     assert (tmp_path / "env.example").is_file()
     assert (tmp_path / "env.demo.example").is_file()
     assert not any(item.name.startswith(".") for item in tmp_path.iterdir())
+
+
+def test_install_script_defaults_to_latest_and_validates_checksums(tmp_path: Path) -> None:
+    version = release.read_expected_version(ROOT)
+    tag = f"v{version}"
+    bundle_dir = tmp_path / "bundle"
+    install_dir = tmp_path / "install"
+    fake_bin = tmp_path / "bin"
+    install_dir.mkdir()
+    fake_bin.mkdir()
+
+    digest = "sha256:" + "a" * 64
+    release.build_bundle(tag, "b" * 40, digest, digest, bundle_dir)
+
+    fake_curl = fake_bin / "curl"
+    fake_curl.write_text(
+        f"""#!/bin/sh
+set -eu
+out=""
+write_out=""
+url=""
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        -o|--output) out=$2; shift 2 ;;
+        -w|--write-out) write_out=$2; shift 2 ;;
+        -*) shift ;;
+        *) url=$1; shift ;;
+    esac
+done
+if [ "$write_out" = "%{{url_effective}}" ]; then
+    printf 'https://github.com/everysoftware/fastid/releases/tag/{tag}'
+    exit 0
+fi
+asset=${{url##*/}}
+cp "{bundle_dir}/$asset" "$out"
+"""
+    )
+    fake_curl.chmod(fake_curl.stat().st_mode | stat.S_IEXEC)
+
+    env = dict(os.environ, PATH=f"{fake_bin}:{os.environ['PATH']}")
+    result = subprocess.run(  # noqa: S603
+        ["/bin/sh", str(ROOT / "packaging/install.sh")],
+        cwd=install_dir,
+        env=env,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    assert f"Installing FastID {tag}..." in result.stdout
+    assert f"Installed FastID {tag}." in result.stdout
+    assert (install_dir / "compose.yaml").is_file()
+    assert (install_dir / ".env").is_file()
+    assert (install_dir / "release.json").is_file()
+
+
+def test_install_script_rejects_invalid_version(tmp_path: Path) -> None:
+    result = subprocess.run(  # noqa: S603
+        ["/bin/sh", str(ROOT / "packaging/install.sh"), "1.0.0"],
+        cwd=tmp_path,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert "Expected a release tag starting with v" in result.stderr
