@@ -50,6 +50,7 @@ class User(VersionedEntity):
     notifications: Mapped[list[Notification]] = relationship(back_populates="user", cascade="delete")
     totp: Mapped[UserTOTP | None] = relationship(back_populates="user", uselist=False, cascade="all, delete-orphan")
     recovery_codes: Mapped[list[UserRecoveryCode]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    passkeys: Mapped[list[UserPasskey]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
     @property
     def has_totp(self) -> bool:
@@ -185,3 +186,20 @@ class UserRecoveryCode(Entity):
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
 
     user: Mapped[User] = relationship(back_populates="recovery_codes")
+
+
+class UserPasskey(Entity):
+    __tablename__ = "user_passkeys"
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    credential_id: Mapped[str] = mapped_column(unique=True, index=True)
+    public_key: Mapped[bytes] = mapped_column(LargeBinary)
+    sign_count: Mapped[int] = mapped_column(Integer, default=0)
+    name: Mapped[str]
+    transports: Mapped[str | None] = mapped_column(default=None)
+    aaguid: Mapped[str | None] = mapped_column(default=None)
+    backup_eligible: Mapped[bool] = mapped_column(default=False)
+    backup_state: Mapped[bool] = mapped_column(default=False)
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+
+    user: Mapped[User] = relationship(back_populates="passkeys")

@@ -26,6 +26,24 @@
         </p>
         <a href="/settings/two-factor" class="btn btn-outline-primary">{{ icon("shield", 16) }} {{ _("Manage 2FA") if totp_status and totp_status.enabled else _("Set up 2FA") }}</a>
     </section>
+    <section class="card account-panel">
+        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-1">
+            <h2 class="settings-section-heading mb-0">{{ _("Passkeys") }}</h2>
+            {% if passkeys_count %}
+                <span class="totp-status-badge is-enabled">{{ _("%(n)s registered", n=passkeys_count) }}</span>
+            {% else %}
+                <span class="totp-status-badge">{{ _("Off") }}</span>
+            {% endif %}
+        </div>
+        <p class="text-muted">
+            {% if passkeys_count %}
+                {{ _("Sign in without a password or verify two-factor login using Touch ID, Face ID, Windows Hello, or a security key.") }}
+            {% else %}
+                {{ _("Add a passkey for fast, phishing-resistant sign-in with Touch ID, Face ID, Windows Hello, or a hardware security key.") }}
+            {% endif %}
+        </p>
+        <a href="/settings/passkeys" class="btn btn-outline-primary">{{ icon("key", 16) }} {{ _("Manage passkeys") if passkeys_count else _("Add passkey") }}</a>
+    </section>
     <section class="card account-panel"><h2 class="settings-section-heading">{{ _("Connected services") }}</h2><p class="text-muted">{{ _("Choose how you sign in to %(title)s.", title=app_title) }}</p>
         {% for provider in providers_meta.enabled_providers %}
         <div class="provider-setting"><div><i class="fab {{ provider.icon }} me-2" aria-hidden="true"></i><strong>{{ provider.title }}</strong></div>

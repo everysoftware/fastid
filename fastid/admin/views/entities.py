@@ -12,7 +12,7 @@ from wtforms import Form, PasswordField
 from wtforms.validators import Optional as OptionalValidator
 
 from fastid.admin.views.base import BaseView
-from fastid.database.models import Notification, OAuthAccount, User, UserRecoveryCode, UserTOTP
+from fastid.database.models import Notification, OAuthAccount, User, UserPasskey, UserRecoveryCode, UserTOTP
 from fastid.security.crypto import crypt_ctx
 
 
@@ -31,10 +31,18 @@ class UserAdmin(BaseView, model=User):
         "notifications",
         "totp",
         "recovery_codes",
+        "passkeys",
         "created_at",
         "updated_at",
     ]
-    column_details_exclude_list = ["versions", "avatar_image", "hashed_password", "totp", "recovery_codes"]
+    column_details_exclude_list = [
+        "versions",
+        "avatar_image",
+        "hashed_password",
+        "totp",
+        "recovery_codes",
+        "passkeys",
+    ]
 
     column_list = [
         User.id,
@@ -158,6 +166,23 @@ class UserAdmin(BaseView, model=User):
             async with self.session_maker() as session:
                 await session.execute(delete(UserRecoveryCode).where(UserRecoveryCode.user_id.in_(pks)))
                 await session.execute(delete(UserTOTP).where(UserTOTP.user_id.in_(pks)))
+                await session.commit()
+        referer = request.headers.get("Referer") or str(request.url_for("admin:list", identity="user"))
+        return RedirectResponse(referer, status_code=302)
+
+    @action(
+        name="reset_passkeys",
+        label="Reset Passkeys",
+        confirmation_message="Remove all registered passkeys for the selected user(s)?",
+        add_in_detail=True,
+        add_in_list=True,
+    )
+    @login_required
+    async def action_reset_passkeys(self, request: Request) -> Response:
+        pks = [pk.strip() for pk in request.query_params.get("pks", "").split(",") if pk.strip()]
+        if pks:
+            async with self.session_maker() as session:
+                await session.execute(delete(UserPasskey).where(UserPasskey.user_id.in_(pks)))
                 await session.commit()
         referer = request.headers.get("Referer") or str(request.url_for("admin:list", identity="user"))
         return RedirectResponse(referer, status_code=302)

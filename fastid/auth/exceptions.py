@@ -89,3 +89,27 @@ class TOTPAlreadyEnabledError(ClientError):
 class InvalidMFAChallengeError(UnauthorizedError):
     message = "Invalid or expired two-factor authentication session"
     error_code = "invalid_mfa_challenge"
+
+
+class PasskeyNotFoundError(ClientError):
+    message = "Passkey not found"
+    error_code = "passkey_not_found"
+    status_code = status.HTTP_404_NOT_FOUND
+
+
+class PasskeyChallengeExpiredError(ClientError):
+    message = "Passkey challenge expired or invalid"
+    error_code = "passkey_challenge_expired"
+    status_code = status.HTTP_400_BAD_REQUEST
+
+
+class PasskeyVerificationError(ClientError):
+    message = "Passkey verification failed"
+    error_code = "passkey_verification_failed"
+    status_code = status.HTTP_400_BAD_REQUEST
+
+
+class PasskeyAlreadyRegisteredError(ClientError):
+    message = "This passkey is already registered"
+    error_code = "passkey_already_registered"
+    status_code = status.HTTP_409_CONFLICT
