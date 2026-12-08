@@ -1,13 +1,23 @@
 import ipaddress
+from typing import TYPE_CHECKING
 from urllib.parse import urlsplit, urlunsplit
 
 from fastid.oauth.constants import (
     CUSTOM_PROVIDER_SLUG_RE,
+    DEFAULT_CUSTOM_BUTTON_COLOR,
     DEFAULT_CUSTOM_SCOPES,
     HEX_COLOR_RE,
     OAUTH_PROVIDER_NAMES,
 )
 from fastid.oauth.exceptions import OAuthProviderValidationError
+from fastid.oauth.schemas import (
+    CustomOAuthProviderPayload,
+    OAuthProviderDTO,
+    ValidatedCustomProviderFields,
+)
+
+if TYPE_CHECKING:
+    from fastid.oauth.models import OAuthProvider
 
 LOCALHOST_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
 _DISALLOWED_AVATAR_HOST_SUFFIXES = (".localhost", ".local", ".internal")
@@ -163,3 +173,69 @@ def redact_url_for_log(raw: str) -> str:
     if not parsed.scheme or not parsed.netloc:
         return "<invalid-url>"
     return urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", ""))
+
+
+def provider_to_dto(provider: "OAuthProvider") -> OAuthProviderDTO:
+    """Convert an OAuthProvider ORM model into an OAuthProviderDTO."""
+    return OAuthProviderDTO(
+        id=provider.id,
+        created_at=provider.created_at,
+        updated_at=provider.updated_at,
+        name=provider.name,
+        enabled=provider.enabled,
+        client_id=provider.client_id,
+        has_secret=bool(provider.client_secret),
+        display_name=provider.display_name,
+        is_custom=provider.is_custom,
+        issuer_url=provider.issuer_url,
+        authorization_url=provider.authorization_url,
+        token_url=provider.token_url,
+        userinfo_url=provider.userinfo_url,
+        jwks_uri=provider.jwks_uri,
+        scopes=provider.scopes,
+        use_pkce=provider.use_pkce,
+        icon_url=provider.icon_url,
+        button_color=provider.button_color,
+    )
+
+
+def validate_custom_provider_fields(data: CustomOAuthProviderPayload) -> ValidatedCustomProviderFields:
+    """Validate and normalize fields for creating or updating a custom OAuth provider."""
+    display_name = data.display_name.strip()
+    if not display_name:
+        msg = "Display Name is required."
+        raise OAuthProviderValidationError(msg)
+    client_id = data.client_id.strip()
+    if not client_id:
+        msg = "Client ID is required."
+        raise OAuthProviderValidationError(msg)
+
+    issuer_url = validate_provider_url(data.issuer_url, field_label="Issuer URL")
+    authorization_url = validate_provider_url(data.authorization_url, field_label="Authorization URL")
+    token_url = validate_provider_url(data.token_url, field_label="Token URL")
+    userinfo_url = validate_provider_url(data.userinfo_url, field_label="Userinfo URL")
+    jwks_uri = validate_provider_url(data.jwks_uri, field_label="JWKS URI")
+
+    if not issuer_url and (not authorization_url or not token_url):
+        msg = "Provide either an Issuer URL (OIDC discovery) or both Authorization URL and Token URL."
+        raise OAuthProviderValidationError(msg)
+    if not issuer_url and not userinfo_url and not jwks_uri:
+        msg = "Provide a Userinfo URL or JWKS URI when Issuer URL is not set."
+        raise OAuthProviderValidationError(msg)
+
+    icon_url = validate_provider_url(data.icon_url, field_label="Icon URL", allow_relative=True)
+    button_color = validate_button_color(data.button_color) or DEFAULT_CUSTOM_BUTTON_COLOR
+    scopes = normalize_scopes(data.scopes)
+
+    return ValidatedCustomProviderFields(
+        display_name=display_name,
+        client_id=client_id,
+        issuer_url=issuer_url,
+        authorization_url=authorization_url,
+        token_url=token_url,
+        userinfo_url=userinfo_url,
+        jwks_uri=jwks_uri,
+        scopes=scopes,
+        icon_url=icon_url,
+        button_color=button_color,
+    )

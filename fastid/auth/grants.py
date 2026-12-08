@@ -1,8 +1,5 @@
 import asyncio
-import base64
-import hashlib
 import json
-import re
 import secrets
 from abc import abstractmethod
 from typing import Any
@@ -41,8 +38,10 @@ from fastid.auth.schemas import (
     UserDTO,
 )
 from fastid.auth.server import ServerURLDep
+from fastid.auth.utils import validate_pkce_challenge, verify_pkce_verifier
 from fastid.cache.dependencies import CacheDep
 from fastid.cache.exceptions import KeyNotFoundError, LockError, LockLostError
+from fastid.cache.locks import DistributedLock
 from fastid.core.base import UseCase
 from fastid.database.dependencies import UOWDep
 from fastid.database.exceptions import NoResultFoundError
@@ -89,14 +88,8 @@ class Grant(UseCase):
 
     async def _validate_client(self, client_id: str) -> ClientSnapshot:
         cache_key = f"apps:{client_id}"
-        try:
-            return ClientSnapshot.model_validate(await self.cache.get(cache_key))
-        except KeyNotFoundError:
-            pass
-        except (RedisConnectionError, RedisTimeoutError) as exc:
-            if not self._redis_pool_exhausted(exc):
-                raise
-            return await self._read_client_fresh(client_id)
+        if (snapshot := await self._read_cached_client(client_id, cache_key)) is not None:
+            return snapshot
         # Caller-owned transactions may contain uncommitted state; use them
         # directly rather than waiting for a distributed cache-fill lock.
         if self.uow.is_active and self.uow.session.in_transaction():
@@ -104,37 +97,22 @@ class Grant(UseCase):
 
         return await self._fill_client_cache(client_id, cache_key)
 
-    async def _fill_client_cache(self, client_id: str, cache_key: str) -> ClientSnapshot:  # noqa: PLR0911 - explicit cache/lock fallback paths
+    async def _read_cached_client(self, client_id: str, cache_key: str) -> ClientSnapshot | None:
         try:
             return ClientSnapshot.model_validate(await self.cache.get(cache_key))
         except KeyNotFoundError:
-            pass
+            return None
         except (RedisConnectionError, RedisTimeoutError) as exc:
             if not self._redis_pool_exhausted(exc):
                 raise
             return await self._read_client_fresh(client_id)
+
+    async def _fill_client_cache(self, client_id: str, cache_key: str) -> ClientSnapshot:
+        if (snapshot := await self._read_cached_client(client_id, cache_key)) is not None:
+            return snapshot
         try:
             async with self.cache.lock(cache_key, blocking=True, blocking_timeout=10, timeout=120) as lock:
-                try:
-                    return ClientSnapshot.model_validate(await self.cache.get(cache_key))
-                except KeyNotFoundError:
-                    pass
-                except (RedisConnectionError, RedisTimeoutError) as exc:
-                    if not self._redis_pool_exhausted(exc):
-                        raise
-                    return await self._read_client_fresh(client_id)
-                async with SQLAlchemyUOW(self.uow.session_factory) as read_uow:
-                    snapshot = await self._read_client(read_uow, client_id)
-                try:
-                    await self.cache.set(
-                        cache_key,
-                        snapshot.model_dump(mode="json"),
-                        expire=auth_settings.app_expires_in_seconds,
-                        lock=lock,
-                    )
-                except LockLostError:
-                    return await self._read_client_fresh(client_id)
-                return snapshot
+                return await self._populate_client_cache_locked(client_id, cache_key, lock)
         except LockError:
             # Another worker may be filling this key. Preserve token
             # issuance if its distributed lock exceeds our bounded wait.
@@ -143,6 +121,23 @@ class Grant(UseCase):
             if not self._redis_pool_exhausted(exc):
                 raise
             return await self._read_client_fresh(client_id)
+
+    async def _populate_client_cache_locked(
+        self, client_id: str, cache_key: str, lock: DistributedLock
+    ) -> ClientSnapshot:
+        if (snapshot := await self._read_cached_client(client_id, cache_key)) is not None:
+            return snapshot
+        snapshot = await self._read_client_fresh(client_id)
+        try:
+            await self.cache.set(
+                cache_key,
+                snapshot.model_dump(mode="json"),
+                expire=auth_settings.app_expires_in_seconds,
+                lock=lock,
+            )
+        except LockLostError:
+            return await self._read_client_fresh(client_id)
+        return snapshot
 
     @staticmethod
     def _redis_pool_exhausted(error: RedisConnectionError | RedisTimeoutError) -> bool:
@@ -286,13 +281,7 @@ class AuthorizationCodeGrant(Grant):
         if not scopes or not set(scopes) <= {"openid", "email", "name", "offline_access"}:
             raise InvalidScopeError
         consent.scope = " ".join(dict.fromkeys(scopes))
-        if consent.code_challenge is not None:
-            if consent.code_challenge_method != "S256" or not re.fullmatch(
-                r"[A-Za-z0-9_-]{43}", consent.code_challenge
-            ):
-                raise InvalidConsentError
-        elif consent.code_challenge_method is not None:
-            raise InvalidConsentError
+        validate_pkce_challenge(consent.code_challenge, consent.code_challenge_method)
         app = await self.validate_client(consent.client_id)
         app.verify_redirect_uri(consent.redirect_uri)
         return consent
@@ -323,17 +312,7 @@ class AuthorizationCodeGrant(Grant):
         record = json.loads(data)
         if form.redirect_uri != record["redirect_uri"]:
             raise InvalidAuthorizationCodeError
-        challenge = record["code_challenge"]
-        if challenge:
-            if not re.fullmatch(r"[A-Za-z0-9._~-]{43,128}", form.code_verifier):
-                raise InvalidAuthorizationCodeError
-            actual = (
-                base64.urlsafe_b64encode(hashlib.sha256(form.code_verifier.encode()).digest()).rstrip(b"=").decode()
-            )
-            if not secrets.compare_digest(challenge, actual):
-                raise InvalidAuthorizationCodeError
-        elif form.code_verifier:
-            raise InvalidAuthorizationCodeError
+        verify_pkce_verifier(record["code_challenge"], form.code_verifier)
         user = await self.uow.users.get(UUIDv7(record["user_id"]))
         return self.grant(user, record["scope"], oauth_client_id=form.client_id)
 

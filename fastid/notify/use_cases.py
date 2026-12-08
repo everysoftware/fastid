@@ -1,6 +1,7 @@
 import json
 import secrets
 import smtplib
+from uuid import UUID
 
 from fastid.auth.exceptions import EmailNotFoundError, InvalidTokenError
 from fastid.auth.models import User
@@ -34,7 +35,7 @@ from fastid.notify.schemas import (
     VerifyOTPRequest,
 )
 from fastid.notify.templating import jinja_env
-from fastid.notify.utils import format_otp_contact, resolve_user_contact
+from fastid.notify.utils import format_otp_contact, resolve_user_contact, verify_stored_otp
 from fastid.security.crypto import generate_otp
 from fastid.security.jwt import jwt_backend
 from fastid.security.schemas import JWTPayload
@@ -62,22 +63,48 @@ class NotificationUseCases(UseCase):
         if not runtime_settings.is_smtp_enabled():
             logger.info("Skipping email notification (%s): SMTP is disabled or host is not configured", dto.template)
             raise MethodDisabledError
+        contact = self._resolve_email_contact(user, contact)
+        subject, content = await self._render_email_content(user, dto)
+        await self.mail.send(contact=contact, subject=subject, content=content)
+        await self._record_notification(user.id, NotificationType.email, dto)
+
+    async def push_telegram(self, user: User, dto: PushNotificationRequest, contact: Contact | None = None) -> None:
+        if not runtime_settings.get_bool("integrations.telegram_notification_enabled"):
+            raise MethodDisabledError
+        contact = self._resolve_telegram_contact(user, contact)
+        content = await self._render_telegram_content(user, dto)
+        await self.telegram.send(contact=contact, content=content)
+        await self._record_notification(user.id, NotificationType.telegram, dto)
+
+    @staticmethod
+    def _resolve_email_contact(user: User, contact: Contact | None) -> Contact:
         if contact is None:
             try:
                 contact = user.email_contact()
             except ValueError as e:
                 raise NoEmailError from e
         assert contact.type == ContactType.email
+        return contact
 
+    @staticmethod
+    def _resolve_telegram_contact(user: User, contact: Contact | None) -> Contact:
+        if contact is None:
+            try:
+                contact = user.telegram_contact()
+            except ValueError as e:
+                raise NoTelegramIDError from e
+        assert contact.type == ContactType.telegram
+        return contact
+
+    async def _render_email_content(self, user: User, dto: PushNotificationRequest) -> tuple[str, str]:
         async with self.uow:
             base = await self.uow.email_templates.find(EmailTemplateSlugSpecification("base"))
-            base_template = jinja_env.from_string(base.source)
-
             try:
                 main = await self.uow.email_templates.find(EmailTemplateSlugSpecification(dto.template))
             except NoResultFoundError as e:
                 raise TemplateNotFoundError from e
 
+        base_template = jinja_env.from_string(base.source)
         main_template = jinja_env.from_string(main.source)
         content = main_template.render(
             base=base_template,
@@ -85,23 +112,9 @@ class NotificationUseCases(UseCase):
             from_name=runtime_settings.get_notify_from(),
             **dto.context,
         )
-        await self.mail.send(contact=contact, subject=main.subject, content=content)
-        notification = Notification(
-            user_id=user.id, type=NotificationType.email, template=dto.template, context=dto.context
-        )
-        async with self.uow:
-            await self.uow.notifications.add(notification)
+        return main.subject, content
 
-    async def push_telegram(self, user: User, dto: PushNotificationRequest, contact: Contact | None = None) -> None:
-        if not runtime_settings.get_bool("integrations.telegram_notification_enabled"):
-            raise MethodDisabledError
-        if contact is None:
-            try:
-                contact = user.telegram_contact()
-            except ValueError as e:
-                raise NoTelegramIDError from e
-        assert contact.type == ContactType.telegram
-
+    async def _render_telegram_content(self, user: User, dto: PushNotificationRequest) -> str:
         async with self.uow:
             try:
                 template = await self.uow.telegram_templates.find(TelegramTemplateSlugSpecification(dto.template))
@@ -109,11 +122,17 @@ class NotificationUseCases(UseCase):
                 raise TemplateNotFoundError from e
 
         jinja_template = jinja_env.from_string(template.source)
-        content = jinja_template.render(user=user, **dto.context)
-        await self.telegram.send(contact=contact, content=content)
+        return jinja_template.render(user=user, **dto.context)
+
+    async def _record_notification(
+        self,
+        user_id: UUID,
+        notification_type: NotificationType,
+        dto: PushNotificationRequest,
+    ) -> None:
         notification = Notification(
-            user_id=user.id,
-            type=NotificationType.telegram,
+            user_id=user_id,
+            type=notification_type,
             template=dto.template,
             context=dto.context,
         )
@@ -189,21 +208,7 @@ class NotificationUseCases(UseCase):
             stored = await self.cache.pop(f"otp:users:{user.id}")
         except KeyNotFoundError as e:
             raise WrongCodeError from e
-        if stored.startswith("{"):
-            try:
-                record = json.loads(stored)
-            except json.JSONDecodeError as e:
-                raise WrongCodeError from e
-            user_code = record.get("code")
-            if not isinstance(user_code, str) or not secrets.compare_digest(user_code, code):
-                raise WrongCodeError
-            if expected_action is not None and record.get("action") != str(expected_action):
-                raise WrongCodeError
-            if expected_contact is not None and record.get("contact") != expected_contact.strip().lower():
-                raise WrongCodeError
-            return
-        if not secrets.compare_digest(stored, code):
-            raise WrongCodeError
+        verify_stored_otp(stored, code, expected_action=expected_action, expected_contact=expected_contact)
 
     async def verify_otp(self, user: User | None, dto: VerifyOTPRequest) -> str:
         if dto.action == UserAction.recover_password:
@@ -214,10 +219,13 @@ class NotificationUseCases(UseCase):
             raise InvalidTokenError
         await self.validate_otp(user, dto.code, expected_action=dto.action, expected_contact=dto.email)
         contact = resolve_user_contact(user, dto.email)
+        return await self._issue_verify_token(user, dto.action, contact)
+
+    async def _issue_verify_token(self, user: User, action: UserAction, contact: str) -> str:
         jti = secrets.token_urlsafe(32)
         await self.cache.set(
             f"verify:jti:{jti}",
-            json.dumps({"sub": str(user.id), "action": str(dto.action), "contact": contact}),
+            json.dumps({"sub": str(user.id), "action": str(action), "contact": contact}),
             expire=jwt_backend.get_lifetime("verify"),
         )
         token_data = jwt_backend.create(
@@ -225,7 +233,7 @@ class NotificationUseCases(UseCase):
             JWTPayload(
                 sub=str(user.id),
                 jti=jti,
-                action=str(dto.action),
+                action=str(action),
                 contact=contact,
                 aud=self.server_url,
             ),

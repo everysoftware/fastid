@@ -27,7 +27,7 @@ from fastid.settings.schemas import (
     SettingSource,
 )
 from fastid.settings.utils import (
-    coerce_setting_value,
+    collect_group_setting_updates,
     deserialize_setting_value,
     is_env_overridden,
     runtime_settings,
@@ -111,40 +111,28 @@ class SystemSettingsService:
         return zones
 
     async def update_group(self, group: SettingGroup, submitted: Mapping[str, Any]) -> int:
-        group_defs = [d for d in SETTING_DEFINITIONS if d.group == group]
-        validated: list[tuple[str, Any, bool]] = []
-
-        for definition in group_defs:
-            if is_env_overridden(definition.env_var):
-                continue
-            if definition.key not in submitted:
-                continue
-            raw_value = submitted[definition.key]
-            if definition.is_secret and (raw_value is None or str(raw_value).strip() == ""):
-                # Empty secret input preserves the existing secret value.
-                continue
-            coerced = coerce_setting_value(definition, raw_value)
-            validated.append((definition.key, coerced, definition.is_secret))
-
+        validated = collect_group_setting_updates(group, submitted)
         if not validated:
             return 0
-
-        keys = [item[0] for item in validated]
         async with self._transaction() as uow:
-            existing_rows = await uow.system_settings.list_all(SystemSettingKeysSpecification(keys))
-            existing_by_key = {row.key: row for row in existing_rows}
-
-            for key, value, is_secret in validated:
-                definition = SETTING_DEFINITIONS_BY_KEY[key]
-                serialized = serialize_setting_value(definition, value)
-                if key in existing_by_key:
-                    existing_by_key[key].value = serialized
-                    existing_by_key[key].is_secret = is_secret
-                else:
-                    await uow.system_settings.add(SystemSetting(key=key, value=serialized, is_secret=is_secret))
-                runtime_settings.set_db_value(key, value)
-
+            await self._apply_group_updates(uow, validated)
         return len(validated)
+
+    @staticmethod
+    async def _apply_group_updates(uow: SQLAlchemyUOW, validated: list[tuple[str, Any, bool]]) -> None:
+        keys = [item[0] for item in validated]
+        existing_rows = await uow.system_settings.list_all(SystemSettingKeysSpecification(keys))
+        existing_by_key = {row.key: row for row in existing_rows}
+
+        for key, value, is_secret in validated:
+            definition = SETTING_DEFINITIONS_BY_KEY[key]
+            serialized = serialize_setting_value(definition, value)
+            if key in existing_by_key:
+                existing_by_key[key].value = serialized
+                existing_by_key[key].is_secret = is_secret
+            else:
+                await uow.system_settings.add(SystemSetting(key=key, value=serialized, is_secret=is_secret))
+            runtime_settings.set_db_value(key, value)
 
     async def reset_key(self, key: str) -> None:
         definition = SETTING_DEFINITIONS_BY_KEY.get(key)
@@ -168,59 +156,70 @@ class SystemSettingsService:
         return deleted
 
     async def upload_background(self, zone: str, data: bytes) -> BackgroundAssetDTO:
-        valid_zones = {z[0] for z in BACKGROUND_ZONES}
-        if zone not in valid_zones:
-            msg = f"Unsupported background zone: {zone}"
-            raise BackgroundUploadError(msg)
-
+        self._validate_background_zone(zone)
         content_type, etag = validate_background_image(data)
         slug = f"{zone}_background"
 
         async with self._transaction() as uow:
-            existing = await uow.system_assets.find_or_none(SystemAssetSlugSpecification(slug))
-            if existing is not None:
-                existing.content_type = content_type
-                existing.data = data
-                existing.etag = etag
-            else:
-                await uow.system_assets.add(
-                    SystemAsset(slug=slug, content_type=content_type, data=data, etag=etag),
-                )
-
-            bg_type_key = f"appearance.{zone}_bg_type"
-            bg_type_def = SETTING_DEFINITIONS_BY_KEY[bg_type_key]
-            if not is_env_overridden(bg_type_def.env_var):
-                existing_setting = await uow.system_settings.find_or_none(SystemSettingKeySpecification(bg_type_key))
-                serialized = serialize_setting_value(bg_type_def, "upload")
-                if existing_setting is not None:
-                    existing_setting.value = serialized
-                else:
-                    await uow.system_settings.add(SystemSetting(key=bg_type_key, value=serialized, is_secret=False))
-                runtime_settings.set_db_value(bg_type_key, "upload")
+            await self._upsert_background_asset(uow, slug, content_type, data, etag)
+            await self._sync_background_type_setting(uow, zone, "upload", create_if_missing=True)
 
         runtime_settings.set_asset_etag(slug, etag)
         return BackgroundAssetDTO(slug=slug, content_type=content_type, data=data, etag=etag)
 
     async def delete_background(self, zone: str) -> None:
-        valid_zones = {z[0] for z in BACKGROUND_ZONES}
-        if zone not in valid_zones:
-            msg = f"Unsupported background zone: {zone}"
-            raise BackgroundUploadError(msg)
-
+        self._validate_background_zone(zone)
         slug = f"{zone}_background"
         bg_type_key = f"appearance.{zone}_bg_type"
-        bg_type_def = SETTING_DEFINITIONS_BY_KEY[bg_type_key]
 
         async with self._transaction() as uow:
             await uow.system_assets.delete_many(SystemAssetSlugSpecification(slug))
-            if not is_env_overridden(bg_type_def.env_var) and runtime_settings.get_str(bg_type_key) == "upload":
-                existing_setting = await uow.system_settings.find_or_none(SystemSettingKeySpecification(bg_type_key))
-                serialized = serialize_setting_value(bg_type_def, "default")
-                if existing_setting is not None:
-                    existing_setting.value = serialized
-                runtime_settings.set_db_value(bg_type_key, "default")
+            if runtime_settings.get_str(bg_type_key) == "upload":
+                await self._sync_background_type_setting(uow, zone, "default", create_if_missing=False)
 
         runtime_settings.remove_asset_etag(slug)
+
+    @staticmethod
+    def _validate_background_zone(zone: str) -> None:
+        if zone not in {z[0] for z in BACKGROUND_ZONES}:
+            msg = f"Unsupported background zone: {zone}"
+            raise BackgroundUploadError(msg)
+
+    @staticmethod
+    async def _upsert_background_asset(
+        uow: SQLAlchemyUOW,
+        slug: str,
+        content_type: str,
+        data: bytes,
+        etag: str,
+    ) -> None:
+        existing = await uow.system_assets.find_or_none(SystemAssetSlugSpecification(slug))
+        if existing is not None:
+            existing.content_type = content_type
+            existing.data = data
+            existing.etag = etag
+            return
+        await uow.system_assets.add(SystemAsset(slug=slug, content_type=content_type, data=data, etag=etag))
+
+    @staticmethod
+    async def _sync_background_type_setting(
+        uow: SQLAlchemyUOW,
+        zone: str,
+        bg_type: str,
+        *,
+        create_if_missing: bool,
+    ) -> None:
+        bg_type_key = f"appearance.{zone}_bg_type"
+        bg_type_def = SETTING_DEFINITIONS_BY_KEY[bg_type_key]
+        if is_env_overridden(bg_type_def.env_var):
+            return
+        existing_setting = await uow.system_settings.find_or_none(SystemSettingKeySpecification(bg_type_key))
+        serialized = serialize_setting_value(bg_type_def, bg_type)
+        if existing_setting is not None:
+            existing_setting.value = serialized
+        elif create_if_missing:
+            await uow.system_settings.add(SystemSetting(key=bg_type_key, value=serialized, is_secret=False))
+        runtime_settings.set_db_value(bg_type_key, bg_type)
 
     async def get_background_asset(self, slug: str) -> BackgroundAssetDTO | None:
         async with self._transaction() as uow:

@@ -10,9 +10,10 @@ from fastid.database.dependencies import UOWDep
 from fastid.database.exceptions import NoResultFoundError
 from fastid.database.utils import UUIDv7
 from fastid.notify.schemas import UserAction
-from fastid.notify.utils import resolve_user_contact
+from fastid.notify.utils import resolve_valid_verify_contacts
 from fastid.security.exceptions import JWTError
 from fastid.security.jwt import jwt_backend
+from fastid.security.schemas import JWTPayload
 from fastid.settings.exceptions import AuthFeatureDisabledError
 from fastid.settings.utils import runtime_settings, validate_password_policy
 
@@ -55,14 +56,8 @@ class AuthUseCases(UseCase):
 
     async def check_verify_token(self, token: str, *, allowed_actions: set[UserAction]) -> bool:
         try:
-            payload = jwt_backend.validate("verify", token, issuer=self.server_url, audience=self.server_url)
-        except JWTError:
-            return False
-        if not payload.jti or not payload.action or payload.action not in {str(a) for a in allowed_actions}:
-            return False
-        try:
-            await self.cache.get(f"verify:jti:{payload.jti}")
-        except KeyNotFoundError:
+            await self._validate_verify_token(token, allowed_actions, require_contact=False)
+        except InvalidTokenError:
             return False
         return True
 
@@ -74,6 +69,26 @@ class AuthUseCases(UseCase):
         expected_contact: str | None = None,
         allow_current_contact: bool = False,
     ) -> User:
+        payload = await self._validate_verify_token(token, allowed_actions, require_contact=True)
+        user = await self._get_user_by_sub(payload.sub)
+        valid_contacts = resolve_valid_verify_contacts(
+            user,
+            expected_contact=expected_contact,
+            allow_current_contact=allow_current_contact,
+        )
+        if payload.contact not in valid_contacts:
+            raise InvalidTokenError
+        assert payload.jti is not None
+        await self._pop_verify_jti(payload.jti)
+        return user
+
+    async def _validate_verify_token(
+        self,
+        token: str,
+        allowed_actions: set[UserAction],
+        *,
+        require_contact: bool,
+    ) -> JWTPayload:
         try:
             payload = jwt_backend.validate("verify", token, issuer=self.server_url, audience=self.server_url)
         except JWTError as e:
@@ -81,7 +96,7 @@ class AuthUseCases(UseCase):
         if (
             not payload.jti
             or not payload.action
-            or not payload.contact
+            or (require_contact and not payload.contact)
             or payload.action not in {str(a) for a in allowed_actions}
         ):
             raise InvalidTokenError
@@ -89,19 +104,16 @@ class AuthUseCases(UseCase):
             await self.cache.get(f"verify:jti:{payload.jti}")
         except KeyNotFoundError as e:
             raise InvalidTokenError from e
+        return payload
+
+    async def _get_user_by_sub(self, sub: str | None) -> User:
         try:
-            user = await self.uow.users.get(UUIDv7(payload.sub))
+            return await self.uow.users.get(UUIDv7(sub))
         except NoResultFoundError as e:
             raise UserIDNotFoundError from e
-        valid_contacts = (
-            {resolve_user_contact(user)} if expected_contact is None else {expected_contact.strip().lower()}
-        )
-        if expected_contact is not None and allow_current_contact:
-            valid_contacts.add(resolve_user_contact(user))
-        if payload.contact not in valid_contacts:
-            raise InvalidTokenError
+
+    async def _pop_verify_jti(self, jti: str) -> None:
         try:
-            await self.cache.pop(f"verify:jti:{payload.jti}")
+            await self.cache.pop(f"verify:jti:{jti}")
         except KeyNotFoundError as e:
             raise InvalidTokenError from e
-        return user

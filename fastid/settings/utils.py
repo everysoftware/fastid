@@ -4,8 +4,11 @@ import base64
 import json
 import os
 import re
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 from cryptography.fernet import Fernet, InvalidToken
 from cryptography.hazmat.primitives import hashes
@@ -15,6 +18,7 @@ from fastid.auth.config import auth_settings
 from fastid.settings.constants import (
     BACKGROUND_PRESET_STYLES,
     MAX_BACKGROUND_BYTES,
+    SETTING_DEFINITIONS,
     SETTING_DEFINITIONS_BY_KEY,
     SETTINGS_FERNET_INFO,
     SETTINGS_FERNET_SALT,
@@ -25,6 +29,7 @@ from fastid.settings.schemas import (
     AuthPolicyDTO,
     LegalContextDTO,
     SettingDefinition,
+    SettingGroup,
     SettingInputType,
     SettingSource,
 )
@@ -195,6 +200,23 @@ def deserialize_setting_value(definition: SettingDefinition, stored: str | None)
         return coerce_setting_value(definition, parsed)
     except SettingValidationError:
         return definition.default
+
+
+def collect_group_setting_updates(group: SettingGroup, submitted: Mapping[str, Any]) -> list[tuple[str, Any, bool]]:
+    """Filter, validate, and coerce submitted settings for a setting group."""
+    validated: list[tuple[str, Any, bool]] = []
+    for definition in SETTING_DEFINITIONS:
+        if definition.group != group or is_env_overridden(definition.env_var):
+            continue
+        if definition.key not in submitted:
+            continue
+        raw_value = submitted[definition.key]
+        if definition.is_secret and (raw_value is None or str(raw_value).strip() == ""):
+            # Empty secret input preserves the existing secret value.
+            continue
+        coerced = coerce_setting_value(definition, raw_value)
+        validated.append((definition.key, coerced, definition.is_secret))
+    return validated
 
 
 def _hex_to_rgb(hex_color: str) -> tuple[int, int, int]:

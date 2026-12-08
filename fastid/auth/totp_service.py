@@ -1,6 +1,7 @@
 import json
 import secrets
 from datetime import UTC, datetime
+from typing import Any
 from uuid import UUID
 
 from fastid.auth.constants import MFA_CHALLENGE_TTL_SECONDS, MFA_MAX_ATTEMPTS
@@ -128,40 +129,52 @@ class TOTPUseCases:
 
     async def verify_mfa_challenge(self, mfa_token: str, code: str) -> User:
         key = f"mfa:{mfa_token}"
+        data = await self._load_mfa_data(key)
+        user_id = UUID(data["user_id"])
+
+        async with self.uow:
+            totp = await self._get_confirmed_totp_for_mfa(key, user_id)
+            if not await self._verify_totp_or_recovery(user_id, totp, code):
+                await self._record_failed_mfa_attempt(key, data)
+                raise InvalidTOTPCodeError
+
+            user = await self._get_active_user_for_mfa(key, user_id)
+            await self.uow.commit()
+
+        await self.cache.delete(key)
+        return user
+
+    async def _load_mfa_data(self, key: str) -> dict[str, Any]:
         try:
             raw = await self.cache.get(key)
         except KeyNotFoundError as exc:
             raise InvalidMFAChallengeError from exc
-
-        data = json.loads(raw)
-        attempts = int(data.get("attempts", 0))
-        if attempts >= MFA_MAX_ATTEMPTS:
+        data: dict[str, Any] = json.loads(raw)
+        if int(data.get("attempts", 0)) >= MFA_MAX_ATTEMPTS:
             await self.cache.delete(key)
             raise InvalidMFAChallengeError
+        return data
 
-        user_id = UUID(data["user_id"])
-        async with self.uow:
-            totp = await self.uow.user_totp.find_or_none(TOTPByUserSpecification(user_id))
-            if totp is None or not totp.is_confirmed:
-                await self.cache.delete(key)
-                raise InvalidMFAChallengeError
+    async def _record_failed_mfa_attempt(self, key: str, data: dict[str, Any]) -> None:
+        next_attempts = int(data.get("attempts", 0)) + 1
+        if next_attempts >= MFA_MAX_ATTEMPTS:
+            await self.cache.delete(key)
+            return
+        data["attempts"] = next_attempts
+        await self.cache.set(key, json.dumps(data), expire=MFA_CHALLENGE_TTL_SECONDS)
 
-            if not await self._verify_totp_or_recovery(user_id, totp, code):
-                next_attempts = attempts + 1
-                if next_attempts >= MFA_MAX_ATTEMPTS:
-                    await self.cache.delete(key)
-                else:
-                    data["attempts"] = next_attempts
-                    await self.cache.set(key, json.dumps(data), expire=MFA_CHALLENGE_TTL_SECONDS)
-                raise InvalidTOTPCodeError
+    async def _get_confirmed_totp_for_mfa(self, key: str, user_id: UUID) -> UserTOTP:
+        totp = await self.uow.user_totp.find_or_none(TOTPByUserSpecification(user_id))
+        if totp is None or not totp.is_confirmed:
+            await self.cache.delete(key)
+            raise InvalidMFAChallengeError
+        return totp
 
-            user = await self.uow.users.get_or_none(user_id)
-            if user is None or not user.is_active:
-                await self.cache.delete(key)
-                raise InvalidMFAChallengeError
-            await self.uow.commit()
-
-        await self.cache.delete(key)
+    async def _get_active_user_for_mfa(self, key: str, user_id: UUID) -> User:
+        user = await self.uow.users.get_or_none(user_id)
+        if user is None or not user.is_active:
+            await self.cache.delete(key)
+            raise InvalidMFAChallengeError
         return user
 
     async def _require_confirmed_totp(self, user_id: UUID) -> UserTOTP:
