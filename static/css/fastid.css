@@ -303,3 +303,23 @@ form[aria-busy="true"] button[type="submit"] .ui-icon { display: none; }
     .fastid-footer { padding: 20px 16px; gap: 8px 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .button-spinner { animation: none !important; } .consent-switch-track::after { transition: none; } }
+
+/* Two-factor authentication (TOTP) */
+.totp-back-link { display: inline-block; font-size: 13px; color: var(--fid-muted); text-decoration: none; }
+.totp-back-link:hover { color: var(--fid-text); text-decoration: underline; }
+.totp-status-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 500; background: var(--fid-soft); border: 1px solid var(--fid-line); color: var(--fid-muted); }
+.totp-status-badge.is-enabled { background: rgba(33, 136, 56, 0.12); border-color: rgba(33, 136, 56, 0.3); color: var(--fid-accent); }
+.totp-feedback { padding: 10px 14px; border-radius: 6px; margin-bottom: 18px; font-size: 13px; border: 1px solid var(--fid-line); background: var(--fid-soft); color: var(--fid-text); }
+.totp-feedback.is-success { border-color: rgba(33, 136, 56, 0.3); background: rgba(33, 136, 56, 0.08); color: var(--fid-accent); }
+.totp-feedback.is-error { border-color: rgba(220, 38, 38, 0.3); background: rgba(220, 38, 38, 0.08); color: var(--fid-danger, #dc2626); }
+.totp-qr-wrap { display: flex; align-items: flex-start; gap: 24px; flex-wrap: wrap; }
+.totp-qr-box { padding: 12px; background: #ffffff; border: 1px solid var(--fid-line); border-radius: 8px; flex: none; }
+.totp-qr-svg { display: block; width: 176px; height: 176px; }
+.totp-secret-box { flex: 1 1 240px; min-width: 0; }
+.totp-secret-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.totp-secret-code { padding: 7px 10px; border-radius: 6px; background: var(--fid-soft); border: 1px solid var(--fid-line); font-size: 13px; letter-spacing: 0.06em; word-break: break-all; }
+.totp-inline-form { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; max-width: 440px; }
+.totp-inline-form .form-control { flex: 1 1 180px; }
+.totp-recovery-grid { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.totp-recovery-grid li { padding: 8px 10px; border-radius: 6px; background: var(--fid-soft); border: 1px solid var(--fid-line); text-align: center; }
+.totp-recovery-grid code { font-size: 13px; letter-spacing: 0.05em; font-variant-numeric: tabular-nums; }
