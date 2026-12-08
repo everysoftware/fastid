@@ -1,20 +1,16 @@
-from __future__ import annotations
-
+from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
+from fastapi import Request
 from webauthn.helpers import base64url_to_bytes
 from webauthn.helpers.structs import AuthenticatorTransport, PublicKeyCredentialDescriptor
 
 from fastid.auth.exceptions import NoTokenProvidedError, PasskeyVerificationError
+from fastid.security.transport import Transport
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
-
-    from fastapi import Request
-
     from fastid.auth.models import UserPasskey
-    from fastid.security.transport import Transport
 
 
 class AuthBus:
@@ -73,7 +69,7 @@ def extract_credential_id(credential: dict[str, Any]) -> str:
     return raw_id
 
 
-def passkeys_to_descriptors(passkeys: list[UserPasskey]) -> list[PublicKeyCredentialDescriptor]:
+def passkeys_to_descriptors(passkeys: list["UserPasskey"]) -> list[PublicKeyCredentialDescriptor]:
     return [
         PublicKeyCredentialDescriptor(
             id=base64url_to_bytes(pk.credential_id),
