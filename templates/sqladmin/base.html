@@ -6,6 +6,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark">
+  {% set admin_appearance = get_appearance() %}
+  <meta name="theme-color" content="{{ admin_appearance.accent_color }}">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="{{ get_branding_title() }}">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
   <link rel="stylesheet" href="{{ url_for('admin:statics', path='css/tabler.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('admin:statics', path='css/tabler-icons.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('admin:statics', path='css/fontawesome-all.min.css') }}">
@@ -14,7 +22,6 @@
   <link rel="stylesheet" href="{{ url_for('admin:statics', path='css/main.css') }}">
   <link rel="stylesheet" href="/static/fonts/inter.css">
   <link rel="stylesheet" href="/static/css/admin.css?v={{ asset_v }}">
-  {% set admin_appearance = get_appearance() %}
   {% if admin_appearance.admin_css %}
   <style id="fastid-admin-appearance">{{ admin_appearance.admin_css|safe }}</style>
   {% endif %}
