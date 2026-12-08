@@ -25,17 +25,18 @@
                     </div>
                 </div>
 
+
+                <h1 class="consent-heading" id="consent-title">{{ app.name }}</h1>
+                <p class="consent-subtitle">
+                    {% if app.description %}{{ _(app.description) }}{% else %}{{ _("wants to sign you in with %(title)s", title=app_title) }}{% endif %}
+                </p>
+
                 {% if redirect_host %}
                 <div class="consent-origin">
                     {{ icon("lock", 12) }}
                     <span>{{ redirect_host }}</span>
                 </div>
                 {% endif %}
-
-                <h1 class="consent-heading" id="consent-title">{{ app.name }}</h1>
-                <p class="consent-subtitle">
-                    {% if app.description %}{{ _(app.description) }}{% else %}{{ _("wants to sign you in with %(title)s", title=app_title) }}{% endif %}
-                </p>
 
                 {% if app.homepage_url or app.privacy_policy_url or app.terms_of_service_url %}
                 <nav class="consent-links" aria-label="{{ _('Application information') }}">

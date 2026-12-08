@@ -7,7 +7,7 @@
       {% if admin.favicon_url %}
       <img src="{{ admin.favicon_url }}" alt="{{ admin.title }}">
       {% endif %}
-      <span>{{ _("FASTID · ADMIN CONSOLE") }}</span>
+      <span>{{ admin.title }}</span>
     </div>
     <h1 class="fid-login-title">{{ _("Sign in to %(name)s", name=admin.title) }}</h1>
     <p class="fid-login-sub">{{ _("Manage users, OAuth applications, providers, and audit logs.") }}</p>

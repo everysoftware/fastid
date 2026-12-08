@@ -14,16 +14,16 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
     <link rel="stylesheet" href="/static/fonts/inter.css"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/8.0.0/mdb.min.css"/>
-    <link rel="stylesheet" href="/static/css/fastid.css?v=19"/>
+    <link rel="stylesheet" href="/static/css/fastid.css?v=20"/>
     {% block links %} {% endblock %}
     <style>
         .form-control:-webkit-autofill,
         .form-control:-webkit-autofill:hover,
         .form-control:-webkit-autofill:focus,
         .form-control:-webkit-autofill:active {
-            border: none;
+            border: 1px solid var(--fid-line-strong);
             -webkit-text-fill-color: var(--mdb-body-color);
-            -webkit-box-shadow: 0 0 0 100px var(--mdb-body-bg) inset !important;
+            -webkit-box-shadow: 0 0 0 100px var(--fid-surface) inset !important;
         }
 
         {% block style %}{% endblock %}

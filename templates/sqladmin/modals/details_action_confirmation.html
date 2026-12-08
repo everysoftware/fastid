@@ -1,9 +1,8 @@
-<div class="modal modal-blur fade" id="modal-confirmation-{{ custom_action }}" tabindex="-1" role="dialog"
+<div class="modal fade" id="modal-confirmation-{{ custom_action }}" tabindex="-1" role="dialog"
   aria-hidden="true">
   <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
     <div class="modal-content">
       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ _('Close') }}"></button>
-      <div class="modal-status bg-blue"></div>
       <div class="modal-body text-center py-4">
         <h3>{{ confirmation_message }}</h3>
         <div id="modal-delete-text" class="text-muted"></div>
@@ -17,7 +16,7 @@
               </a>
             </div>
             <div class="col">
-              <a href="{{ url }}" class="btn btn-blue w-100">
+              <a href="{{ url }}" class="btn btn-primary w-100">
                 {{ _("Yes") }}
               </a>
             </div>

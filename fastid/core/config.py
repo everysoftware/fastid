@@ -51,7 +51,7 @@ class BrandingSettings(BaseSettings):
     api_swagger_title: str = Field(default_factory=lambda data: f"{data['title']} API")
     frontend_swagger_title: str = Field(default_factory=lambda data: f"{data['title']} Frontend")
     admin_swagger_title: str = Field(default_factory=lambda data: f"{data['title']} Admin")
-    admin_favicon_url: str = join_url_path(core_settings.frontend_path, "static/assets/favicon.png")
+    admin_favicon_url: str = join_url_path(core_settings.frontend_path, "static/assets/admin-favicon.svg")
     admin_logo_url: str = join_url_path(core_settings.frontend_path, "static/assets/logo_text.png")
     notify_from: str = Field(default_factory=lambda data: data["title"])
 

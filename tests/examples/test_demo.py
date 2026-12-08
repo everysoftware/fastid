@@ -267,15 +267,15 @@ async def test_playground_localizes_all_views_and_preserves_language(language: s
                 "What to request from FastID",
                 "Your account will appear here",
                 "Show token",
-                "SESSION ACTIVITY",
-                "AUTHORIZATION FLOW",
+                "Session activity",
+                "Authorization flow",
             ],
             "ru": [
                 "Что запросить у FastID",
                 "Здесь появится ваш аккаунт",
                 "Показать токен",
-                "ЖУРНАЛ СЕССИИ",
-                "ПОТОК АВТОРИЗАЦИИ",
+                "Журнал сессии",
+                "Поток авторизации",
             ],
         }
         session = app.state.sessions.get(browser.cookies["fastid_demo"])
