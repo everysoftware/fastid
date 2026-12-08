@@ -17,6 +17,7 @@ from fastid.database.uow import SQLAlchemyUOW
 from fastid.notify.models import EmailTemplate, TelegramTemplate
 from fastid.notify.schemas import UserAction
 from fastid.notify.utils import collect_email_templates, collect_telegram_templates
+from fastid.oauth import dependencies as oauth_deps
 from fastid.oauth.models import OAUTH_PROVIDER_NAMES, OAuthProvider
 from fastid.security.crypto import generate_otp
 from fastid.webhooks.models import Webhook
@@ -50,6 +51,25 @@ def _mock_webhook_transport(
     _mock_webhook_http_client: httpx.AsyncClient,
 ) -> None:
     monkeypatch.setattr(webhook_sender_deps, "client", _mock_webhook_http_client)
+
+
+def _mock_avatar_handler(_request: httpx.Request) -> httpx.Response:
+    return httpx.Response(status.HTTP_404_NOT_FOUND)
+
+
+@pytest.fixture(scope="session")
+async def _mock_avatar_http_client() -> AsyncIterator[httpx.AsyncClient]:
+    transport = httpx.MockTransport(_mock_avatar_handler)
+    async with httpx.AsyncClient(transport=transport) as http_client:
+        yield http_client
+
+
+@pytest.fixture(autouse=True)
+def _mock_avatar_transport(
+    monkeypatch: pytest.MonkeyPatch,
+    _mock_avatar_http_client: httpx.AsyncClient,
+) -> None:
+    monkeypatch.setattr(oauth_deps, "avatar_http_client", _mock_avatar_http_client)
 
 
 @lru_cache(maxsize=1)

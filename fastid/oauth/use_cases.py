@@ -11,6 +11,7 @@ from fastid.database.schemas import LimitOffset, Page, Sorting
 from fastid.integrations.base.oauth import OAuth2Client
 from fastid.integrations.dependencies import OAuth2RegistryDep
 from fastid.integrations.exceptions import IntegrationError
+from fastid.oauth.avatar_service import OAuthAvatarService
 from fastid.oauth.exceptions import (
     OAuthAccountInUseError,
     OAuthAccountLinkingRequiredError,
@@ -33,10 +34,12 @@ class OAuthUseCases(UseCase):
         uow: UOWDep,
         registry: OAuth2RegistryDep,
         server_url: ServerURLDep,
+        avatar_service: OAuthAvatarService | None = None,
     ) -> None:
         self.uow = uow
         self.registry = registry
         self.server_url = server_url
+        self.avatar_service = avatar_service or OAuthAvatarService()
 
     async def get_login_url(self, provider: str, state: str | None = None) -> str:
         async with self._get_client(provider) as client:
@@ -60,6 +63,7 @@ class OAuthUseCases(UseCase):
         except NoResultFoundError:
             account = await self._register(open_id)
         user = await self.uow.users.get(account.user_id)
+        await self._import_avatar_if_needed(user, open_id)
         await self.uow.commit()
         token_data = jwt_backend.create("access", JWTPayload(sub=str(user.id)), issuer=self.server_url)
         return TokenResponse(access_token=token_data[0])
@@ -80,6 +84,7 @@ class OAuthUseCases(UseCase):
         user.connect_open_id(open_id)
         account = OAuthAccount.from_open_id(open_id, user.id)
         account = await self.uow.oauth_accounts.add(account)
+        await self._import_avatar_if_needed(user, open_id)
         await self.uow.commit()
         return account
 
@@ -131,3 +136,10 @@ class OAuthUseCases(UseCase):
         account = OAuthAccount.from_open_id(open_id, user.id)
         await self.uow.oauth_accounts.add(account)
         return account
+
+    async def _import_avatar_if_needed(self, user: User, open_id: OpenIDBearer) -> None:
+        if user.has_avatar or not open_id.picture:
+            return
+        avatar_bytes = await self.avatar_service.import_from_url(open_id.picture)
+        if avatar_bytes is not None:
+            user.avatar_image = avatar_bytes

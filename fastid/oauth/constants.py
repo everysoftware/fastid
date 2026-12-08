@@ -8,6 +8,10 @@ HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 DEFAULT_CUSTOM_SCOPES = "openid email profile"
 DEFAULT_CUSTOM_BUTTON_COLOR = "#3b82f6"
 
+AVATAR_IMPORT_TIMEOUT_SECONDS = 5.0
+AVATAR_IMPORT_MAX_REDIRECTS = 3
+AVATAR_REDIRECT_STATUS_CODES: frozenset[int] = frozenset({301, 302, 303, 307, 308})
+
 BUILTIN_PROVIDER_SPECS: dict[str, dict[str, str]] = {
     "google": {
         "title": "Google",

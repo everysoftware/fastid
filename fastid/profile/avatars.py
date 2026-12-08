@@ -14,6 +14,7 @@ from fastid.database.dependencies import UOWDep
 MAX_UPLOAD = 5 * 1024 * 1024
 MAX_PIXELS = 16_000_000
 AVATAR_SIZE = (256, 256)
+ALLOWED_AVATAR_CONTENT_TYPES = frozenset({"image/jpeg", "image/png", "image/webp"})
 router = APIRouter(tags=["Users"])
 
 
@@ -30,7 +31,8 @@ def avatar_request(request: Request, server_url: str, *, mutation: bool = False)
         raise HTTPException(403, "Missing avatar request header")
 
 
-def normalize_avatar(data: bytes) -> bytes:
+def process_avatar_image(data: bytes) -> bytes:
+    """Validate, crop, strip metadata, and re-encode a static avatar image as WebP."""
     try:
         with Image.open(BytesIO(data), formats=["JPEG", "PNG", "WEBP"]) as image:
             if image.width * image.height > MAX_PIXELS or getattr(image, "is_animated", False):
@@ -45,13 +47,21 @@ def normalize_avatar(data: bytes) -> bytes:
             picture.save(output, "WEBP", quality=85, method=4)
             return output.getvalue()
     except (OSError, ValueError, Image.DecompressionBombError) as exc:
-        raise HTTPException(400, "Use a valid static JPEG, PNG or WebP up to 16 megapixels") from exc
+        message = "Use a valid static JPEG, PNG or WebP up to 16 megapixels"
+        raise ValueError(message) from exc
+
+
+def normalize_avatar(data: bytes) -> bytes:
+    try:
+        return process_avatar_image(data)
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
 
 
 @router.post("/users/me/avatar", response_model=UserDTO)
 async def upload_avatar(request: Request, user: UserDep, uow: UOWDep, server_url: ServerURLDep) -> UserDTO:
     avatar_request(request, server_url, mutation=True)
-    if request.headers.get("content-type", "").split(";")[0] not in {"image/jpeg", "image/png", "image/webp"}:
+    if request.headers.get("content-type", "").split(";")[0].strip().lower() not in ALLOWED_AVATAR_CONTENT_TYPES:
         raise HTTPException(400, "Use JPEG, PNG or WebP")
     data = bytearray()
     async for chunk in request.stream():
