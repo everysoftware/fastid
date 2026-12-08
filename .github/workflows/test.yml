@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - master
+      - develop
     paths-ignore:
       - '**/*.md'
       - 'docs/**'
@@ -16,6 +17,7 @@ on:
       - '.github/workflows/codeql.yml'
       - '.github/workflows/release-please.yml'
       - '.github/workflows/deploy.yml'
+      - '.github/workflows/deploy-dev.yml'
   pull_request:
     types:
       - opened
@@ -33,6 +35,7 @@ on:
       - '.github/workflows/codeql.yml'
       - '.github/workflows/release-please.yml'
       - '.github/workflows/deploy.yml'
+      - '.github/workflows/deploy-dev.yml'
 
 concurrency:
   group: tests-${{ github.ref }}
