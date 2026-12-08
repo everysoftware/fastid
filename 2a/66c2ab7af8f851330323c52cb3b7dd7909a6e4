@@ -1,0 +1,14 @@
+migrations/versions/2026_12_08_1330-a91e4f2b7c01_add_user_totp_and_recovery_codes.py
+  h_529fe6ff27bd38 29-32,34,42-43,45,47,49,53,55
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2a66c2ab7af8f851330323c52cb3b7dd7909a6e4",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
