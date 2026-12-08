@@ -1,0 +1,44 @@
+fastid/admin/factory.py
+  h_529fe6ff27bd38 36,128
+fastid/auth/passkey_service.py
+  h_529fe6ff27bd38 46,213,232
+fastid/auth/router.py
+  h_529fe6ff27bd38 4,249,255
+fastid/core/assets.py
+  h_529fe6ff27bd38 1-20
+fastid/frontend/factory.py
+  h_529fe6ff27bd38 8,61
+fastid/locales/en.json
+  h_529fe6ff27bd38 16,56,94
+fastid/locales/ru.json
+  h_529fe6ff27bd38 71,317,455
+fastid/security/passkey_aaguid.py
+  h_529fe6ff27bd38 1-83
+static/js/auth.js
+  h_529fe6ff27bd38 21-26,55
+static/js/passkeys.js
+  h_529fe6ff27bd38 73
+templates/pages/authorize.html
+  h_529fe6ff27bd38 15,59
+templates/pages/base.html
+  h_529fe6ff27bd38 17
+templates/pages/passkeys.html
+  h_529fe6ff27bd38 5,32,34,48
+templates/pages/two-factor.html
+  h_529fe6ff27bd38 5
+templates/sqladmin/base.html
+  h_529fe6ff27bd38 16
+tests/api/test_passkey_aaguid.py
+  h_529fe6ff27bd38 1-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "435b104ebbe855b8ba3411af13214d258ac78537",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
