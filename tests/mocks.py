@@ -4,9 +4,7 @@ from faker import Faker
 
 from fastid.apps.schemas import AppCreate, AppUpdate
 from fastid.auth.schemas import OAuth2Callback, OpenID, TokenResponse, UserCreate, UserUpdate
-from fastid.integrations.config import integration_settings
-from fastid.integrations.schemas import LoginResponse, TelegramCallback, TelegramWidget, UserinfoResponse
-from fastid.integrations.utils import compute_hmac_sha256
+from fastid.integrations.schemas import LoginResponse, UserinfoResponse
 from fastid.notify.schemas import PushNotificationRequest
 from fastid.oauth.schemas import OpenIDBearer
 from fastid.security.crypto import crypt_ctx
@@ -59,18 +57,6 @@ APP_UPDATE = AppUpdate(name="New Test App")
 
 OAUTH_STATE = generate_random_state()
 OAUTH_CALLBACK = OAuth2Callback(code=faker.pystr(min_chars=8, max_chars=256), state=OAUTH_STATE)
-TELEGRAM_CALLBACK_PAYLOAD = {
-    "id": faker.random_number(),
-    "first_name": faker.first_name(),
-    "last_name": faker.last_name(),
-    "username": faker.user_name(),
-    "picture": faker.image_url(),
-    "auth_date": int(faker.date_time().timestamp()),
-}
-TELEGRAM_CALLBACK_PAYLOAD["hash"] = compute_hmac_sha256(
-    TELEGRAM_CALLBACK_PAYLOAD, integration_settings.telegram_bot_token
-)
-TELEGRAM_CALLBACK = TelegramCallback(**TELEGRAM_CALLBACK_PAYLOAD)
 TOKEN_RESPONSE = TokenResponse(
     access_token=faker.pystr(min_chars=8, max_chars=256),
     expires_in=3600,
@@ -114,7 +100,6 @@ TELEGRAM_OPENID_BEARER = OpenIDBearer(
     **TELEGRAM_OPENID.userinfo.model_dump(),
     **TOKEN_RESPONSE.model_dump(),
 )
-TELEGRAM_WIDGET = TelegramWidget(bot_username=faker.user_name(), callback_url=faker.url())
 
 PUSH_NOTIFICATION_REQUEST = PushNotificationRequest(template="welcome")
 PUSH_NOTIFICATION_REQUEST_FAKE_TEMPLATE = PushNotificationRequest(template="fake")

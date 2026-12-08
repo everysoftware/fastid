@@ -5,7 +5,6 @@ from fastapi import APIRouter, Depends, Response
 from fastapi.responses import RedirectResponse
 from starlette import status
 from starlette.requests import Request
-from starlette.responses import HTMLResponse
 
 from fastid.auth.dependencies import UserDep, UserOrNoneDep, cookie_transport
 from fastid.auth.schemas import OAuth2Callback
@@ -13,8 +12,6 @@ from fastid.core.config import core_settings
 from fastid.core.dependencies import log
 from fastid.core.urls import join_url_path
 from fastid.database.schemas import PageDTO
-from fastid.integrations.dependencies import TelegramWidgetDep
-from fastid.integrations.schemas import TelegramCallback
 from fastid.integrations.utils import generate_random_state
 from fastid.oauth.dependencies import OAuthAccountsDep, oauth_state_transport
 from fastid.oauth.exceptions import OAuthStateMismatchError
@@ -45,34 +42,10 @@ async def oauth_login(
     service: OAuthAccountsDep,
     provider: str,
 ) -> Any:
-    if provider == "telegram":
-        url = await service.get_login_url(provider)
-        return RedirectResponse(status_code=status.HTTP_307_TEMPORARY_REDIRECT, url=url)
     state = generate_random_state()
     url = await service.get_login_url(provider, state)
     response = RedirectResponse(status_code=status.HTTP_307_TEMPORARY_REDIRECT, url=url)
     return oauth_state_transport.set_token(response, state)
-
-
-@router.get(
-    "/callback/telegram",
-    status_code=status.HTTP_200_OK,
-)
-async def telegram_callback(
-    service: OAuthAccountsDep,
-    request: Request,
-    user: UserOrNoneDep,
-    callback: Annotated[TelegramCallback, Depends()],
-) -> Any:
-    log.info("OAuth callback received: request_url=%s", str(request.url))
-    response: Response = RedirectResponse(url=join_url_path(core_settings.frontend_path, "authorize"))
-    if user is not None:
-        await service.connect(user, "telegram", callback)
-        return RedirectResponse(url=join_url_path(core_settings.frontend_path, "settings"))
-    token_response = await service.login("telegram", callback)
-    at = token_response.access_token
-    assert at is not None
-    return cookie_transport.set_token(response, at)
 
 
 @router.get(
@@ -113,16 +86,6 @@ async def oauth_revoke(
 ) -> Any:
     await service.revoke(user, provider)
     return RedirectResponse(url=join_url_path(core_settings.frontend_path, "settings"))
-
-
-@router.get(
-    "/redirect/telegram",
-    status_code=status.HTTP_200_OK,
-)
-async def telegram_redirect(widget: TelegramWidgetDep) -> Any:
-    async with widget:
-        content = await widget.widget_html()
-        return HTMLResponse(content=content)
 
 
 @router.get(

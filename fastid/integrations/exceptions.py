@@ -32,11 +32,3 @@ class StateError(IntegrationError):
 
 class InvalidTokenTypeError(IntegrationError):
     pass
-
-
-class HashMismatchError(IntegrationError):
-    pass
-
-
-class ExpirationError(IntegrationError):
-    pass

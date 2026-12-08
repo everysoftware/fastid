@@ -1,5 +1,4 @@
 import contextlib
-from typing import Any, cast
 
 from fastid.auth.models import User
 from fastid.auth.repositories import EmailUserSpecification
@@ -9,11 +8,13 @@ from fastid.core.base import UseCase
 from fastid.database.dependencies import UOWDep
 from fastid.database.exceptions import NoResultFoundError
 from fastid.database.schemas import LimitOffset, Page, Sorting
-from fastid.integrations.dependencies import OAuth2RegistryDep, TelegramProviderDep, build_telegram_widget
-from fastid.integrations.schemas import TelegramCallback
+from fastid.integrations.base.oauth import OAuth2Client
+from fastid.integrations.dependencies import OAuth2RegistryDep
+from fastid.integrations.exceptions import IntegrationError
 from fastid.oauth.exceptions import (
     OAuthAccountInUseError,
     OAuthAccountLinkingRequiredError,
+    OAuthCallbackError,
 )
 from fastid.oauth.models import OAuthAccount
 from fastid.oauth.repositories import (
@@ -31,19 +32,17 @@ class OAuthUseCases(UseCase):
         self,
         uow: UOWDep,
         registry: OAuth2RegistryDep,
-        telegram_provider: TelegramProviderDep,
         server_url: ServerURLDep,
     ) -> None:
         self.uow = uow
         self.registry = registry
-        self.telegram_provider = telegram_provider
         self.server_url = server_url
 
     async def get_login_url(self, provider: str, state: str | None = None) -> str:
         async with self._get_client(provider) as client:
-            if state is not None and provider != "telegram":
-                return cast(str, await client.login_url(state=state))
-            return cast(str, await client.login_url())
+            if state is not None:
+                return await client.login_url(state=state)
+            return await client.login_url()
 
     async def inspect(self, provider: str) -> InspectProviderResponse:
         async with self._get_client(provider) as client:
@@ -54,7 +53,7 @@ class OAuthUseCases(UseCase):
                 login_url=login_url,
             )
 
-    async def login(self, provider: str, callback: OAuth2Callback | TelegramCallback) -> TokenResponse:
+    async def login(self, provider: str, callback: OAuth2Callback) -> TokenResponse:
         open_id = await self._callback(provider, callback)
         try:
             account = await self.uow.oauth_accounts.find(ProviderAccountSpecification(open_id.provider, open_id.id))
@@ -69,7 +68,7 @@ class OAuthUseCases(UseCase):
         self,
         user: User,
         provider: str,
-        callback: OAuth2Callback | TelegramCallback,
+        callback: OAuth2Callback,
     ) -> OAuthAccount:
         open_id = await self._callback(provider, callback)
         try:
@@ -78,6 +77,7 @@ class OAuthUseCases(UseCase):
             pass
         else:
             raise OAuthAccountInUseError
+        user.connect_open_id(open_id)
         account = OAuthAccount.from_open_id(open_id, user.id)
         account = await self.uow.oauth_accounts.add(account)
         await self.uow.commit()
@@ -100,35 +100,21 @@ class OAuthUseCases(UseCase):
         await self.uow.commit()
         return account
 
-    def _get_client(self, provider: str) -> Any:
-        if provider == "telegram":
-            return build_telegram_widget(self.server_url, self.telegram_provider)
+    def _get_client(self, provider: str) -> OAuth2Client:
         return self.registry.get(provider)
 
-    async def _callback(self, provider: str, callback: OAuth2Callback | TelegramCallback) -> OpenIDBearer:
-        if provider == "telegram":
-            assert isinstance(callback, TelegramCallback)
-            return await self._telegram_callback(callback)
-        assert isinstance(callback, OAuth2Callback)
-        return await self._oauth2_callback(provider, callback)
-
-    async def _oauth2_callback(self, provider: str, callback: OAuth2Callback) -> OpenIDBearer:
-        async with self._get_client(provider) as client:
-            token = await client.login(callback)
-            userinfo = await client.userinfo()
-            return OpenIDBearer(
-                **userinfo.userinfo.model_dump(),
-                **token.token.model_dump(),
-                provider=provider,
-            )
-
-    async def _telegram_callback(self, callback: TelegramCallback) -> OpenIDBearer:
-        async with self._get_client("telegram") as client:
-            userinfo = await client.verify(callback)
-            return OpenIDBearer(
-                **userinfo.userinfo.model_dump(),
-                provider="telegram",
-            )
+    async def _callback(self, provider: str, callback: OAuth2Callback) -> OpenIDBearer:
+        try:
+            async with self._get_client(provider) as client:
+                token = await client.login(callback)
+                userinfo = await client.userinfo()
+        except IntegrationError as e:
+            raise OAuthCallbackError from e
+        return OpenIDBearer(
+            **userinfo.userinfo.model_dump(),
+            **token.token.model_dump(),
+            provider=provider,
+        )
 
     async def _register(self, open_id: OpenIDBearer) -> OAuthAccount:
         user = None

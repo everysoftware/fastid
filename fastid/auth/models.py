@@ -92,7 +92,7 @@ class User(VersionedEntity):
         return user
 
     def connect_open_id(self, open_id: OpenIDBearer) -> None:
-        if open_id.provider == "telegram":
+        if open_id.provider == "telegram" and open_id.id.isdigit():
             self.telegram_id = int(open_id.id)
 
     def disconnect_open_id(self, provider: str) -> None:

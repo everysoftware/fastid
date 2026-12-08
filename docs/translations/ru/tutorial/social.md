@@ -4,19 +4,22 @@ FastID включает интеграции с **Google**, **Яндексом**
 
 ## OAuth-провайдеры
 
-Для Google, Яндекса и VK введите **Client ID** и **Client Secret**. Зарегистрируйте callback для фактического публичного URL FastID:
+Для Google, Яндекса, VK и Telegram введите **Client ID** и **Client Secret**. Зарегистрируйте callback для фактического публичного URL FastID:
 
 | Провайдер | Локальный callback по умолчанию |
 | --- | --- |
 | Google | `http://localhost:8012/api/v1/oauth/callback/google` |
 | Яндекс | `http://localhost:8012/api/v1/oauth/callback/yandex` |
 | VK | `http://localhost:8012/api/v1/oauth/callback/vk` |
+| Telegram | `http://localhost:8012/api/v1/oauth/callback/telegram` |
 
 Для удалённой установки замените localhost публичным HTTPS origin. Изменение пути API меняет путь callback. Согласуйте `FASTID_PUBLIC_URL`, регистрацию у провайдера и конфигурацию прокси. Включённые провайдеры появляются в интерфейсе входа.
 
 ## Вход через Telegram
 
-Создайте бота через BotFather и настройте его домен для сайта FastID. В **OAuth Providers → Telegram** поместите токен бота в **Client Secret** и включите провайдера. Вход через Telegram не использует Client ID. Интеграция использует виджет входа Telegram и endpoint `/api/v1/oauth/callback/telegram`.
+Настройте Telegram OpenID Connect (Web Login) для вашего бота в BotFather и зарегистрируйте `{public_url}/api/v1/oauth/callback/telegram` в качестве разрешённого redirect URI (локально — `http://localhost:8012/api/v1/oauth/callback/telegram`). В **Admin → Settings → OAuth Providers → Telegram** укажите **Client ID** и **Client Secret** из Telegram OIDC и включите провайдера.
+
+FastID использует стандартный поток OIDC Authorization Code + PKCE (`S256`) через `https://oauth.telegram.org` и проверяет подпись `id_token` по JWKS Telegram (`https://oauth.telegram.org/.well-known/jwks.json`).
 
 Доставка уведомлений Telegram настраивается отдельно через `FASTID_TELEGRAM_NOTIFICATION_ENABLED` и `FASTID_TELEGRAM_BOT_TOKEN`. Включение входа через Telegram само по себе не включает доставку сообщений.
 

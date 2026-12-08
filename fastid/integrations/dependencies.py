@@ -10,8 +10,8 @@ from fastid.core.urls import join_url_path
 from fastid.database.dependencies import UOWDep
 from fastid.integrations.google.oauth import GoogleSSO
 from fastid.integrations.registries import OAuth2Registry
-from fastid.integrations.telegram.login import TelegramLoginWidget
 from fastid.integrations.telegram.notifications import TelegramNotificationClient
+from fastid.integrations.telegram.oauth import TelegramSSO
 from fastid.integrations.vk.oauth import VKSSO
 from fastid.integrations.yandex.oauth import YandexSSO
 from fastid.oauth.exceptions import OAuthProviderDisabledError
@@ -22,13 +22,6 @@ from fastid.settings.utils import runtime_settings
 
 async def get_oauth_provider(uow: UOWDep, name: str) -> OAuthProvider:
     return await uow.oauth_providers.find(OAuthProviderNameSpecification(name))
-
-
-async def get_telegram_provider(uow: UOWDep) -> OAuthProvider:
-    return await get_oauth_provider(uow, "telegram")
-
-
-TelegramProviderDep = Annotated[OAuthProvider, Depends(get_telegram_provider)]
 
 
 def get_google_sso(redirect_uri: str, provider: OAuthProvider) -> GoogleSSO:
@@ -61,37 +54,31 @@ def get_vk_sso(redirect_uri: str, provider: OAuthProvider) -> VKSSO:
     )
 
 
+def get_telegram_sso(redirect_uri: str, provider: OAuthProvider) -> TelegramSSO:
+    if not provider.enabled:
+        raise OAuthProviderDisabledError
+    return TelegramSSO(
+        provider.client_id,
+        provider.client_secret,
+        redirect_uri,
+    )
+
+
 async def get_registry(server_url: ServerURLDep, uow: UOWDep) -> OAuth2Registry:
     registry = OAuth2Registry()
     callback_url = f"{server_url}{join_url_path(core_settings.api_path, 'oauth/callback')}"
     google = await get_oauth_provider(uow, "google")
     yandex = await get_oauth_provider(uow, "yandex")
     vk = await get_oauth_provider(uow, "vk")
+    telegram = await get_oauth_provider(uow, "telegram")
     registry.provider("google")(lambda: get_google_sso(f"{callback_url}/google", google))
     registry.provider("yandex")(lambda: get_yandex_sso(f"{callback_url}/yandex", yandex))
     registry.provider("vk")(lambda: get_vk_sso(f"{callback_url}/vk", vk))
+    registry.provider("telegram")(lambda: get_telegram_sso(f"{callback_url}/telegram", telegram))
     return registry
 
 
 OAuth2RegistryDep = Annotated[OAuth2Registry, Depends(get_registry)]
-
-
-def build_telegram_widget(server_url: str, provider: OAuthProvider) -> TelegramLoginWidget:
-    if not provider.enabled:
-        raise OAuthProviderDisabledError
-    oauth_url = f"{server_url}{join_url_path(core_settings.api_path, 'oauth')}"
-    return TelegramLoginWidget(
-        provider.client_secret,
-        f"{oauth_url}/redirect/telegram",
-        f"{oauth_url}/callback/telegram",
-    )
-
-
-def get_telegram_widget(server_url: ServerURLDep, provider: TelegramProviderDep) -> TelegramLoginWidget:
-    return build_telegram_widget(server_url, provider)
-
-
-TelegramWidgetDep = Annotated[TelegramLoginWidget, Depends(get_telegram_widget)]
 
 
 def create_telegram_bot() -> Bot | None:
