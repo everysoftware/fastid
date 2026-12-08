@@ -123,6 +123,13 @@ class EmailTemplateAdmin(BaseView, model=EmailTemplate):
         OperationColumnFilter(EmailTemplate.slug),
     ]
 
+    @action(name="open_editor", label="Visual Editor", add_in_detail=True, add_in_list=True)
+    @login_required
+    async def action_open_editor(self, request: Request) -> Response:
+        pk = request.query_params.get("pks", "").split(",")[0].strip()
+        query = urlencode({"channel": "email", **({"template_id": pk} if pk else {})})
+        return RedirectResponse(f"{request.url_for('admin:view-template_editor')}?{query}", status_code=302)
+
 
 class TelegramTemplateAdmin(BaseView, model=TelegramTemplate):
     name = "Telegram Template"
@@ -137,8 +144,15 @@ class TelegramTemplateAdmin(BaseView, model=TelegramTemplate):
         TelegramTemplate.updated_at,
     ]
     column_filters = [
-        OperationColumnFilter(EmailTemplate.slug),
+        OperationColumnFilter(TelegramTemplate.slug),
     ]
+
+    @action(name="open_editor", label="Visual Editor", add_in_detail=True, add_in_list=True)
+    @login_required
+    async def action_open_editor(self, request: Request) -> Response:
+        pk = request.query_params.get("pks", "").split(",")[0].strip()
+        query = urlencode({"channel": "telegram", **({"template_id": pk} if pk else {})})
+        return RedirectResponse(f"{request.url_for('admin:view-template_editor')}?{query}", status_code=302)
 
 
 class WebhookAdmin(BaseView, model=Webhook):

@@ -1,0 +1,316 @@
+{% extends "sqladmin/layout.html" %}
+{% block content %}
+<div class="col-12">
+  <div class="fid-tabs-bar">
+    <nav class="fid-pill-tabs" aria-label="{{ _('Template Editor') }}">
+      <a class="fid-pill-tab {% if channel == 'email' %}is-active{% endif %}" {% if channel == 'email' %}aria-current="page"{% endif %}
+         href="{{ url_for('admin:view-template_editor') }}?channel=email">
+        <i class="fa-solid fa-envelope"></i><span>{{ _("Email Templates") }}</span>
+      </a>
+      <a class="fid-pill-tab {% if channel == 'telegram' %}is-active{% endif %}" {% if channel == 'telegram' %}aria-current="page"{% endif %}
+         href="{{ url_for('admin:view-template_editor') }}?channel=telegram">
+        <i class="fa-brands fa-telegram"></i><span>{{ _("Telegram Templates") }}</span>
+      </a>
+    </nav>
+    <div class="fid-inline-actions">
+      <a href="{{ url_for('admin:view-template_editor') }}?channel={{ channel }}&new=1" class="btn btn-sm fid-btn-accent">
+        <i class="fa-solid fa-plus me-1"></i>{{ _("New Template") }}
+      </a>
+      <a href="{{ url_for('admin:list', identity='email-template' if channel == 'email' else 'telegram-template') }}" class="btn btn-sm fid-btn-ghost">
+        {{ _("All Templates") }}
+      </a>
+    </div>
+  </div>
+
+  {% if error %}<div class="fid-alert fid-alert-danger mb-3" role="alert"><i class="fa-solid fa-circle-exclamation"></i><span>{{ error }}</span></div>{% endif %}
+  {% if success %}<div class="fid-alert fid-alert-success mb-3" role="status"><i class="fa-solid fa-circle-check"></i><span>{{ success }}</span></div>{% endif %}
+
+  <div class="fid-editor-picker mb-3" role="navigation" aria-label="{{ _('Saved templates') }}">
+    {% for tpl in templates_list %}
+    <a class="fid-editor-chip {% if not is_new and selected and selected.id == tpl.id %}is-active{% endif %}"
+       href="{{ url_for('admin:view-template_editor') }}?channel={{ channel }}&template_id={{ tpl.id }}">
+      <code>{{ tpl.slug }}</code>
+      {% if channel == 'email' and tpl.subject %}<span class="fid-editor-chip-sub">{{ tpl.subject }}</span>{% endif %}
+    </a>
+    {% else %}
+    <span class="text-muted small">{{ _("No templates saved yet. Create your first template below.") }}</span>
+    {% endfor %}
+  </div>
+
+  <div class="fid-editor-split"
+       id="fid-template-editor"
+       data-channel="{{ channel }}"
+       data-preview-url="{{ url_for('admin:view-template_preview') }}">
+    <section class="card fid-panel fid-editor-pane">
+      <div class="card-header fid-card-header">
+        <h3 class="card-title mb-0">
+          {% if is_new %}{{ _("New Template") }}{% else %}{{ _("Edit Template") }}: <code>{{ form_values.slug }}</code>{% endif %}
+        </h3>
+        <span class="fid-badge">{{ 'HTML + Jinja2' if channel == 'email' else 'Markdown + Jinja2' }}</span>
+      </div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('admin:view-template_editor') }}?channel={{ channel }}" id="fid-editor-form" autocomplete="off">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" id="fid-editor-csrf">
+          <input type="hidden" name="channel" value="{{ channel }}">
+          <input type="hidden" name="template_id" value="{{ form_values.id }}">
+          <input type="hidden" name="action" value="save" id="fid-editor-action">
+
+          <div class="{% if channel == 'email' %}fid-form-grid-2{% endif %} mb-3">
+            <div>
+              <label class="form-label required-label" for="fid-tpl-slug">{{ _("Slug") }}</label>
+              <input id="fid-tpl-slug" name="slug" class="form-control" value="{{ form_values.slug }}" placeholder="code" required>
+            </div>
+            {% if channel == 'email' %}
+            <div>
+              <label class="form-label required-label" for="fid-tpl-subject">{{ _("Subject") }}</label>
+              <input id="fid-tpl-subject" name="subject" class="form-control" value="{{ form_values.subject }}" placeholder="{{ _('Your verification code') }}" required>
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="fid-editor-toolbar" role="toolbar" aria-label="{{ _('Formatting tools') }}">
+            {% if channel == 'email' %}
+            <button type="button" class="btn btn-sm fid-pill-btn" data-wrap-before="<p>" data-wrap-after="</p>" title="Paragraph">&lt;p&gt;</button>
+            <button type="button" class="btn btn-sm fid-pill-btn" data-wrap-before="<strong>" data-wrap-after="</strong>" title="Bold"><i class="fa-solid fa-bold"></i></button>
+            <button type="button" class="btn btn-sm fid-pill-btn" data-wrap-before="<em>" data-wrap-after="</em>" title="Italic"><i class="fa-solid fa-italic"></i></button>
+            <button type="button" class="btn btn-sm fid-pill-btn" data-insert='<a href="{{ link }}">Open FastID</a>' title="Link"><i class="fa-solid fa-link"></i></button>
+            <button type="button" class="btn btn-sm fid-pill-btn" data-insert='<p style="font-size: 24px; font-weight: bold; letter-spacing: 0.12em;">{{ code }}</p>' title="OTP block"><i class="fa-solid fa-hashtag"></i> OTP</button>
+            <button type="button" class="btn btn-sm fid-pill-btn" data-insert='<p><a href="{{ link }}" style="display: inline-block; padding: 10px 18px; background: #218838; color: #ffffff; text-decoration: none; border-radius: 6px; font-weight: 600;">Continue</a></p>' title="Button">{{ _("Button") }}</button>
+            {% else %}
+            <button type="button" class="btn btn-sm fid-pill-btn" data-wrap-before="*" data-wrap-after="*" title="Bold"><i class="fa-solid fa-bold"></i></button>
+            <button type="button" class="btn btn-sm fid-pill-btn" data-wrap-before="_" data-wrap-after="_" title="Italic"><i class="fa-solid fa-italic"></i></button>
+            <button type="button" class="btn btn-sm fid-pill-btn" data-wrap-before="`" data-wrap-after="`" title="Inline code"><i class="fa-solid fa-code"></i></button>
+            <button type="button" class="btn btn-sm fid-pill-btn" data-insert="[Open FastID]({{ link }})" title="Link"><i class="fa-solid fa-link"></i></button>
+            {% endif %}
+          </div>
+
+          <div class="fid-editor-vars" aria-label="{{ _('Template variables') }}">
+            <span class="fid-editor-vars-label">{{ _("Variables:") }}</span>
+            {% for var in ['{{ user.first_name }}', '{{ user.email }}', '{{ code }}', '{{ from_name }}', '{{ link }}'] %}
+            <button type="button" class="fid-var-pill" data-insert="{{ var }}"><code>{{ var }}</code></button>
+            {% endfor %}
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label required-label" for="fid-tpl-source">{{ _("Template Source") }}</label>
+            <textarea id="fid-tpl-source" name="source" class="form-control fid-code-textarea" rows="14" spellcheck="false" required>{{ form_values.source }}</textarea>
+          </div>
+
+          <details class="fid-drawer mb-3">
+            <summary>{{ _("Preview Sample Data (JSON)") }}</summary>
+            <div class="mt-2">
+              <textarea id="fid-tpl-context" name="context" class="form-control fid-code-textarea" rows="6" spellcheck="false">{{ form_values.context }}</textarea>
+            </div>
+          </details>
+
+          <div class="fid-action-bar">
+            <div class="fid-action-bar-left">
+              <button type="submit" class="btn fid-btn-accent">
+                <i class="fa-solid fa-floppy-disk me-1"></i>{{ _("Save Template") }}
+              </button>
+              {% if has_default %}
+              <button type="submit" class="btn fid-btn-ghost" onclick="document.getElementById('fid-editor-action').value='reset'">
+                <i class="fa-solid fa-rotate-left me-1"></i>{{ _("Reset to Default") }}
+              </button>
+              {% endif %}
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="card fid-panel fid-preview-pane">
+      <div class="card-header fid-card-header">
+        <div class="fid-inline-actions">
+          <h3 class="card-title mb-0">{{ _("Live Preview") }}</h3>
+          <span class="fid-badge is-green" id="fid-preview-status">{{ _("Synced") }}</span>
+        </div>
+        {% if channel == 'email' %}
+        <div class="fid-inline-actions" role="group" aria-label="{{ _('Preview width') }}">
+          <button type="button" class="btn btn-sm fid-pill-btn is-selected" data-preview-width="desktop">
+            <i class="fa-solid fa-desktop"></i> {{ _("Desktop") }}
+          </button>
+          <button type="button" class="btn btn-sm fid-pill-btn" data-preview-width="mobile">
+            <i class="fa-solid fa-mobile-screen"></i> {{ _("Mobile") }}
+          </button>
+        </div>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <div class="fid-alert fid-alert-danger mb-3 d-none" id="fid-preview-error" role="alert">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span id="fid-preview-error-text"></span>
+        </div>
+
+        {% if channel == 'email' %}
+        <div class="fid-email-preview-shell" id="fid-email-shell">
+          <div class="fid-email-preview-meta">
+            <div><span class="text-muted">{{ _("From:") }}</span> <strong>{{ from_name }}</strong></div>
+            <div><span class="text-muted">{{ _("To:") }}</span> <span id="fid-preview-to">alex@example.com</span></div>
+            <div><span class="text-muted">{{ _("Subject:") }}</span> <strong id="fid-preview-subject">{{ form_values.subject }}</strong></div>
+          </div>
+          <iframe id="fid-email-iframe" class="fid-email-iframe" sandbox="" title="{{ _('Email preview') }}"></iframe>
+        </div>
+        {% else %}
+        <div class="fid-tg-preview-shell">
+          <div class="fid-tg-header">
+            <span class="fid-tg-avatar"><i class="fa-brands fa-telegram"></i></span>
+            <div>
+              <div class="fid-tg-name">{{ from_name }} Bot</div>
+              <div class="fid-tg-sub">bot</div>
+            </div>
+          </div>
+          <div class="fid-tg-canvas">
+            <div class="fid-tg-bubble">
+              <div class="fid-tg-message" id="fid-tg-message"></div>
+              <div class="fid-tg-time">12:00</div>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  const root = document.getElementById('fid-template-editor');
+  if (!root) return;
+  const channel = root.dataset.channel;
+  const previewUrl = root.dataset.previewUrl;
+  const csrfInput = document.getElementById('fid-editor-csrf');
+  const slugInput = document.getElementById('fid-tpl-slug');
+  const subjectInput = document.getElementById('fid-tpl-subject');
+  const sourceInput = document.getElementById('fid-tpl-source');
+  const contextInput = document.getElementById('fid-tpl-context');
+  const statusEl = document.getElementById('fid-preview-status');
+  const errorBox = document.getElementById('fid-preview-error');
+  const errorText = document.getElementById('fid-preview-error-text');
+  const emailIframe = document.getElementById('fid-email-iframe');
+  const emailShell = document.getElementById('fid-email-shell');
+  const subjectOut = document.getElementById('fid-preview-subject');
+  const tgMessage = document.getElementById('fid-tg-message');
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function renderTelegramMarkdown(text) {
+    let html = escapeHtml(text);
+    html = html.replace(/`([^`\n]+)`/g, '<code>$1</code>');
+    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/\*([^*\n]+)\*/g, '<strong>$1</strong>');
+    html = html.replace(/_([^_\n]+)_/g, '<em>$1</em>');
+    html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer noopener">$1</a>');
+    return html.replace(/\r?\n/g, '<br>');
+  }
+
+  function insertAtCursor(before, after) {
+    const start = sourceInput.selectionStart || 0;
+    const end = sourceInput.selectionEnd || 0;
+    const val = sourceInput.value;
+    const selected = val.slice(start, end);
+    const next = val.slice(0, start) + before + selected + (after || '') + val.slice(end);
+    sourceInput.value = next;
+    const caret = start + before.length + selected.length;
+    sourceInput.focus();
+    sourceInput.setSelectionRange(caret, caret);
+    schedulePreview();
+  }
+
+  root.querySelectorAll('[data-insert]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      insertAtCursor(btn.dataset.insert, '');
+    });
+  });
+
+  root.querySelectorAll('[data-wrap-before]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      insertAtCursor(btn.dataset.wrapBefore, btn.dataset.wrapAfter || '');
+    });
+  });
+
+  root.querySelectorAll('[data-preview-width]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      root.querySelectorAll('[data-preview-width]').forEach(function (b) { b.classList.remove('is-selected'); });
+      btn.classList.add('is-selected');
+      if (emailShell) {
+        emailShell.classList.toggle('is-mobile', btn.dataset.previewWidth === 'mobile');
+      }
+    });
+  });
+
+  sourceInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      insertAtCursor('  ', '');
+    }
+  });
+
+  let timer = null;
+  let seq = 0;
+
+  async function runPreview() {
+    const currentSeq = ++seq;
+    if (statusEl) {
+      statusEl.textContent = '...';
+      statusEl.className = 'fid-badge';
+    }
+    try {
+      const resp = await fetch(previewUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          csrf_token: csrfInput ? csrfInput.value : '',
+          channel: channel,
+          slug: slugInput ? slugInput.value : '',
+          subject: subjectInput ? subjectInput.value : '',
+          source: sourceInput.value,
+          context: contextInput ? contextInput.value : '',
+        }),
+      });
+      const data = await resp.json();
+      if (currentSeq !== seq) return;
+      if (!data.ok) {
+        errorBox.classList.remove('d-none');
+        errorText.textContent = data.error || 'Preview error';
+        if (statusEl) {
+          statusEl.textContent = 'Error';
+          statusEl.className = 'fid-badge is-red';
+        }
+        return;
+      }
+      errorBox.classList.add('d-none');
+      if (statusEl) {
+        statusEl.textContent = 'OK';
+        statusEl.className = 'fid-badge is-green';
+      }
+      if (channel === 'email') {
+        if (subjectOut) subjectOut.textContent = data.subject || '';
+        if (emailIframe) emailIframe.srcdoc = data.rendered || '';
+      } else if (tgMessage) {
+        tgMessage.innerHTML = renderTelegramMarkdown(data.rendered || '');
+      }
+    } catch (err) {
+      if (currentSeq !== seq) return;
+      errorBox.classList.remove('d-none');
+      errorText.textContent = String(err);
+    }
+  }
+
+  function schedulePreview() {
+    clearTimeout(timer);
+    timer = setTimeout(runPreview, 250);
+  }
+
+  [slugInput, subjectInput, sourceInput, contextInput].forEach(function (el) {
+    if (el) el.addEventListener('input', schedulePreview);
+  });
+
+  runPreview();
+})();
+</script>
+{% endblock %}
