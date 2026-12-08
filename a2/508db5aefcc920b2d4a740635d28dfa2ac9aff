@@ -1,0 +1,28 @@
+AGENTS.md
+  h_529fe6ff27bd38 39
+fastid/auth/passkey_service.py
+  h_529fe6ff27bd38 36-41,59,71-74,79,84,138,162-164,174-176,187,189,216,276-281,285
+fastid/auth/repositories.py
+  h_529fe6ff27bd38 3,7,14-19,22-26,30-31,34-36,38-39,42-44,46-47,50-69,71-73,75-76,79-81,83-84
+fastid/auth/totp_service.py
+  h_529fe6ff27bd38 14-19,50,53-55,66,84,119,144,158,168,174,176-178,189-193
+fastid/database/repository.py
+  h_529fe6ff27bd38 2,5-6,24-26,30-32,36-38,42-63,86-90,98-101,115-123,128-137,142-166
+fastid/database/specification.py
+  h_529fe6ff27bd38 1-2,6-7,10-11,13-91
+fastid/database/uow.py
+  h_529fe6ff27bd38 25,93-95
+tests/db/test_specification_and_repository.py
+  h_529fe6ff27bd38 1-70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a2508db5aefcc920b2d4a740635d28dfa2ac9aff",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
