@@ -1,0 +1,14 @@
+static/css/fastid.css
+  h_529fe6ff27bd38 85-87
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0558e2e25e7e68b1a24b2743537c7a7cae0dfbc1",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
