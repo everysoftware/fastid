@@ -6,7 +6,7 @@ Open `/admin/` and use `FASTID_ADMIN_EMAIL` and `FASTID_ADMIN_PASSWORD`. This is
 
 ## Entities
 
-**Users** exposes identity fields, active/verified/superuser flags and timestamps. Its password field hashes a supplied password; leaving it blank while editing preserves the current hash. Raw password hashes and avatar image bytes are excluded from the user details form. **OAuth Accounts** shows linked provider identities. **Notifications** shows stored notification records and templates used.
+**Users** exposes identity fields, active/verified/superuser flags and timestamps. Its password field hashes a supplied password; leaving it blank while editing preserves the current hash. Raw password hashes, avatar image bytes, TOTP secrets and passkey credentials are excluded from the user details form; operators can use **Reset 2FA** and **Reset Passkeys** actions to clear a user's MFA credentials if access is lost. **OAuth Accounts** shows linked provider identities. **Notifications** shows stored notification records and templates used.
 
 ## Applications and settings
 
@@ -39,6 +39,12 @@ Open **Settings → App Tools** (`/admin/app-tools`). The Apps list also provide
 Client secrets are shown after creation or rotation, behind a disclosure control. Keep them out of frontend and mobile code. App Tools uses the separate admin session, CSRF validation and `Cache-Control: no-store`, like User Tools.
 
 ![App Tools](../img/screenshots/app-tools.png)
+
+## Template Editor
+
+Open **Settings → Template Editor** (`/admin/template-editor`) or use the **Visual Editor** action from **Email Templates** or **Telegram Templates**. The split-screen workspace provides formatting snippets, click-to-insert Jinja2 variables, editable JSON sample data, a sandboxed live preview (Desktop and Mobile widths for Email, chat-bubble preview for Telegram), and one-click reset to built-in defaults.
+
+![Template Editor](../img/screenshots/template-editor.png)
 
 ## Version history
 
