@@ -1,0 +1,54 @@
+README.md
+  h_529fe6ff27bd38 36,38
+compose-dev.yml
+  h_529fe6ff27bd38 9-11,15-20,27-33
+compose.yml
+  h_529fe6ff27bd38 52
+docs/docs/tutorial/notifications.md
+  h_529fe6ff27bd38 23
+docs/docs/tutorial/setup.md
+  h_529fe6ff27bd38 25,60
+docs/translations/ru/tutorial/notifications.md
+  h_529fe6ff27bd38 23
+docs/translations/ru/tutorial/setup.md
+  h_529fe6ff27bd38 25,60
+fastid/auth/models.py
+  h_529fe6ff27bd38 126
+fastid/auth/router.py
+  h_529fe6ff27bd38 79
+fastid/email/client.py
+  h_529fe6ff27bd38 3,8-10,14-15,18,21,24,37-49
+fastid/email/dependencies.py
+  h_529fe6ff27bd38 10-14,27-32,36
+fastid/integrations/dependencies.py
+  h_529fe6ff27bd38 97-103,105,110-116
+fastid/integrations/telegram/notifications.py
+  h_529fe6ff27bd38 1-2,6-8,12-19,21,24-32
+fastid/notify/router.py
+  h_529fe6ff27bd38 8,10,22-23,44
+fastid/notify/use_cases.py
+  h_529fe6ff27bd38 2,12,23,41-42,60-61,123-126,135-164,170-173
+fastid/settings/utils.py
+  h_529fe6ff27bd38 363-366
+packaging/compose.yaml
+  h_529fe6ff27bd38 37
+packaging/env.example
+  h_529fe6ff27bd38 8-11
+templates/pages/legal-base.html
+  h_529fe6ff27bd38 9
+tests/api/auth/test_legal_pages.py
+  h_529fe6ff27bd38 5-6,18-59
+tests/api/test_smtp_optional.py
+  h_529fe6ff27bd38 1-218
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c9d3f5f00cf9066a8f37261ff0c92595dc670f25",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
