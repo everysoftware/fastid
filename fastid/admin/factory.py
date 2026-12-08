@@ -21,6 +21,7 @@ from fastid.admin.views.settings import (
     WebhookAdmin,
     WebhookEventAdmin,
 )
+from fastid.admin.views.template_editor import TemplateEditorView
 from fastid.admin.views.tools import UserToolsView, resolve_current_browser_user
 from fastid.admin.views.versioning import (
     AppVersionAdmin,
@@ -136,6 +137,7 @@ class AdminAppFactory(AppFactory):
         admin.add_view(WebhookEventAdmin)
         admin.add_view(EmailTemplateAdmin)
         admin.add_view(TelegramTemplateAdmin)
+        admin.add_base_view(TemplateEditorView)
         # Versioning
         admin.add_view(TransactionAdmin)
         admin.add_view(UserVersionAdmin)

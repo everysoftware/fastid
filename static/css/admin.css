@@ -1449,3 +1449,231 @@ body.fastid-admin .fid-side-stack > .card + .card { border-top: 1px solid var(--
     .fid-list-main .card-header .ms-3 { margin-left: 0 !important; margin-right: 8px; }
 }
 @media (prefers-reduced-motion: reduce) { body.fastid-admin *, body.fastid-admin *::before, body.fastid-admin *::after { transition: none !important; animation: none !important; } }
+
+/* ==========================================================================
+   Visual Template Editor (Email & Telegram)
+   ========================================================================== */
+
+.fid-editor-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.fid-editor-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: var(--fa-surface);
+    border: 1px solid var(--fa-line);
+    color: var(--fa-text-2) !important;
+    font-size: 13px;
+    text-decoration: none !important;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.fid-editor-chip:hover {
+    border-color: var(--fa-line-strong);
+    background: var(--fa-surface-2);
+    color: var(--fa-text) !important;
+}
+
+.fid-editor-chip.is-active {
+    border-color: var(--fa-accent);
+    background: var(--fa-accent-soft);
+    color: var(--fa-text) !important;
+}
+
+.fid-editor-chip code {
+    font-size: 12px;
+    font-weight: 600;
+    color: inherit;
+    background: transparent;
+    padding: 0;
+}
+
+.fid-editor-chip-sub {
+    color: var(--fa-muted);
+    font-size: 12px;
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fid-editor-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.fid-editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.fid-editor-vars {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.fid-editor-vars-label {
+    font-size: 12px;
+    color: var(--fa-muted);
+    margin-right: 2px;
+}
+
+.fid-var-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--fa-line);
+    background: var(--fa-surface-2);
+    color: var(--fa-text-2);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
+}
+
+.fid-var-pill:hover {
+    border-color: var(--fa-accent-border);
+    background: var(--fa-accent-soft);
+    color: var(--fa-accent-text);
+}
+
+.fid-var-pill code {
+    font-size: 11px;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+}
+
+.fid-code-textarea {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+    font-size: 13px !important;
+    line-height: 1.55 !important;
+    tab-size: 2;
+}
+
+.fid-pill-btn.is-selected {
+    background: var(--fa-accent-soft) !important;
+    border-color: var(--fa-accent-border) !important;
+    color: var(--fa-accent-text) !important;
+}
+
+.fid-email-preview-shell {
+    border: 1px solid var(--fa-line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--fa-surface-2);
+    margin: 0 auto;
+    transition: max-width 0.2s ease;
+}
+
+.fid-email-preview-shell.is-mobile {
+    max-width: 375px;
+}
+
+.fid-email-preview-meta {
+    display: grid;
+    gap: 4px;
+    padding: 12px 14px;
+    background: var(--fa-surface);
+    border-bottom: 1px solid var(--fa-line);
+    font-size: 12px;
+}
+
+.fid-email-iframe {
+    display: block;
+    width: 100%;
+    min-height: 420px;
+    border: 0;
+    background: #ffffff;
+}
+
+.fid-tg-preview-shell {
+    border: 1px solid var(--fa-line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--fa-surface-2);
+}
+
+.fid-tg-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--fa-surface);
+    border-bottom: 1px solid var(--fa-line);
+}
+
+.fid-tg-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--fa-accent);
+    color: #ffffff;
+    display: grid;
+    place-items: center;
+    font-size: 16px;
+}
+
+.fid-tg-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fa-text);
+}
+
+.fid-tg-sub {
+    font-size: 11px;
+    color: var(--fa-muted);
+}
+
+.fid-tg-canvas {
+    padding: 20px 16px;
+    min-height: 280px;
+    display: flex;
+    align-items: flex-start;
+}
+
+.fid-tg-bubble {
+    max-width: 420px;
+    padding: 10px 14px 8px;
+    border-radius: 12px 12px 12px 4px;
+    background: var(--fa-surface);
+    border: 1px solid var(--fa-line);
+    color: var(--fa-text);
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: break-word;
+}
+
+.fid-tg-message code {
+    padding: 2px 5px;
+    border-radius: 4px;
+    background: var(--fa-surface-2);
+    border: 1px solid var(--fa-line);
+    font-size: 13px;
+}
+
+.fid-tg-time {
+    margin-top: 4px;
+    text-align: right;
+    font-size: 11px;
+    color: var(--fa-muted);
+}
+
+@media (max-width: 1100px) {
+    .fid-editor-split {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
