@@ -12,7 +12,7 @@ authors:
     family-names: Stasevich
     email: github@evsoft.dev
 repository-code: 'https://github.com/everysoftware/fastid'
-url: 'https://fastid.evsoft.dev/'
+url: 'https://fastid.tizerva.com/'
 abstract: >-
   FastID authentication platform, high security, lightning
   fast, easy-to-use, customizable
