@@ -1,6 +1,7 @@
 from typing import Annotated, Any
+from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Form, status
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, Form, status
 from starlette.responses import JSONResponse, Response
 
 from fastid.auth.dependencies import AuthDep, UserDep, UserInfoDep, auth_bus, cookie_transport, vt_transport
@@ -11,6 +12,17 @@ from fastid.auth.grants import (
     Grant,
     PasswordGrant,
     RefreshTokenGrant,
+)
+from fastid.auth.passkey_service import (
+    MFAPasskeyOptionsRequest,
+    MFAPasskeyVerifyRequest,
+    PasskeyDep,
+    PasskeyDTO,
+    PasskeyLoginOptionsRequest,
+    PasskeyLoginVerifyRequest,
+    PasskeyOptionsResponse,
+    PasskeyRegisterVerifyRequest,
+    PasskeyRenameRequest,
 )
 from fastid.auth.schemas import (
     OAuth2AuthorizationCodeRequest,
@@ -72,10 +84,11 @@ async def register(
     status_code=status.HTTP_200_OK,
     response_model=TokenResponse,
 )
-async def login(
+async def login(  # noqa: PLR0913 - FastAPI-injected request dependencies
     form: Annotated[OAuth2PasswordRequest, Form()],
     password_grant: Annotated[PasswordGrant, Depends()],
     totp: TOTPDep,
+    passkeys: PasskeyDep,
     webhooks: WebhooksDep,
     background: BackgroundTasks,
 ) -> Any:
@@ -87,11 +100,83 @@ async def login(
     assert auth_data.user is not None
     totp_status = await totp.get_status(auth_data.user.id)
     if totp_status.enabled:
+        methods = ["totp"]
+        if await passkeys.count_for_user(auth_data.user.id) > 0:
+            methods.append("passkey")
         mfa_token = await totp.create_mfa_challenge(auth_data.user.id)
         return JSONResponse(
-            content={"mfa_required": True, "mfa_token": mfa_token, "methods": ["totp"]},
+            content={"mfa_required": True, "mfa_token": mfa_token, "methods": methods},
             status_code=status.HTTP_200_OK,
         )
+    webhook = SendWebhookRequest(type=WebhookType.user_login, payload={"user": auth_data.user.model_dump(mode="json")})
+    background.add_task(webhooks.send, webhook)  # pragma: nocover
+    return cookie_transport.get_login_response(auth_data.token)
+
+
+@router.post(
+    "/login/passkey/options",
+    status_code=status.HTTP_200_OK,
+    response_model=PasskeyOptionsResponse,
+)
+async def login_passkey_options(
+    passkeys: PasskeyDep,
+    server_url: ServerURLDep,
+    dto: Annotated[PasskeyLoginOptionsRequest | None, Body()] = None,
+) -> PasskeyOptionsResponse:
+    email = dto.email if dto is not None else None
+    return await passkeys.begin_authentication(email, server_url)
+
+
+@router.post(
+    "/login/passkey/verify",
+    status_code=status.HTTP_200_OK,
+    response_model=TokenResponse,
+)
+async def login_passkey_verify(  # noqa: PLR0913 - FastAPI-injected request dependencies
+    dto: PasskeyLoginVerifyRequest,
+    password_grant: Annotated[PasswordGrant, Depends()],
+    passkeys: PasskeyDep,
+    server_url: ServerURLDep,
+    webhooks: WebhooksDep,
+    background: BackgroundTasks,
+) -> Any:
+    user = await passkeys.verify_authentication(dto, server_url)
+    auth_data = password_grant.grant(user, scope="*")
+    assert auth_data.user is not None
+    webhook = SendWebhookRequest(type=WebhookType.user_login, payload={"user": auth_data.user.model_dump(mode="json")})
+    background.add_task(webhooks.send, webhook)  # pragma: nocover
+    return cookie_transport.get_login_response(auth_data.token)
+
+
+@router.post(
+    "/login/mfa/passkey/options",
+    status_code=status.HTTP_200_OK,
+    response_model=PasskeyOptionsResponse,
+)
+async def login_mfa_passkey_options(
+    dto: MFAPasskeyOptionsRequest,
+    passkeys: PasskeyDep,
+    server_url: ServerURLDep,
+) -> PasskeyOptionsResponse:
+    return await passkeys.begin_mfa_authentication(dto.mfa_token, server_url)
+
+
+@router.post(
+    "/login/mfa/passkey/verify",
+    status_code=status.HTTP_200_OK,
+    response_model=TokenResponse,
+)
+async def login_mfa_passkey_verify(  # noqa: PLR0913 - FastAPI-injected request dependencies
+    dto: MFAPasskeyVerifyRequest,
+    password_grant: Annotated[PasswordGrant, Depends()],
+    passkeys: PasskeyDep,
+    server_url: ServerURLDep,
+    webhooks: WebhooksDep,
+    background: BackgroundTasks,
+) -> Any:
+    user = await passkeys.verify_mfa_authentication(dto, server_url)
+    auth_data = password_grant.grant(user, scope="*")
+    assert auth_data.user is not None
     webhook = SendWebhookRequest(type=WebhookType.user_login, payload={"user": auth_data.user.model_dump(mode="json")})
     background.add_task(webhooks.send, webhook)  # pragma: nocover
     return cookie_transport.get_login_response(auth_data.token)
@@ -142,6 +227,50 @@ async def regenerate_totp_recovery_codes(dto: TOTPCodeRequest, user: UserDep, to
 @router.post("/mfa/totp/disable", status_code=status.HTTP_204_NO_CONTENT)
 async def disable_totp(dto: TOTPCodeRequest, user: UserDep, totp: TOTPDep) -> Response:
     await totp.disable(user, dto.code)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/mfa/passkeys", response_model=list[PasskeyDTO], status_code=status.HTTP_200_OK)
+async def list_passkeys(user: UserDep, passkeys: PasskeyDep) -> list[PasskeyDTO]:
+    return await passkeys.list_for_user(user.id)
+
+
+@router.post("/mfa/passkeys/register/options", response_model=PasskeyOptionsResponse, status_code=status.HTTP_200_OK)
+async def passkey_register_options(
+    user: UserDep,
+    passkeys: PasskeyDep,
+    server_url: ServerURLDep,
+) -> PasskeyOptionsResponse:
+    return await passkeys.begin_registration(user, server_url)
+
+
+@router.post("/mfa/passkeys/register/verify", response_model=PasskeyDTO, status_code=status.HTTP_201_CREATED)
+async def passkey_register_verify(
+    dto: PasskeyRegisterVerifyRequest,
+    user: UserDep,
+    passkeys: PasskeyDep,
+    server_url: ServerURLDep,
+) -> PasskeyDTO:
+    return await passkeys.verify_registration(user, dto, server_url)
+
+
+@router.patch("/mfa/passkeys/{passkey_id}", response_model=PasskeyDTO, status_code=status.HTTP_200_OK)
+async def rename_passkey(
+    passkey_id: UUID,
+    dto: PasskeyRenameRequest,
+    user: UserDep,
+    passkeys: PasskeyDep,
+) -> PasskeyDTO:
+    return await passkeys.rename(user.id, passkey_id, dto.name)
+
+
+@router.delete("/mfa/passkeys/{passkey_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_passkey(
+    passkey_id: UUID,
+    user: UserDep,
+    passkeys: PasskeyDep,
+) -> Response:
+    await passkeys.delete(user.id, passkey_id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

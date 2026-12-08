@@ -10,6 +10,7 @@ from fastid.auth.dependencies import cookie_transport
 from fastid.auth.exceptions import InvalidConsentError
 from fastid.auth.grants import AuthorizationCodeGrant
 from fastid.auth.models import User
+from fastid.auth.passkey_service import PasskeyDep
 from fastid.auth.schemas import JWKS, DiscoveryDocument, OAuth2ConsentRequest
 from fastid.auth.server import ServerURLDep
 from fastid.auth.totp_service import TOTPDep
@@ -173,16 +174,18 @@ async def profile(request: Request, user: Annotated[User, Depends(get_user)]) ->
 
 
 @router.get("/settings")
-async def account_settings(
+async def account_settings(  # noqa: PLR0913 - FastAPI-injected request dependencies
     request: Request,
     providers_meta: ProvidersMetaDep,
     oauth_accounts: OAuthAccountsDep,
     totp: TOTPDep,
+    passkeys: PasskeyDep,
     user: Annotated[User, Depends(get_user)],
 ) -> Response:
     page = await oauth_accounts.paginate(user)
     connected = {a.provider for a in page.items}
     totp_status = await totp.get_status(user.id)
+    passkeys_count = await passkeys.count_for_user(user.id)
     return templates.TemplateResponse(
         request,
         "settings.html",
@@ -191,6 +194,7 @@ async def account_settings(
             "connected_providers": connected,
             "providers_meta": providers_meta,
             "totp_status": totp_status,
+            "passkeys_count": passkeys_count,
         },
     )
 
@@ -208,6 +212,23 @@ async def two_factor_settings(
         {
             "user": user,
             "totp_status": totp_status,
+        },
+    )
+
+
+@router.get("/settings/passkeys")
+async def passkeys_settings(
+    request: Request,
+    passkeys: PasskeyDep,
+    user: Annotated[User, Depends(get_user)],
+) -> Response:
+    items = await passkeys.list_for_user(user.id)
+    return templates.TemplateResponse(
+        request,
+        "passkeys.html",
+        {
+            "user": user,
+            "passkeys": items,
         },
     )
 

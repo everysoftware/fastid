@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "ui-icons.html" import icon %}
+{% block title %}{{ _("Passkeys") }} | {{ app_title }}{% endblock %}
+{% block scripts %}
+    <script type="module" src="/static/js/passkeys.js"></script>
+{% endblock %}
+{% block main %}
+<main class="account-shell account-layout">
+    <nav class="account-tabs" aria-label="{{ _('Account pages') }}">
+        <a href="/profile">{{ icon("user") }} {{ _("Profile") }}</a>
+        <a href="/settings" aria-current="page">{{ icon("settings") }} {{ _("Settings") }}</a>
+    </nav>
+    <div class="account-content" id="passkeysPage">
+        <div class="account-page-heading">
+            <a href="/settings" class="totp-back-link">&larr; {{ _("Back to settings") }}</a>
+            <div class="d-flex align-items-center gap-2 flex-wrap mt-2">
+                <h1 class="mb-0">{{ _("Passkeys") }}</h1>
+                <span id="passkeysCountBadge" class="totp-status-badge {% if passkeys %}is-enabled{% endif %}">
+                    {% if passkeys %}{{ _("%(n)s registered", n=passkeys|length) }}{% else %}{{ _("Off") }}{% endif %}
+                </span>
+            </div>
+            <p class="mt-2">{{ _("Use passkeys to sign in without a password or as a second factor with Touch ID, Face ID, Windows Hello, or a hardware security key.") }}</p>
+        </div>
+
+        <div id="passkeysMessage" class="totp-feedback d-none" role="status"></div>
+        <div id="passkeysUnsupported" class="totp-feedback is-error d-none" role="alert">
+            {{ _("This browser does not support passkeys (WebAuthn).") }}
+        </div>
+
+        <section class="card account-panel">
+            <h2 class="settings-section-heading">{{ _("Add a passkey") }}</h2>
+            <p class="text-muted">{{ _("Give this passkey a name so you can recognize the device or security key later.") }}</p>
+            <form id="addPasskeyForm" class="totp-inline-form">
+                <input type="text" id="passkeyNameInput" class="form-control" maxlength="100" placeholder="{{ _('e.g. MacBook Touch ID, iPhone, YubiKey') }}"/>
+                <button type="submit" id="addPasskeyBtn" class="btn btn-primary">{{ icon("key", 16) }} {{ _("Add a passkey") }}</button>
+            </form>
+        </section>
+
+        <section class="card account-panel">
+            <h2 class="settings-section-heading">{{ _("Registered passkeys") }}</h2>
+            <div id="passkeysList" class="passkey-list">
+                {% for pk in passkeys %}
+                <div class="passkey-item" data-passkey-id="{{ pk.id }}" data-passkey-name="{{ pk.name }}">
+                    <div class="passkey-item-main">
+                        <div class="passkey-item-title-row">
+                            <strong class="passkey-item-name">{{ pk.name }}</strong>
+                            {% if pk.backup_state %}
+                                <span class="totp-status-badge is-enabled">{{ _("Synced") }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="passkey-item-meta text-muted small">
+                            <span>{{ _("Added") }}: {{ pk.created_at.strftime('%Y-%m-%d') }}</span>
+                            {% if pk.last_used_at %}
+                                <span>· {{ _("Last used") }}: {{ pk.last_used_at.strftime('%Y-%m-%d') }}</span>
+                            {% else %}
+                                <span>· {{ _("Never used") }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="passkey-item-actions">
+                        <button type="button" class="btn btn-outline-primary btn-sm passkey-rename-btn">{{ _("Rename") }}</button>
+                        <button type="button" class="btn btn-outline-danger btn-sm passkey-delete-btn">{{ _("Delete") }}</button>
+                    </div>
+                </div>
+                {% else %}
+                <p id="passkeysEmptyState" class="text-muted small mb-0">{{ _("No passkeys registered yet.") }}</p>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+</main>
+{% endblock %}

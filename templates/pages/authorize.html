@@ -52,7 +52,12 @@
                             </div>
 
                             <button id="loginBtn" type="submit" data-mdb-ripple-init
-                                    class="btn btn-primary btn-lg btn-block mb-4">{{ _("Login") }}
+                                    class="btn btn-primary btn-lg btn-block mb-3">{{ _("Login") }}
+                            </button>
+
+                            <button id="passkeyLoginBtn" type="button"
+                                    class="btn btn-outline-primary btn-lg btn-block mb-4 d-none">
+                                <i class="fas fa-key me-2" aria-hidden="true"></i>{{ _("Sign in with Passkey") }}
                             </button>
 
                             <div class="d-flex justify-content-around align-items-center mb-4">
@@ -70,6 +75,9 @@
                             </div>
                             <button id="mfaSubmitBtn" type="submit" class="btn btn-primary btn-lg btn-block mb-3">
                                 {{ _("Verify") }}
+                            </button>
+                            <button id="mfaPasskeyBtn" type="button" class="btn btn-outline-primary btn-lg btn-block mb-3 d-none">
+                                <i class="fas fa-key me-2" aria-hidden="true"></i>{{ _("Verify with Passkey") }}
                             </button>
                             <button id="mfaBackBtn" type="button" class="btn btn-outline-primary btn-block mb-4">
                                 {{ _("Back to sign in") }}

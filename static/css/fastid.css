@@ -323,3 +323,12 @@ form[aria-busy="true"] button[type="submit"] .ui-icon { display: none; }
 .totp-recovery-grid { list-style: none; padding: 0; margin: 14px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .totp-recovery-grid li { padding: 8px 10px; border-radius: 6px; background: var(--fid-soft); border: 1px solid var(--fid-line); text-align: center; }
 .totp-recovery-grid code { font-size: 13px; letter-spacing: 0.05em; font-variant-numeric: tabular-nums; }
+
+/* Passkeys (WebAuthn) */
+.passkey-list { display: flex; flex-direction: column; gap: 10px; }
+.passkey-item { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 12px 14px; border-radius: 8px; background: var(--fid-soft); border: 1px solid var(--fid-line); }
+.passkey-item-main { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 220px; }
+.passkey-item-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.passkey-item-name { font-size: 14px; color: var(--fid-text); overflow-wrap: anywhere; }
+.passkey-item-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.passkey-item-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
