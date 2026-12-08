@@ -1,0 +1,40 @@
+fastid/core/assets.py
+  h_529fe6ff27bd38 12
+fastid/frontend/factory.py
+  h_529fe6ff27bd38 13,18
+fastid/frontend/pwa.py
+  h_529fe6ff27bd38 1-203
+fastid/frontend/router.py
+  h_529fe6ff27bd38 7,17-18,26,35-65
+fastid/frontend/schemas.py
+  h_529fe6ff27bd38 1-25
+fastid/locales/ru.json
+  h_529fe6ff27bd38 95,341,379,495,510,629,687,701
+static/css/fastid.css
+  h_529fe6ff27bd38 367-385
+static/js/base.js
+  h_529fe6ff27bd38 64-82
+templates/pages/base.html
+  h_529fe6ff27bd38 16-20,25-26,87
+templates/pages/offline.html
+  h_529fe6ff27bd38 1-38
+templates/pages/ui-icons.html
+  h_529fe6ff27bd38 22
+templates/sqladmin/base.html
+  h_529fe6ff27bd38 9-16
+tests/api/test_pwa.py
+  h_529fe6ff27bd38 1-154
+tests/unit/test_i18n.py
+  h_529fe6ff27bd38 67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "88cfba68c84d608be197f856d300596340411961",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
