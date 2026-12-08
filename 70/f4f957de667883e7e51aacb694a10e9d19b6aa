@@ -1,0 +1,74 @@
+docs/docs/tutorial/social.md
+  h_529fe6ff27bd38 3,5,7-12,20-26,28-34,46
+docs/translations/ru/tutorial/social.md
+  h_529fe6ff27bd38 3,5,7-12,20-26,28-34,46
+fastid/admin/factory.py
+  h_529fe6ff27bd38 16,142
+fastid/admin/views/oauth_providers.py
+  h_529fe6ff27bd38 1-363
+fastid/admin/views/settings.py
+  h_529fe6ff27bd38 15
+fastid/integrations/base/oauth.py
+  h_529fe6ff27bd38 127-129,138,196
+fastid/integrations/base/oidc.py
+  h_529fe6ff27bd38 1-126
+fastid/integrations/custom/__init__.py
+  h_529fe6ff27bd38 1-3
+fastid/integrations/custom/oauth.py
+  h_529fe6ff27bd38 1-243
+fastid/integrations/dependencies.py
+  h_529fe6ff27bd38 1,12-13,20,71-101,105-123
+fastid/integrations/telegram/oauth.py
+  h_529fe6ff27bd38 3,6-7,11,43,45
+fastid/locales/ru.json
+  h_529fe6ff27bd38 2,10-12,43,47,94,113,117,137,141,143,145,153,165,172,175-179,191,198,202,210,224-225,231-232,237-238,259,290,316,318,342,349,374,386,414,433,470,484,586,596,598-600,671,700,721,778
+fastid/oauth/constants.py
+  h_529fe6ff27bd38 1-40
+fastid/oauth/exceptions.py
+  h_529fe6ff27bd38 52-75
+fastid/oauth/metadata.py
+  h_529fe6ff27bd38 8-9,18-31,36-38,40-61
+fastid/oauth/models.py
+  h_529fe6ff27bd38 10,12,57-67
+fastid/oauth/provider_service.py
+  h_529fe6ff27bd38 1-250
+fastid/oauth/repositories.py
+  h_529fe6ff27bd38 3-4,6,19,23-37
+fastid/oauth/schemas.py
+  h_529fe6ff27bd38 9,47-52,57-62,74-114
+fastid/oauth/utils.py
+  h_529fe6ff27bd38 1-99
+migrations/versions/2026_12_08_1700-d4e5f6a7b804_add_custom_oauth_providers.py
+  h_529fe6ff27bd38 1-57
+static/css/admin.css
+  h_529fe6ff27bd38 1982-2272
+static/css/fastid.css
+  h_529fe6ff27bd38 386-433
+templates/pages/authorize.html
+  h_529fe6ff27bd38 106,108,110-123,126,129
+templates/pages/register.html
+  h_529fe6ff27bd38 103,105,107-120,123,126
+templates/pages/settings.html
+  h_529fe6ff27bd38 53-63
+templates/sqladmin/index.html
+  h_529fe6ff27bd38 50
+templates/sqladmin/oauth_providers.html
+  h_529fe6ff27bd38 1-693
+tests/api/oauth/test_custom_oauth.py
+  h_529fe6ff27bd38 1-286
+tests/api/test_oauth_providers_admin.py
+  h_529fe6ff27bd38 1-244
+tests/integrations/custom/test_oauth.py
+  h_529fe6ff27bd38 1-346
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "70f4f957de667883e7e51aacb694a10e9d19b6aa",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
