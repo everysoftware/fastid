@@ -6,14 +6,12 @@ from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 from fastapi import APIRouter, Depends, Form, Request, Response, status
 from fastapi.responses import RedirectResponse
 
-from fastid.auth.dependencies import cookie_transport
+from fastid.auth.dependencies import PasskeyDep, TOTPDep, cookie_transport
 from fastid.auth.exceptions import InvalidConsentError
 from fastid.auth.grants import AuthorizationCodeGrant
 from fastid.auth.models import User
-from fastid.auth.passkey_service import PasskeyDep
 from fastid.auth.schemas import JWKS, DiscoveryDocument, OAuth2ConsentRequest
 from fastid.auth.server import ServerURLDep
-from fastid.auth.totp_service import TOTPDep
 from fastid.cache.dependencies import CacheDep
 from fastid.cache.exceptions import KeyNotFoundError
 from fastid.frontend.dependencies import (

@@ -6,7 +6,12 @@ from typing import TYPE_CHECKING, Literal, Self
 from sqlalchemy import select
 
 from fastid.apps.repositories import AppRepository
-from fastid.auth.repositories import UserRepository
+from fastid.auth.repositories import (
+    UserPasskeyRepository,
+    UserRecoveryCodeRepository,
+    UserRepository,
+    UserTOTPRepository,
+)
 from fastid.core.dependencies import log
 from fastid.notify.repositories import EmailTemplateRepository, NotificationRepository, TelegramTemplateRepository
 from fastid.oauth.repositories import OAuthAccountRepository, OAuthProviderRepository
@@ -23,6 +28,9 @@ if TYPE_CHECKING:
 
 class SQLAlchemyUOW:
     users: UserRepository
+    user_totp: UserTOTPRepository
+    user_recovery_codes: UserRecoveryCodeRepository
+    user_passkeys: UserPasskeyRepository
     oauth_accounts: OAuthAccountRepository
     oauth_providers: OAuthProviderRepository
     apps: AppRepository
@@ -46,6 +54,9 @@ class SQLAlchemyUOW:
         self.session = self.session_factory()
         self._active = True
         self.users = UserRepository(self.session)
+        self.user_totp = UserTOTPRepository(self.session)
+        self.user_recovery_codes = UserRecoveryCodeRepository(self.session)
+        self.user_passkeys = UserPasskeyRepository(self.session)
         self.oauth_accounts = OAuthAccountRepository(self.session)
         self.oauth_providers = OAuthProviderRepository(self.session)
         self.apps = AppRepository(self.session)

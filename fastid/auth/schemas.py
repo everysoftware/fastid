@@ -5,9 +5,11 @@ from collections.abc import (
     Mapping,  # noqa: TCH003
     Sequence,  # noqa: TCH003
 )
+from datetime import datetime  # noqa: TCH003
 from enum import auto
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from uuid import UUID  # noqa: TCH003
 
 from pydantic import (
     ConfigDict,
@@ -396,5 +398,98 @@ class JWK(BaseModel):
     model_config = ConfigDict(extra="allow")
 
 
+if TYPE_CHECKING:
+    from fastid.auth.models import UserPasskey
+
+
 class JWKS(BaseModel):
     keys: Sequence[JWK]
+
+
+class TOTPStatusResponse(BaseModel):
+    enabled: bool
+    confirmed_at: datetime | None = None
+    recovery_codes_remaining: int = 0
+
+
+class TOTPSetupResponse(BaseModel):
+    secret: str
+    otpauth_uri: str
+    qr_svg: str
+
+
+class TOTPCodeRequest(BaseModel):
+    code: str = Field(min_length=4, max_length=32)
+
+
+class TOTPConfirmResponse(BaseModel):
+    enabled: bool = True
+    recovery_codes: list[str]
+
+
+class RecoveryCodesResponse(BaseModel):
+    recovery_codes: list[str]
+
+
+class MFALoginRequest(BaseModel):
+    mfa_token: str = Field(min_length=16, max_length=128)
+    code: str = Field(min_length=4, max_length=32)
+
+
+class PasskeyDTO(BaseModel):
+    id: UUID
+    name: str
+    transports: list[str] = Field(default_factory=list)
+    aaguid: str | None = None
+    backup_eligible: bool = False
+    backup_state: bool = False
+    created_at: datetime
+    last_used_at: datetime | None = None
+
+    @classmethod
+    def from_model(cls, passkey: UserPasskey) -> PasskeyDTO:
+        transports = [t for t in (passkey.transports or "").split(",") if t]
+        return cls(
+            id=passkey.id,
+            name=passkey.name,
+            transports=transports,
+            aaguid=passkey.aaguid,
+            backup_eligible=passkey.backup_eligible,
+            backup_state=passkey.backup_state,
+            created_at=passkey.created_at,
+            last_used_at=passkey.last_used_at,
+        )
+
+
+class PasskeyOptionsResponse(BaseModel):
+    challenge_id: str
+    options: dict[str, Any]
+
+
+class PasskeyRegisterVerifyRequest(BaseModel):
+    challenge_id: str = Field(min_length=16, max_length=128)
+    credential: dict[str, Any]
+    name: str = Field(default="", max_length=100)
+
+
+class PasskeyRenameRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+
+
+class PasskeyLoginOptionsRequest(BaseModel):
+    email: str | None = None
+
+
+class PasskeyLoginVerifyRequest(BaseModel):
+    challenge_id: str = Field(min_length=16, max_length=128)
+    credential: dict[str, Any]
+
+
+class MFAPasskeyOptionsRequest(BaseModel):
+    mfa_token: str = Field(min_length=16, max_length=128)
+
+
+class MFAPasskeyVerifyRequest(BaseModel):
+    mfa_token: str = Field(min_length=16, max_length=128)
+    challenge_id: str = Field(min_length=16, max_length=128)
+    credential: dict[str, Any]

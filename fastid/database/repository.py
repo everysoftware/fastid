@@ -75,6 +75,10 @@ class SQLAlchemyRepository(IRepository[T], ABC):
         await self.session.delete(model)
         return model
 
+    async def refresh(self, model: T) -> T:
+        await self.session.refresh(model)
+        return model
+
     async def get_many(
         self,
         criteria: Specification | None = None,

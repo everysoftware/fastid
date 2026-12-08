@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
         event.preventDefault();
         if (!isWebAuthnSupported()) return;
 
-        const name = (nameInput?.value || '').trim() || 'Passkey';
+        const name = (nameInput?.value || '').trim();
         if (addBtn) addBtn.disabled = true;
         try {
             const optionsRes = await authClient.post('/mfa/passkeys/register/options', {}, {});
