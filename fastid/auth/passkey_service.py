@@ -54,11 +54,11 @@ from fastid.auth.utils import (
 )
 from fastid.cache.dependencies import CacheDep
 from fastid.cache.exceptions import KeyNotFoundError
-from fastid.core.config import branding_settings
 from fastid.database.dependencies import UOWRawDep
 from fastid.database.schemas import Sorting
 from fastid.database.uow import SQLAlchemyUOW
 from fastid.security.passkey_aaguid import resolve_passkey_name
+from fastid.settings.utils import runtime_settings
 
 
 class PasskeyUseCases:
@@ -87,7 +87,7 @@ class PasskeyUseCases:
         display_name = user.display_name if (user.first_name or user.last_name) else user_name
         options = generate_registration_options(
             rp_id=rp_id,
-            rp_name=branding_settings.title,
+            rp_name=runtime_settings.get_branding_title(),
             user_id=user.id.bytes,
             user_name=user_name,
             user_display_name=display_name,

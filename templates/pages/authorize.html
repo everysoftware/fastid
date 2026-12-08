@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% block page_zone %}auth{% endblock %}
 {% block body_class %}scenic-page{% endblock %}
-{% block title %}{{ _("Sign in") }} | {{ app_title }} {% endblock %}
+{% block title %}{{ _("Sign in") }} | {{ get_branding_title() }} {% endblock %}
 
 {% block style %}
     .divider:after,
@@ -19,9 +20,11 @@
     <li class="nav-item">
         <a class="nav-link active" href="/login">{{ _("Login") }}</a>
     </li>
+    {% if auth_policy.allow_registration %}
     <li class="nav-item">
         <a class="nav-link" href="/register">{{ _("Register") }}</a>
     </li>
+    {% endif %}
 {% endblock %}
 
 {% block main %}
@@ -39,6 +42,7 @@
                         {% endif %}
 
                         <div id="loginCredentialsStep">
+                            {% if auth_policy.allow_password_login %}
                             <div data-mdb-input-init class="form-outline mb-4">
                                 <label class="form-label" for="email">{{ _("Email") }}</label>
                                 <input type="email" id="email" class="form-control form-control-lg" placeholder="{{ _('Email') }}"
@@ -54,16 +58,25 @@
                             <button id="loginBtn" type="submit" data-mdb-ripple-init
                                     class="btn btn-primary btn-lg btn-block mb-3">{{ _("Login") }}
                             </button>
+                            {% endif %}
 
+                            {% if auth_policy.allow_passkeys %}
                             <button id="passkeyLoginBtn" type="button"
-                                    class="btn btn-outline-primary btn-lg btn-block mb-4">
+                                    class="btn {{ 'btn-outline-primary' if auth_policy.allow_password_login else 'btn-primary' }} btn-lg btn-block mb-4">
                                 <i class="fas fa-key me-2" aria-hidden="true"></i>{{ _("Sign in with Passkey") }}
                             </button>
+                            {% endif %}
 
+                            {% if auth_policy.allow_registration or (auth_policy.allow_password_login and auth_policy.allow_password_recovery) %}
                             <div class="d-flex justify-content-around align-items-center mb-4">
+                                {% if auth_policy.allow_registration %}
                                 <a href="/register">{{ _("Don't have an account?") }}</a>
+                                {% endif %}
+                                {% if auth_policy.allow_password_login and auth_policy.allow_password_recovery %}
                                 <a href="/restore">{{ _("Forgot password?") }}</a>
+                                {% endif %}
                             </div>
+                            {% endif %}
                         </div>
 
                         <div id="loginMfaStep" class="d-none">
@@ -101,7 +114,7 @@
                                 </a>
                             {% endfor %}
                         </div>
-                        <p class="auth-security"><i class="fas fa-shield-halved" aria-hidden="true"></i> {{ _("Secure sign-in with %(title)s", title=app_title) }}</p>
+                        <p class="auth-security"><i class="fas fa-shield-halved" aria-hidden="true"></i> {{ _("Secure sign-in with %(title)s", title=brand_title) }}</p>
                         <p class="auth-policy-links"><a href="/terms">{{ _("Terms of Service") }}</a> · <a href="/privacy">{{ _("Privacy Policy") }}</a></p>
                     </form>
                 </div>

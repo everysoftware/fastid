@@ -9,7 +9,7 @@ from fastid.security.webhooks import (
     get_timestamp,
     get_webhook_id,
 )
-from fastid.webhooks.config import webhook_settings
+from fastid.settings.utils import runtime_settings
 from fastid.webhooks.models import Webhook, WebhookEvent
 from fastid.webhooks.repositories import WebhookTypeSpecification
 from fastid.webhooks.schemas import Event, SendWebhookRequest, WebhookPayload
@@ -33,7 +33,7 @@ class WebhookUseCases(UseCase):
             await self.cache.set(
                 cache_key,
                 [{"id": str(w.id), "secret": w.secret, "url": w.url} for w in webhooks],
-                expire=webhook_settings.page_expires_in_seconds,
+                expire=runtime_settings.get_int("webhooks.page_expires_in_seconds"),
             )
         else:
             webhooks = [Webhook(**w) for w in cached]

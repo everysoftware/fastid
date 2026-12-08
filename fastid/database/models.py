@@ -6,6 +6,7 @@ from fastid.auth.models import User, UserPasskey, UserRecoveryCode, UserTOTP
 from fastid.database.base import BaseOrm
 from fastid.notify.models import EmailTemplate, Notification, TelegramTemplate
 from fastid.oauth.models import OAuthAccount, OAuthProvider
+from fastid.settings.models import SystemAsset, SystemSetting
 from fastid.webhooks.models import Webhook, WebhookEvent
 
 configure_mappers()
@@ -44,4 +45,6 @@ __all__ = [
     "WebhookEvent",
     "OAuthAccountVersion",
     "OAuthProviderVersion",
+    "SystemSetting",
+    "SystemAsset",
 ]

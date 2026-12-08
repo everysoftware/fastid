@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% block page_zone %}auth{% endblock %}
 {% block body_class %}scenic-page{% endblock %}
-{% block title %}{{ _("Register") }} | {{ app_title }} {% endblock %}
+{% block title %}{{ _("Register") }} | {{ get_branding_title() }} {% endblock %}
 
 {% block style %}
     .divider:after,
@@ -12,16 +13,18 @@
     }
 {% endblock %}
 {% block scripts %}
-    <script type="module" src="/static/js/auth.js"></script>
+    <script type="module" src="/static/js/auth.js?v={{ asset_v }}"></script>
 {% endblock %}
 
 {% block nav %}
     <li class="nav-item">
         <a class="nav-link" href="/login">{{ _("Login") }}</a>
     </li>
+    {% if auth_policy.allow_registration %}
     <li class="nav-item">
         <a class="nav-link active" href="/register">{{ _("Register") }}</a>
     </li>
+    {% endif %}
 {% endblock %}
 
 {% block main %}
@@ -29,6 +32,14 @@
         <div class="container py-5 h-100">
             <div class="row d-flex align-items-center justify-content-center h-100">
                 <div class="auth-column">
+                    {% if registration_disabled %}
+                    <div class="auth-panel">
+                        <div class="auth-emblem"><img src="{{ favicon_url }}" alt=""></div>
+                        <h1 class="text-center mb-3">{{ _("Registration disabled") }}</h1>
+                        <p class="text-muted mb-4">{{ _("Self-service account registration is currently disabled by the administrator.") }}</p>
+                        <a href="/login" class="btn btn-primary btn-lg btn-block">{{ _("Back to sign in") }}</a>
+                    </div>
+                    {% else %}
                     <form id="registerForm" class="needs-validation auth-panel">
                         <div class="auth-emblem"><img src="{{ favicon_url }}" alt=""></div>
                         <h1 class="text-center mb-4">{{ _("Sign up") }}</h1>
@@ -47,21 +58,28 @@
                             <label class="form-label" for="password">{{ _("Password") }}</label>
                             <input type="password" id="password" class="form-control form-control-lg"
                                    placeholder="{{ _('Password') }}"
+                                   minlength="{{ auth_policy.password_min_length }}"
                                    required/>
+                            <small class="text-muted mt-1">
+                                {{ _("Minimum %(n)s characters", n=auth_policy.password_min_length) }}{% if auth_policy.password_require_uppercase %}, {{ _("uppercase letter") }}{% endif %}{% if auth_policy.password_require_digit %}, {{ _("digit") }}{% endif %}{% if auth_policy.password_require_special %}, {{ _("special symbol") }}{% endif %}.
+                            </small>
                         </div>
                         <div data-mdb-input-init class="form-outline mb-4">
                             <label class="form-label" for="confirmPassword">{{ _("Confirm Password") }}</label>
                             <input type="password" id="confirmPassword" class="form-control form-control-lg"
                                    placeholder="{{ _('Confirm Password') }}"
+                                   minlength="{{ auth_policy.password_min_length }}"
                                    required/>
                         </div>
 
+                        {% if auth_policy.require_terms_acceptance %}
                         <div class="d-flex justify-content-start align-items-center mb-4">
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" value="" id="form1Example3" required/>
-                                <label class="form-check-label" for="form1Example3">{{ _('I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and have read the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> of %(title)s.', title=app_title|e)|safe }}</label>
+                                <label class="form-check-label" for="form1Example3">{{ _('I agree to the <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and have read the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> of %(title)s.', title=brand_title|e)|safe }}</label>
                             </div>
                         </div>
+                        {% endif %}
 
 
                         <!-- Submit button -->
@@ -70,8 +88,10 @@
                         </button>
 
                         <div class="d-flex justify-content-around align-items-center mb-4">
-                            <a href="/authorize">{{ _("Already have an account?") }}</a>
-                            <a href="/recover">{{ _("Forgot password?") }}</a>
+                            <a href="/login">{{ _("Already have an account?") }}</a>
+                            {% if auth_policy.allow_password_recovery %}
+                            <a href="/restore">{{ _("Forgot password?") }}</a>
+                            {% endif %}
                         </div>
 
                         {% if providers_meta.any_enabled %}
@@ -91,8 +111,9 @@
                                 </a>
                             {% endfor %}
                         </div>
-                        <p class="auth-security"><i class="fas fa-shield-halved" aria-hidden="true"></i> {{ _("Secure sign-in with %(title)s", title=app_title) }}</p>
+                        <p class="auth-security"><i class="fas fa-shield-halved" aria-hidden="true"></i> {{ _("Secure sign-in with %(title)s", title=brand_title) }}</p>
                     </form>
+                    {% endif %}
                 </div>
             </div>
         </div>

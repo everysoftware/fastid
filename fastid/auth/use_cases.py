@@ -9,6 +9,8 @@ from fastid.database.exceptions import NoResultFoundError
 from fastid.database.utils import UUIDv7
 from fastid.security.exceptions import JWTError
 from fastid.security.jwt import jwt_backend
+from fastid.settings.exceptions import AuthFeatureDisabledError
+from fastid.settings.utils import runtime_settings, validate_password_policy
 
 
 class AuthUseCases(UseCase):
@@ -17,6 +19,11 @@ class AuthUseCases(UseCase):
         self.server_url = server_url
 
     async def register(self, dto: UserCreate) -> User:
+        policy = runtime_settings.get_auth_policy()
+        if not policy.allow_registration:
+            msg = "User registration is disabled"
+            raise AuthFeatureDisabledError(msg)
+        validate_password_policy(dto.password, policy)
         try:
             await self.uow.users.find(EmailUserSpecification(dto.email))
         except NoResultFoundError:

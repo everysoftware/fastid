@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import datetime
 from typing import TYPE_CHECKING, Any
 
@@ -9,12 +11,26 @@ from fastid.security.exceptions import InvalidTokenTypeError, TokenError
 from fastid.security.schemas import JWTConfig, JWTPayload
 
 if TYPE_CHECKING:
-    from collections.abc import MutableMapping
+    from collections.abc import Callable, MutableMapping
 
 
 class JWTManager:  # pragma: nocover
-    def __init__(self, *config: JWTConfig) -> None:
+    def __init__(
+        self,
+        *config: JWTConfig,
+        ttl_resolver: Callable[[str], datetime.timedelta | None] | None = None,
+    ) -> None:
         self.config: MutableMapping[str, JWTConfig] = {t.type: t for t in config}
+        self._ttl_resolver = ttl_resolver
+
+    def _resolve_ttl(self, token_type: str, expires_in: datetime.timedelta | None) -> datetime.timedelta | None:
+        if expires_in is not None:
+            return expires_in
+        if self._ttl_resolver is not None:
+            resolved = self._ttl_resolver(token_type)
+            if resolved is not None:
+                return resolved
+        return self.config[token_type].expires_in
 
     async def create_async(
         self,
@@ -34,7 +50,7 @@ class JWTManager:  # pragma: nocover
         resolved_issuer = issuer if issuer is not None else config.issuer
         if resolved_issuer is not None:
             claims["iss"] = resolved_issuer
-        resolved_ttl = expires_in if expires_in is not None else config.expires_in
+        resolved_ttl = self._resolve_ttl(token_type, expires_in)
         if resolved_ttl is not None:
             claims["exp"] = now + resolved_ttl
         assert config.private_key is not None
@@ -69,7 +85,7 @@ class JWTManager:  # pragma: nocover
         resolved_issuer = issuer if issuer is not None else config.issuer
         if resolved_issuer is not None:
             claims["iss"] = resolved_issuer
-        resolved_ttl = expires_in if expires_in is not None else config.expires_in
+        resolved_ttl = self._resolve_ttl(token_type, expires_in)
         if resolved_ttl is not None:
             claims["exp"] = now + resolved_ttl
         assert config.private_key is not None
@@ -103,7 +119,7 @@ class JWTManager:  # pragma: nocover
         return JWTPayload.model_validate(decoded)
 
     def get_lifetime(self, token_type: str) -> int | None:
-        expires_in = self.config[token_type].expires_in
+        expires_in = self._resolve_ttl(token_type, None)
         if expires_in is None:
             return None
         return int(expires_in.total_seconds())

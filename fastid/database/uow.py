@@ -15,6 +15,7 @@ from fastid.auth.repositories import (
 from fastid.core.dependencies import log
 from fastid.notify.repositories import EmailTemplateRepository, NotificationRepository, TelegramTemplateRepository
 from fastid.oauth.repositories import OAuthAccountRepository, OAuthProviderRepository
+from fastid.settings.repositories import SystemAssetRepository, SystemSettingRepository
 from fastid.webhooks.repositories import WebhookEventRepository, WebhookRepository
 
 if TYPE_CHECKING:
@@ -40,6 +41,8 @@ class SQLAlchemyUOW:
     notifications: NotificationRepository
     webhooks: WebhookRepository
     webhook_events: WebhookEventRepository
+    system_settings: SystemSettingRepository
+    system_assets: SystemAssetRepository
 
     session_factory: async_sessionmaker[AsyncSession]
     session: AsyncSession
@@ -66,6 +69,8 @@ class SQLAlchemyUOW:
         self.notifications = NotificationRepository(self.session)
         self.webhooks = WebhookRepository(self.session)
         self.webhook_events = WebhookEventRepository(self.session)
+        self.system_settings = SystemSettingRepository(self.session)
+        self.system_assets = SystemAssetRepository(self.session)
 
     @property
     def is_active(self) -> bool:

@@ -4,24 +4,27 @@ from typing import Annotated
 from fastapi import Depends
 
 from fastid.email.client import MailClient
-from fastid.email.config import email_settings
+from fastid.settings.utils import runtime_settings
 
 
 def get_smtp() -> smtplib.SMTP:
-    server: smtplib.SMTP
-    if email_settings.smtp_ssl:
-        server = smtplib.SMTP_SSL(email_settings.smtp_host, email_settings.smtp_port)
-    else:
-        server = smtplib.SMTP(email_settings.smtp_host, email_settings.smtp_port)
-    if email_settings.smtp_auth:
-        server.login(email_settings.smtp_username, email_settings.smtp_password)
+    host = runtime_settings.get_str("email.smtp_host")
+    port = runtime_settings.get_int("email.smtp_port")
+    server: smtplib.SMTP = (
+        smtplib.SMTP_SSL(host, port) if runtime_settings.get_bool("email.smtp_ssl") else smtplib.SMTP(host, port)
+    )
+    if runtime_settings.get_bool("email.smtp_auth"):
+        server.login(
+            runtime_settings.get_str("email.smtp_username"),
+            runtime_settings.get_str("email.smtp_password"),
+        )
     return server
 
 
 def get_mail(server: Annotated[smtplib.SMTP, Depends(get_smtp)]) -> MailClient:
     return MailClient(
         server,
-        mail_from=email_settings.smtp_from,
+        mail_from=runtime_settings.get_smtp_from(),
     )
 
 
