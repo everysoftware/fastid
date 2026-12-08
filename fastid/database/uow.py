@@ -22,6 +22,7 @@ if TYPE_CHECKING:
 
     from sqlalchemy.ext.asyncio import (
         AsyncSession,
+        AsyncSessionTransaction,
         async_sessionmaker,
     )
 
@@ -88,6 +89,9 @@ class SQLAlchemyUOW:
 
     async def flush(self) -> None:
         await self.session.flush()
+
+    def savepoint(self) -> AsyncSessionTransaction:
+        return self.session.begin_nested()
 
     async def healthcheck(self) -> None:
         await self.session.execute(select(1))

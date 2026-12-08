@@ -33,6 +33,12 @@ from fastid.auth.exceptions import (
     PasskeyVerificationError,
 )
 from fastid.auth.models import User, UserPasskey
+from fastid.auth.repositories import (
+    EmailUserSpecification,
+    PasskeyByCredentialIDSpecification,
+    PasskeyByIDSpecification,
+    PasskeyByUserSpecification,
+)
 from fastid.auth.schemas import (
     MFAPasskeyVerifyRequest,
     PasskeyDTO,
@@ -50,6 +56,7 @@ from fastid.cache.dependencies import CacheDep
 from fastid.cache.exceptions import KeyNotFoundError
 from fastid.core.config import branding_settings
 from fastid.database.dependencies import UOWRawDep
+from fastid.database.schemas import Sorting
 from fastid.database.uow import SQLAlchemyUOW
 from fastid.security.passkey_aaguid import resolve_passkey_name
 
@@ -61,17 +68,20 @@ class PasskeyUseCases:
 
     async def list_for_user(self, user_id: UUID) -> list[PasskeyDTO]:
         async with self.uow:
-            rows = await self.uow.user_passkeys.list_by_user(user_id)
+            rows = await self.uow.user_passkeys.list_all(
+                PasskeyByUserSpecification(user_id),
+                sorting=Sorting(sort="created_at"),
+            )
             return [PasskeyDTO.from_model(row) for row in rows]
 
     async def count_for_user(self, user_id: UUID) -> int:
         async with self.uow:
-            return await self.uow.user_passkeys.count_by_user(user_id)
+            return await self.uow.user_passkeys.count(PasskeyByUserSpecification(user_id))
 
     async def begin_registration(self, user: User, server_url: str) -> PasskeyOptionsResponse:
         rp_id, _ = parse_webauthn_rp(server_url)
         async with self.uow:
-            existing = await self.uow.user_passkeys.list_by_user(user.id)
+            existing = await self.uow.user_passkeys.list_all(PasskeyByUserSpecification(user.id))
 
         user_name = user.email or str(user.id)
         display_name = user.display_name if (user.first_name or user.last_name) else user_name
@@ -125,8 +135,7 @@ class PasskeyUseCases:
         transports = extract_transports_from_credential(dto.credential)
 
         async with self.uow:
-            existing = await self.uow.user_passkeys.find_by_credential_id(credential_id_b64)
-            if existing is not None:
+            if await self.uow.user_passkeys.exists(PasskeyByCredentialIDSpecification(credential_id_b64)):
                 raise PasskeyAlreadyRegisteredError
 
             passkey = UserPasskey(
@@ -150,7 +159,9 @@ class PasskeyUseCases:
         if not clean_name:
             raise PasskeyVerificationError
         async with self.uow:
-            passkey = await self.uow.user_passkeys.find_for_user(passkey_id, user_id)
+            passkey = await self.uow.user_passkeys.find_or_none(
+                PasskeyByIDSpecification(passkey_id) & PasskeyByUserSpecification(user_id)
+            )
             if passkey is None:
                 raise PasskeyNotFoundError
             passkey.name = clean_name
@@ -160,7 +171,9 @@ class PasskeyUseCases:
 
     async def delete(self, user_id: UUID, passkey_id: UUID) -> None:
         async with self.uow:
-            passkey = await self.uow.user_passkeys.find_for_user(passkey_id, user_id)
+            passkey = await self.uow.user_passkeys.find_or_none(
+                PasskeyByIDSpecification(passkey_id) & PasskeyByUserSpecification(user_id)
+            )
             if passkey is None:
                 raise PasskeyNotFoundError
             await self.uow.user_passkeys.delete(passkey)
@@ -171,9 +184,9 @@ class PasskeyUseCases:
         allow_credentials = None
         if email and email.strip():
             async with self.uow:
-                user = await self.uow.users.find_active_by_email(email.strip())
+                user = await self.uow.users.find_or_none(EmailUserSpecification(email.strip()))
                 if user is not None:
-                    rows = await self.uow.user_passkeys.list_by_user(user.id)
+                    rows = await self.uow.user_passkeys.list_all(PasskeyByUserSpecification(user.id))
                     if rows:
                         allow_credentials = passkeys_to_descriptors(rows)
 
@@ -200,7 +213,7 @@ class PasskeyUseCases:
         user_id = await self._peek_mfa_user_id(mfa_token)
         rp_id, _ = parse_webauthn_rp(server_url)
         async with self.uow:
-            rows = await self.uow.user_passkeys.list_by_user(user_id)
+            rows = await self.uow.user_passkeys.list_all(PasskeyByUserSpecification(user_id))
         if not rows:
             raise PasskeyNotFoundError
 
@@ -260,13 +273,16 @@ class PasskeyUseCases:
         rp_id, expected_origin = parse_webauthn_rp(server_url)
 
         async with self.uow:
-            passkey = await self.uow.user_passkeys.find_by_credential_id(credential_id_b64)
+            spec = (
+                PasskeyByCredentialIDSpecification(credential_id_b64) & PasskeyByUserSpecification(expected_user_id)
+                if expected_user_id is not None
+                else PasskeyByCredentialIDSpecification(credential_id_b64)
+            )
+            passkey = await self.uow.user_passkeys.find_or_none(spec)
             if passkey is None:
                 raise PasskeyVerificationError
-            if expected_user_id is not None and passkey.user_id != expected_user_id:
-                raise PasskeyVerificationError
 
-            user = await self.uow.users.find_by_id(passkey.user_id)
+            user = await self.uow.users.get_or_none(passkey.user_id)
             if user is None or not user.is_active:
                 raise PasskeyVerificationError
 
