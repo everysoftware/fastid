@@ -26,13 +26,12 @@ def upgrade() -> None:
         sa.Column("confirmed_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("last_used_step", sa.Integer(), nullable=True),
         sa.Column("id", sa.Uuid(), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
-        sa.ForeignKeyConstraint(["user_id"], ["users.id"], name=op.f("fk_user_totp_user_id_users"), ondelete="CASCADE"),
-        sa.PrimaryKeyConstraint("id", name=op.f("pk_user_totp")),
-        sa.UniqueConstraint("user_id", name=op.f("uq_user_totp_user_id")),
+        sa.Column("created_at", sa.DateTime(), server_default=sa.text("now()"), nullable=False),
+        sa.Column("updated_at", sa.DateTime(), server_default=sa.text("now()"), nullable=False),
+        sa.ForeignKeyConstraint(["user_id"], ["users.id"], name=op.f("user_totp_user_id_fkey"), ondelete="CASCADE"),
+        sa.PrimaryKeyConstraint("id", name=op.f("user_totp_pkey")),
     )
-    op.create_index(op.f("ix_user_totp_user_id"), "user_totp", ["user_id"], unique=True)
+    op.create_index(op.f("user_totp_user_id_idx"), "user_totp", ["user_id"], unique=True)
 
     op.create_table(
         "user_recovery_codes",
@@ -40,18 +39,18 @@ def upgrade() -> None:
         sa.Column("code_hash", sa.String(), nullable=False),
         sa.Column("used_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("id", sa.Uuid(), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("created_at", sa.DateTime(), server_default=sa.text("now()"), nullable=False),
+        sa.Column("updated_at", sa.DateTime(), server_default=sa.text("now()"), nullable=False),
         sa.ForeignKeyConstraint(
-            ["user_id"], ["users.id"], name=op.f("fk_user_recovery_codes_user_id_users"), ondelete="CASCADE"
+            ["user_id"], ["users.id"], name=op.f("user_recovery_codes_user_id_fkey"), ondelete="CASCADE"
         ),
-        sa.PrimaryKeyConstraint("id", name=op.f("pk_user_recovery_codes")),
+        sa.PrimaryKeyConstraint("id", name=op.f("user_recovery_codes_pkey")),
     )
-    op.create_index(op.f("ix_user_recovery_codes_user_id"), "user_recovery_codes", ["user_id"], unique=False)
+    op.create_index(op.f("user_recovery_codes_user_id_idx"), "user_recovery_codes", ["user_id"], unique=False)
 
 
 def downgrade() -> None:
-    op.drop_index(op.f("ix_user_recovery_codes_user_id"), table_name="user_recovery_codes")
+    op.drop_index(op.f("user_recovery_codes_user_id_idx"), table_name="user_recovery_codes")
     op.drop_table("user_recovery_codes")
-    op.drop_index(op.f("ix_user_totp_user_id"), table_name="user_totp")
+    op.drop_index(op.f("user_totp_user_id_idx"), table_name="user_totp")
     op.drop_table("user_totp")
