@@ -1,0 +1,40 @@
+fastid/auth/grants.py
+  h_529fe6ff27bd38 41,44,91-92,100,104,109-112,115,125-141,284,315
+fastid/auth/passkey_service.py
+  h_529fe6ff27bd38 14,20,24,103,112-118,120,122-127,130-132,140-146,198,204,228,247,253-281,292-297,305-345
+fastid/auth/totp_service.py
+  h_529fe6ff27bd38 4,132-147,152-153,156,158-164,166-171,173-177
+fastid/auth/use_cases.py
+  h_529fe6ff27bd38 13,16,59-60,72-91,99,107-109,111,114-115,117
+fastid/auth/utils.py
+  h_529fe6ff27bd38 1-4,13-14,85-106
+fastid/notify/use_cases.py
+  h_529fe6ff27bd38 4,38,66-80,87-97,99,107,115,117,125-132,134-135,211,222-224,228,236
+fastid/notify/utils.py
+  h_529fe6ff27bd38 1-2,9,11,37-51,68-93
+fastid/oauth/provider_service.py
+  h_529fe6ff27bd38 10-15,19,28-29,49-50,52,62-63,73,79,83,90,94,103,106,109,111,117,119,123,131-135,137-170
+fastid/oauth/schemas.py
+  h_529fe6ff27bd38 115-127
+fastid/oauth/utils.py
+  h_529fe6ff27bd38 2,7,13-20,110-175
+fastid/settings/service.py
+  h_529fe6ff27bd38 30,114,118,121-136,159,164-165,171,177-178,182-223
+fastid/settings/utils.py
+  h_529fe6ff27bd38 7,10-12,21,32,205-221
+fastid/webhooks/use_cases.py
+  h_529fe6ff27bd38 1-2,15,28-34,39-40,46-68
+tests/unit/test_service_helpers.py
+  h_529fe6ff27bd38 1-130
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c02564804bb2a5fe8399b02f00d30f3cba88f726",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
