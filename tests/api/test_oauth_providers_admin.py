@@ -242,3 +242,28 @@ async def test_admin_custom_provider_create_edit_toggle_delete_and_validation(
     assert del_custom.status_code == status.HTTP_200_OK
     assert 'role="status"' in del_custom.text
     assert await uow.oauth_providers.find_or_none(OAuthProviderNameSpecification("keycloak")) is None
+
+
+async def test_oauth_providers_password_toggle_has_valid_attributes_without_leaked_comments(
+    admin_client: AsyncClient,
+) -> None:
+    await _login_admin(admin_client)
+    for lang in ("en", "ru"):
+        page = await admin_client.get(f"/admin/oauth-providers?lang={lang}")
+        assert page.status_code == status.HTTP_200_OK
+        html = page.text
+
+        assert "<!-- pragma:" not in html
+        assert re.search(r">[^<]*aria-label=", html) is None
+
+        toggle_buttons = re.findall(
+            r'<button\b[^>]*class="fid-password-toggle"[^>]*>',
+            html,
+            flags=re.DOTALL,
+        )
+        # 4 built-in providers + 1 custom provider form
+        assert len(toggle_buttons) == 5  # noqa: PLR2004
+        for button_tag in toggle_buttons:
+            assert "data-toggle-password=" in button_tag
+            assert 'aria-pressed="false"' in button_tag
+            assert "aria-label=" in button_tag

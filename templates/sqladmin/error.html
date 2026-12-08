@@ -1,11 +1,12 @@
 {% extends "sqladmin/layout.html" %}
 {% block body %}
-<div class="page page-center">
-  <div class="container-tight py-4">
-    <div class="empty">
-      <div class="empty-header">{{ status_code }}</div>
-      <p class="empty-title">{{ message }}</p>
-    </div>
+<div class="fid-error-wrap">
+  <div class="fid-error-card">
+    <div class="fid-error-code">{{ status_code }}</div>
+    <h1 class="fid-error-title">{{ message }}</h1>
+    <a href="{{ url_for('admin:index') }}" class="btn btn-primary fid-btn-accent mt-3">
+      <i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i>{{ _("Overview") }}
+    </a>
   </div>
 </div>
 {% endblock %}

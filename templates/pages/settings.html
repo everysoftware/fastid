@@ -51,15 +51,19 @@
     <section class="card account-panel"><h2 class="settings-section-heading">{{ _("Connected services") }}</h2><p class="text-muted">{{ _("Choose how you sign in to %(title)s.", title=app_title) }}</p>
         {% for provider in providers_meta.enabled_providers %}
         <div class="provider-setting">
-            <div class="d-flex align-items-center gap-2">
-                {% if provider.icon_url %}
-                <img src="{{ provider.icon_url }}" alt="" class="fid-provider-icon-img" referrerpolicy="no-referrer">
-                {% elif provider.icon %}
-                <i class="fab {{ provider.icon }}" aria-hidden="true"></i>
-                {% else %}
-                <span class="fid-provider-monogram-sm" style="background-color: {{ provider.button_color }}" aria-hidden="true">{{ provider.display_name[:1]|upper }}</span>
-                {% endif %}
-                <strong>{{ provider.display_name }}</strong>
+            <div class="d-flex align-items-center gap-2 min-w-0">
+                <span class="fid-provider-icon-slot" aria-hidden="true">
+                    {% if provider.icon_url %}
+                    <img src="{{ provider.icon_url }}" alt="" class="fid-provider-icon-img" referrerpolicy="no-referrer"
+                         onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+                    <span class="fid-provider-monogram-sm" style="background-color: {{ provider.button_color }}" hidden>{{ provider.display_name[:1]|upper }}</span>
+                    {% elif provider.icon %}
+                    <i class="fab {{ provider.icon }}"></i>
+                    {% else %}
+                    <span class="fid-provider-monogram-sm" style="background-color: {{ provider.button_color }}">{{ provider.display_name[:1]|upper }}</span>
+                    {% endif %}
+                </span>
+                <strong class="fid-provider-label">{{ provider.display_name }}</strong>
             </div>
             {% if provider.name in connected_providers %}<a href="{{ provider.revoke_url }}" class="btn btn-outline-danger btn-sm">{{ icon("link", 16) }} {{ _("Disconnect") }}</a>{% else %}<a href="{{ provider.authorization_url }}" class="btn btn-outline-primary btn-sm">{{ icon("link", 16) }} {{ _("Connect") }}</a>{% endif %}
         </div>

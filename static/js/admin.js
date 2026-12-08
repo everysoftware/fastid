@@ -19,6 +19,7 @@
       if (input) {
         const show = input.type === "password";
         input.type = show ? "text" : "password";
+        toggleBtn.setAttribute("aria-pressed", show ? "true" : "false");
         const icon = toggleBtn.querySelector("i");
         if (icon) {
           icon.className = show ? "fa-regular fa-eye-slash" : "fa-regular fa-eye";
@@ -287,12 +288,94 @@
     }
   };
 
+  const initAdminDrawer = () => {
+    const sidebar = document.getElementById("fid-admin-sidebar");
+    if (!sidebar) return;
+
+    const toggles = Array.from(document.querySelectorAll("[data-admin-drawer-toggle]"));
+    const desktopMq = window.matchMedia("(min-width: 992px)");
+    let lastTrigger = toggles[0] || null;
+
+    const syncAriaAndInert = (open) => {
+      const isDesktop = desktopMq.matches;
+      sidebar.inert = !isDesktop && !open;
+      toggles.forEach((btn) => {
+        btn.setAttribute("aria-expanded", !isDesktop && open ? "true" : "false");
+      });
+    };
+
+    const setDrawerOpen = (open, { restoreFocus = false } = {}) => {
+      if (desktopMq.matches) {
+        document.body.classList.remove("fid-drawer-open");
+        syncAriaAndInert(false);
+        return;
+      }
+      document.body.classList.toggle("fid-drawer-open", open);
+      syncAriaAndInert(open);
+      if (open) {
+        window.requestAnimationFrame(() => {
+          const closeBtn = sidebar.querySelector("[data-admin-drawer-close]");
+          const firstLink = sidebar.querySelector("a.nav-link");
+          (closeBtn || firstLink)?.focus();
+        });
+      } else if (restoreFocus && lastTrigger) {
+        lastTrigger.focus();
+      }
+    };
+
+    toggles.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        lastTrigger = btn;
+        const isOpen = document.body.classList.contains("fid-drawer-open");
+        setDrawerOpen(!isOpen, { restoreFocus: isOpen });
+      });
+    });
+
+    document.querySelectorAll("[data-admin-drawer-close]").forEach((el) => {
+      el.addEventListener("click", () => {
+        const restoreFocus = sidebar.contains(el);
+        setDrawerOpen(false, { restoreFocus });
+      });
+    });
+
+    sidebar.addEventListener("click", (event) => {
+      if (desktopMq.matches) return;
+      const navLink = event.target.closest("a.nav-link[href]");
+      if (navLink && navLink.getAttribute("href") !== "#") {
+        setDrawerOpen(false);
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      if (document.body.classList.contains("fid-drawer-open")) {
+        event.preventDefault();
+        setDrawerOpen(false, { restoreFocus: true });
+      }
+      for (const menu of document.querySelectorAll(".lang-switch[open]")) {
+        menu.open = false;
+        menu.querySelector("summary")?.focus();
+      }
+    });
+
+    const handleBreakpoint = () => setDrawerOpen(false);
+    if (desktopMq.addEventListener) {
+      desktopMq.addEventListener("change", handleBreakpoint);
+    } else if (desktopMq.addListener) {
+      desktopMq.addListener(handleBreakpoint);
+    }
+
+    syncAriaAndInert(false);
+  };
+
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => {
+      initAdminDrawer();
       initAppSlugSync();
       initRedirectEditors();
     });
   } else {
+    initAdminDrawer();
     initAppSlugSync();
     initRedirectEditors();
   }
