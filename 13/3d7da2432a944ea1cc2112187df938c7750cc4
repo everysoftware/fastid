@@ -1,0 +1,18 @@
+README.md
+  h_529fe6ff27bd38 2-5,8-18,20-30,32,36,38-42
+fastid/admin/views/template_editor.py
+  h_529fe6ff27bd38 30-33
+templates/sqladmin/template_editor.html
+  h_529fe6ff27bd38 149
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "133d7da2432a944ea1cc2112187df938c7750cc4",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
