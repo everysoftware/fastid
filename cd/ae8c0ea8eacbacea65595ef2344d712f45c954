@@ -1,0 +1,54 @@
+fastid/admin/views/entities.py
+  h_529fe6ff27bd38 15,34,38-45,173-189
+fastid/auth/exceptions.py
+  h_529fe6ff27bd38 92-115
+fastid/auth/models.py
+  h_529fe6ff27bd38 53,189-205
+fastid/auth/passkey_service.py
+  h_529fe6ff27bd38 1-453
+fastid/auth/router.py
+  h_529fe6ff27bd38 2,4,16-26,87,91,103-105,108,116-184,233-276
+fastid/database/models.py
+  h_529fe6ff27bd38 5,31
+fastid/frontend/router.py
+  h_529fe6ff27bd38 13,177,182,188,197,219-235
+fastid/locales/en.json
+  h_529fe6ff27bd38 2,7-8,10-11,31,33,36,40,44,46,51,55-62,70,72-74,76,84-85,98-99,105,110,113-114
+fastid/locales/ru.json
+  h_529fe6ff27bd38 7,37-38,41,43,163,179,203,242,252,261,272,318-325,368,370,373-374,380,430-431,478,480,510,532,564
+migrations/versions/2026_12_08_1400-b4f2c8e91d02_add_user_passkeys.py
+  h_529fe6ff27bd38 1-46
+pyproject.toml
+  h_529fe6ff27bd38 39
+static/css/fastid.css
+  h_529fe6ff27bd38 326-334
+static/js/auth.js
+  h_529fe6ff27bd38 4-8,17-18,21-87,95,109,121,127-130
+static/js/passkeys.js
+  h_529fe6ff27bd38 1-193
+static/js/webauthn.js
+  h_529fe6ff27bd38 1-103
+templates/pages/authorize.html
+  h_529fe6ff27bd38 55-60,79-81
+templates/pages/passkeys.html
+  h_529fe6ff27bd38 1-72
+templates/pages/settings.html
+  h_529fe6ff27bd38 29-46
+templates/pages/ui-icons.html
+  h_529fe6ff27bd38 15
+tests/api/test_passkeys.py
+  h_529fe6ff27bd38 1-348
+uv.lock
+  h_529fe6ff27bd38 343-344,477-533,547-556,610-698,871-939,1243,1308,2876-2896,3153-3165,3930-3945
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cdae8c0ea8eacbacea65595ef2344d712f45c954",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
