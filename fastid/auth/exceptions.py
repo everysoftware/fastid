@@ -66,3 +66,26 @@ class InvalidScopeError(ClientError):
     message = "Unsupported permissions requested"
     error_code = "invalid_scope"
     status_code = status.HTTP_400_BAD_REQUEST
+
+
+class InvalidTOTPCodeError(ClientError):
+    message = "Invalid verification code"
+    error_code = "invalid_totp_code"
+    status_code = status.HTTP_400_BAD_REQUEST
+
+
+class TOTPNotEnabledError(ClientError):
+    message = "Two-factor authentication is not enabled"
+    error_code = "totp_not_enabled"
+    status_code = status.HTTP_400_BAD_REQUEST
+
+
+class TOTPAlreadyEnabledError(ClientError):
+    message = "Two-factor authentication is already enabled"
+    error_code = "totp_already_enabled"
+    status_code = status.HTTP_400_BAD_REQUEST
+
+
+class InvalidMFAChallengeError(UnauthorizedError):
+    message = "Invalid or expired two-factor authentication session"
+    error_code = "invalid_mfa_challenge"

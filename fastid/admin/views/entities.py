@@ -5,14 +5,14 @@ import anyio.to_thread
 from sqladmin import action
 from sqladmin.authentication import login_required
 from sqladmin.filters import AllUniqueStringValuesFilter, BooleanFilter, OperationColumnFilter
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from starlette.requests import Request
 from starlette.responses import RedirectResponse, Response
 from wtforms import Form, PasswordField
 from wtforms.validators import Optional as OptionalValidator
 
 from fastid.admin.views.base import BaseView
-from fastid.database.models import Notification, OAuthAccount, User
+from fastid.database.models import Notification, OAuthAccount, User, UserRecoveryCode, UserTOTP
 from fastid.security.crypto import crypt_ctx
 
 
@@ -29,10 +29,12 @@ class UserAdmin(BaseView, model=User):
         "hashed_password",
         "oauth_accounts",
         "notifications",
+        "totp",
+        "recovery_codes",
         "created_at",
         "updated_at",
     ]
-    column_details_exclude_list = ["versions", "avatar_image", "hashed_password"]
+    column_details_exclude_list = ["versions", "avatar_image", "hashed_password", "totp", "recovery_codes"]
 
     column_list = [
         User.id,
@@ -141,6 +143,24 @@ class UserAdmin(BaseView, model=User):
         query = urlencode({"tab": "impersonate", **({"user_id": pk} if pk else {})})
         url = str(request.url_for("admin:view-user_tools"))
         return RedirectResponse(f"{url}?{query}", status_code=302)
+
+    @action(
+        name="reset_totp",
+        label="Reset 2FA",
+        confirmation_message="Reset two-factor authentication and recovery codes for the selected user(s)?",
+        add_in_detail=True,
+        add_in_list=True,
+    )
+    @login_required
+    async def action_reset_totp(self, request: Request) -> Response:
+        pks = [pk.strip() for pk in request.query_params.get("pks", "").split(",") if pk.strip()]
+        if pks:
+            async with self.session_maker() as session:
+                await session.execute(delete(UserRecoveryCode).where(UserRecoveryCode.user_id.in_(pks)))
+                await session.execute(delete(UserTOTP).where(UserTOTP.user_id.in_(pks)))
+                await session.commit()
+        referer = request.headers.get("Referer") or str(request.url_for("admin:list", identity="user"))
+        return RedirectResponse(referer, status_code=302)
 
 
 class OAuthAccountAdmin(BaseView, model=OAuthAccount):

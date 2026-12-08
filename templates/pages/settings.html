@@ -8,6 +8,24 @@
     <div class="account-page-heading"><h1>{{ _("Account settings") }}</h1><p>{{ _("Manage your security and connected services.") }}</p></div>
     <section class="card account-panel"><h2 class="settings-section-heading">{{ _("Email address") }}</h2><p class="text-muted">{{ user.email or _("No email address added") }}</p><a href="/verify-action?action=change-email" class="btn btn-outline-primary">{{ icon("edit", 16) }} {{ _("Change email") }}</a></section>
     <section class="card account-panel"><h2 class="settings-section-heading">{{ _("Password & security") }}</h2><p class="text-muted">{{ _("Keep your account protected with a strong password.") }}</p><a href="/verify-action?action=change-password" class="btn btn-outline-primary">{{ icon("lock", 16) }} {{ _("Change password") }}</a></section>
+    <section class="card account-panel">
+        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-1">
+            <h2 class="settings-section-heading mb-0">{{ _("Two-factor authentication") }}</h2>
+            {% if totp_status and totp_status.enabled %}
+                <span class="totp-status-badge is-enabled">{{ _("Enabled") }}</span>
+            {% else %}
+                <span class="totp-status-badge">{{ _("Off") }}</span>
+            {% endif %}
+        </div>
+        <p class="text-muted">
+            {% if totp_status and totp_status.enabled %}
+                {{ _("Protected with an authenticator app. %(n)s recovery codes remaining.", n=totp_status.recovery_codes_remaining) }}
+            {% else %}
+                {{ _("Add an extra layer of security with Google Authenticator, 1Password, or another TOTP app.") }}
+            {% endif %}
+        </p>
+        <a href="/settings/two-factor" class="btn btn-outline-primary">{{ icon("shield", 16) }} {{ _("Manage 2FA") if totp_status and totp_status.enabled else _("Set up 2FA") }}</a>
+    </section>
     <section class="card account-panel"><h2 class="settings-section-heading">{{ _("Connected services") }}</h2><p class="text-muted">{{ _("Choose how you sign in to %(title)s.", title=app_title) }}</p>
         {% for provider in providers_meta.enabled_providers %}
         <div class="provider-setting"><div><i class="fab {{ provider.icon }} me-2" aria-hidden="true"></i><strong>{{ provider.title }}</strong></div>

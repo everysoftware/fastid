@@ -3,7 +3,7 @@ from typing import Annotated, Any
 from fastapi import APIRouter, BackgroundTasks, Depends, Form, status
 from starlette.responses import JSONResponse, Response
 
-from fastid.auth.dependencies import AuthDep, UserInfoDep, auth_bus, cookie_transport, vt_transport
+from fastid.auth.dependencies import AuthDep, UserDep, UserInfoDep, auth_bus, cookie_transport, vt_transport
 from fastid.auth.exceptions import NotSupportedGrantError
 from fastid.auth.grants import (
     AuthorizationCodeGrant,
@@ -25,6 +25,15 @@ from fastid.auth.schemas import (
     UserDTO,
 )
 from fastid.auth.server import ServerURLDep
+from fastid.auth.totp_service import (
+    MFALoginRequest,
+    RecoveryCodesResponse,
+    TOTPCodeRequest,
+    TOTPConfirmResponse,
+    TOTPDep,
+    TOTPSetupResponse,
+    TOTPStatusResponse,
+)
 from fastid.cache.dependencies import CacheDep
 from fastid.database.dependencies import UOWRawDep
 from fastid.database.uow import SQLAlchemyUOW
@@ -66,6 +75,7 @@ async def register(
 async def login(
     form: Annotated[OAuth2PasswordRequest, Form()],
     password_grant: Annotated[PasswordGrant, Depends()],
+    totp: TOTPDep,
     webhooks: WebhooksDep,
     background: BackgroundTasks,
 ) -> Any:
@@ -75,9 +85,64 @@ async def login(
         case _:
             raise NotSupportedGrantError
     assert auth_data.user is not None
+    totp_status = await totp.get_status(auth_data.user.id)
+    if totp_status.enabled:
+        mfa_token = await totp.create_mfa_challenge(auth_data.user.id)
+        return JSONResponse(
+            content={"mfa_required": True, "mfa_token": mfa_token, "methods": ["totp"]},
+            status_code=status.HTTP_200_OK,
+        )
     webhook = SendWebhookRequest(type=WebhookType.user_login, payload={"user": auth_data.user.model_dump(mode="json")})
     background.add_task(webhooks.send, webhook)  # pragma: nocover
     return cookie_transport.get_login_response(auth_data.token)
+
+
+@router.post(
+    "/login/mfa",
+    status_code=status.HTTP_200_OK,
+    response_model=TokenResponse,
+)
+async def login_mfa(
+    dto: MFALoginRequest,
+    password_grant: Annotated[PasswordGrant, Depends()],
+    totp: TOTPDep,
+    webhooks: WebhooksDep,
+    background: BackgroundTasks,
+) -> Any:
+    user = await totp.verify_mfa_challenge(dto.mfa_token, dto.code)
+    auth_data = password_grant.grant(user, scope="*")
+    assert auth_data.user is not None
+    webhook = SendWebhookRequest(type=WebhookType.user_login, payload={"user": auth_data.user.model_dump(mode="json")})
+    background.add_task(webhooks.send, webhook)  # pragma: nocover
+    return cookie_transport.get_login_response(auth_data.token)
+
+
+@router.get("/mfa/totp/status", response_model=TOTPStatusResponse, status_code=status.HTTP_200_OK)
+async def get_totp_status(user: UserDep, totp: TOTPDep) -> TOTPStatusResponse:
+    return await totp.get_status(user.id)
+
+
+@router.post("/mfa/totp/setup", response_model=TOTPSetupResponse, status_code=status.HTTP_200_OK)
+async def setup_totp(user: UserDep, totp: TOTPDep) -> TOTPSetupResponse:
+    return await totp.begin_setup(user)
+
+
+@router.post("/mfa/totp/confirm", response_model=TOTPConfirmResponse, status_code=status.HTTP_200_OK)
+async def confirm_totp(dto: TOTPCodeRequest, user: UserDep, totp: TOTPDep) -> TOTPConfirmResponse:
+    return await totp.confirm_setup(user, dto.code)
+
+
+@router.post(
+    "/mfa/totp/recovery-codes/regenerate", response_model=RecoveryCodesResponse, status_code=status.HTTP_200_OK
+)
+async def regenerate_totp_recovery_codes(dto: TOTPCodeRequest, user: UserDep, totp: TOTPDep) -> RecoveryCodesResponse:
+    return await totp.regenerate_recovery_codes(user, dto.code)
+
+
+@router.post("/mfa/totp/disable", status_code=status.HTTP_204_NO_CONTENT)
+async def disable_totp(dto: TOTPCodeRequest, user: UserDep, totp: TOTPDep) -> Response:
+    await totp.disable(user, dto.code)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post(

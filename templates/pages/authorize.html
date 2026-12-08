@@ -38,26 +38,42 @@
                             <h1 class="text-center mb-4">{{ _("Sign in") }}</h1>
                         {% endif %}
 
-                        <div data-mdb-input-init class="form-outline mb-4">
-                            <label class="form-label" for="email">{{ _("Email") }}</label>
-                            <input type="email" id="email" class="form-control form-control-lg" placeholder="{{ _('Email') }}"
-                                   required/>
+                        <div id="loginCredentialsStep">
+                            <div data-mdb-input-init class="form-outline mb-4">
+                                <label class="form-label" for="email">{{ _("Email") }}</label>
+                                <input type="email" id="email" class="form-control form-control-lg" placeholder="{{ _('Email') }}"
+                                       required/>
+                            </div>
+                            <div data-mdb-input-init class="form-outline mb-4">
+                                <label class="form-label" for="password">{{ _("Password") }}</label>
+                                <input type="password" id="password" class="form-control form-control-lg"
+                                       placeholder="{{ _('Password') }}"
+                                       required/>
+                            </div>
+
+                            <button id="loginBtn" type="submit" data-mdb-ripple-init
+                                    class="btn btn-primary btn-lg btn-block mb-4">{{ _("Login") }}
+                            </button>
+
+                            <div class="d-flex justify-content-around align-items-center mb-4">
+                                <a href="/register">{{ _("Don't have an account?") }}</a>
+                                <a href="/restore">{{ _("Forgot password?") }}</a>
+                            </div>
                         </div>
-                        <div data-mdb-input-init class="form-outline mb-4">
-                            <label class="form-label" for="password">{{ _("Password") }}</label>
-                            <input type="password" id="password" class="form-control form-control-lg"
-                                   placeholder="{{ _('Password') }}"
-                                   required/>
-                        </div>
 
-
-                        <button id="loginBtn" type="submit" data-mdb-ripple-init
-                                class="btn btn-primary btn-lg btn-block mb-4">{{ _("Login") }}
-                        </button>
-
-                        <div class="d-flex justify-content-around align-items-center mb-4">
-                            <a href="/register">{{ _("Don't have an account?") }}</a>
-                            <a href="/restore">{{ _("Forgot password?") }}</a>
+                        <div id="loginMfaStep" class="d-none">
+                            <p class="text-muted mb-3">{{ _("Enter the 6-digit code from your authenticator app or a one-time recovery code.") }}</p>
+                            <div data-mdb-input-init class="form-outline mb-4">
+                                <label class="form-label" for="mfaCode">{{ _("Verification code") }}</label>
+                                <input type="text" id="mfaCode" class="form-control form-control-lg"
+                                       autocomplete="one-time-code" placeholder="000 000" maxlength="20"/>
+                            </div>
+                            <button id="mfaSubmitBtn" type="submit" class="btn btn-primary btn-lg btn-block mb-3">
+                                {{ _("Verify") }}
+                            </button>
+                            <button id="mfaBackBtn" type="button" class="btn btn-outline-primary btn-block mb-4">
+                                {{ _("Back to sign in") }}
+                            </button>
                         </div>
 
                         {% if providers_meta.any_enabled %}

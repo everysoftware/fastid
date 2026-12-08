@@ -1,15 +1,17 @@
 from __future__ import annotations
 
+from datetime import datetime  # noqa: TCH003
 from typing import TYPE_CHECKING, Self
+from uuid import UUID  # noqa: TCH003
 
 import anyio.to_thread
-from sqlalchemy import LargeBinary
+from sqlalchemy import DateTime, ForeignKey, Integer, LargeBinary
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from fastid.auth.exceptions import WrongPasswordError
 from fastid.auth.schemas import Contact, ContactType
-from fastid.database.base import VersionedEntity
+from fastid.database.base import Entity, VersionedEntity
 from fastid.database.utils import uuid
 from fastid.email.config import email_settings
 from fastid.integrations.config import integration_settings
@@ -46,6 +48,12 @@ class User(VersionedEntity):
 
     oauth_accounts: Mapped[list[OAuthAccount]] = relationship(back_populates="user", cascade="delete")
     notifications: Mapped[list[Notification]] = relationship(back_populates="user", cascade="delete")
+    totp: Mapped[UserTOTP | None] = relationship(back_populates="user", uselist=False, cascade="all, delete-orphan")
+    recovery_codes: Mapped[list[UserRecoveryCode]] = relationship(back_populates="user", cascade="all, delete-orphan")
+
+    @property
+    def has_totp(self) -> bool:
+        return self.totp is not None and self.totp.is_confirmed
 
     @hybrid_property
     def is_oauth(self) -> bool:
@@ -155,3 +163,25 @@ class User(VersionedEntity):
         if dto.action == UserAction.change_email and dto.email:
             return Contact(type=ContactType.email, recipient={"email": dto.email})
         return self.find_priority_contact()
+
+
+class UserTOTP(Entity):
+    __tablename__ = "user_totp"
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True, index=True)
+    encrypted_secret: Mapped[str]
+    is_confirmed: Mapped[bool] = mapped_column(default=False)
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+    last_used_step: Mapped[int | None] = mapped_column(Integer, default=None)
+
+    user: Mapped[User] = relationship(back_populates="totp")
+
+
+class UserRecoveryCode(Entity):
+    __tablename__ = "user_recovery_codes"
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    code_hash: Mapped[str]
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
+
+    user: Mapped[User] = relationship(back_populates="recovery_codes")

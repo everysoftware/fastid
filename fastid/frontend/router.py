@@ -12,6 +12,7 @@ from fastid.auth.grants import AuthorizationCodeGrant
 from fastid.auth.models import User
 from fastid.auth.schemas import JWKS, DiscoveryDocument, OAuth2ConsentRequest
 from fastid.auth.server import ServerURLDep
+from fastid.auth.totp_service import TOTPDep
 from fastid.cache.dependencies import CacheDep
 from fastid.cache.exceptions import KeyNotFoundError
 from fastid.frontend.dependencies import (
@@ -176,10 +177,12 @@ async def account_settings(
     request: Request,
     providers_meta: ProvidersMetaDep,
     oauth_accounts: OAuthAccountsDep,
+    totp: TOTPDep,
     user: Annotated[User, Depends(get_user)],
 ) -> Response:
     page = await oauth_accounts.paginate(user)
     connected = {a.provider for a in page.items}
+    totp_status = await totp.get_status(user.id)
     return templates.TemplateResponse(
         request,
         "settings.html",
@@ -187,6 +190,24 @@ async def account_settings(
             "user": user,
             "connected_providers": connected,
             "providers_meta": providers_meta,
+            "totp_status": totp_status,
+        },
+    )
+
+
+@router.get("/settings/two-factor")
+async def two_factor_settings(
+    request: Request,
+    totp: TOTPDep,
+    user: Annotated[User, Depends(get_user)],
+) -> Response:
+    totp_status = await totp.get_status(user.id)
+    return templates.TemplateResponse(
+        request,
+        "two-factor.html",
+        {
+            "user": user,
+            "totp_status": totp_status,
         },
     )
 

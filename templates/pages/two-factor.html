@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% from "ui-icons.html" import icon %}
+{% block title %}{{ _("Two-factor authentication") }} | {{ app_title }}{% endblock %}
+{% block scripts %}
+    <script type="module" src="/static/js/two-factor.js"></script>
+{% endblock %}
+{% block main %}
+<main class="account-shell account-layout">
+    <nav class="account-tabs" aria-label="{{ _('Account pages') }}">
+        <a href="/profile">{{ icon("user") }} {{ _("Profile") }}</a>
+        <a href="/settings" aria-current="page">{{ icon("settings") }} {{ _("Settings") }}</a>
+    </nav>
+    <div class="account-content" id="totpPage" data-enabled="{{ 'true' if totp_status.enabled else 'false' }}">
+        <div class="account-page-heading">
+            <a href="/settings" class="totp-back-link">&larr; {{ _("Back to settings") }}</a>
+            <div class="d-flex align-items-center gap-2 flex-wrap mt-2">
+                <h1 class="mb-0">{{ _("Two-factor authentication") }}</h1>
+                <span id="totpStatusBadge" class="totp-status-badge {% if totp_status.enabled %}is-enabled{% endif %}">
+                    {{ _("Enabled") if totp_status.enabled else _("Off") }}
+                </span>
+            </div>
+            <p class="mt-2">{{ _("Use an authenticator app such as Google Authenticator, 1Password, or Authy to generate verification codes when signing in.") }}</p>
+        </div>
+
+        <div id="totpMessage" class="totp-feedback d-none" role="status"></div>
+
+        <!-- Disabled / Setup state -->
+        <section id="totpSetupSection" class="card account-panel {% if totp_status.enabled %}d-none{% endif %}">
+            <h2 class="settings-section-heading">{{ _("Authenticator app") }}</h2>
+            <p class="text-muted">{{ _("Start setup to generate a QR code and secret key for your authenticator app.") }}</p>
+            <button type="button" id="startTotpSetupBtn" class="btn btn-primary">{{ icon("shield", 16) }} {{ _("Set up authenticator app") }}</button>
+
+            <div id="totpSetupFlow" class="totp-setup-flow d-none mt-4">
+                <div class="totp-qr-wrap">
+                    <div id="totpQrBox" class="totp-qr-box" aria-label="{{ _('Authenticator QR code') }}"></div>
+                    <div class="totp-secret-box">
+                        <p class="mb-2"><strong>{{ _("1. Scan this QR code") }}</strong></p>
+                        <p class="text-muted small mb-3">{{ _("Open Google Authenticator, 1Password, Authy, or any TOTP app and scan the code, or enter the key manually:") }}</p>
+                        <div class="totp-secret-row">
+                            <code id="totpSecretText" class="totp-secret-code"></code>
+                            <button type="button" id="copySecretBtn" class="btn btn-outline-primary btn-sm">{{ _("Copy") }}</button>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="confirmTotpForm" class="mt-4">
+                    <p class="mb-2"><strong>{{ _("2. Enter the 6-digit code") }}</strong></p>
+                    <div class="totp-inline-form">
+                        <input type="text" id="confirmTotpCode" class="form-control" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="000 000" required/>
+                        <button type="submit" class="btn btn-primary">{{ _("Verify and enable") }}</button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Recovery codes display (shown once after confirm or regenerate) -->
+        <section id="totpRecoveryBanner" class="card account-panel d-none">
+            <h2 class="settings-section-heading">{{ _("Save your recovery codes") }}</h2>
+            <p class="text-muted">{{ _("Store these one-time codes in a safe place. Each code can be used once if you lose access to your authenticator app. They will not be shown again.") }}</p>
+            <ul id="totpRecoveryList" class="totp-recovery-grid"></ul>
+            <div class="d-flex gap-2 flex-wrap mt-3">
+                <button type="button" id="copyRecoveryBtn" class="btn btn-outline-primary btn-sm">{{ _("Copy codes") }}</button>
+                <button type="button" id="downloadRecoveryBtn" class="btn btn-outline-primary btn-sm">{{ _("Download .txt") }}</button>
+            </div>
+        </section>
+
+        <!-- Enabled / Manage state -->
+        <section id="totpManageSection" class="card account-panel {% if not totp_status.enabled %}d-none{% endif %}">
+            <h2 class="settings-section-heading">{{ _("Recovery codes") }}</h2>
+            <p class="text-muted">
+                {{ _("Remaining unused recovery codes:") }}
+                <strong id="totpRecoveryCount">{{ totp_status.recovery_codes_remaining }}</strong>
+            </p>
+            <form id="regenRecoveryForm" class="totp-inline-form">
+                <input type="text" id="regenTotpCode" class="form-control" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="{{ _('6-digit authenticator code') }}" required/>
+                <button type="submit" class="btn btn-outline-primary">{{ _("Regenerate recovery codes") }}</button>
+            </form>
+        </section>
+
+        <section id="totpDisableSection" class="card account-panel danger-panel {% if not totp_status.enabled %}d-none{% endif %}">
+            <h2 class="settings-section-heading">{{ _("Disable two-factor authentication") }}</h2>
+            <p class="text-muted">{{ _("Enter a 6-digit authenticator code or a recovery code to turn off 2FA.") }}</p>
+            <form id="disableTotpForm" class="totp-inline-form">
+                <input type="text" id="disableTotpCode" class="form-control" autocomplete="one-time-code" maxlength="20" placeholder="{{ _('Authenticator or recovery code') }}" required/>
+                <button type="submit" class="btn btn-outline-danger">{{ _("Disable 2FA") }}</button>
+            </form>
+        </section>
+    </div>
+</main>
+{% endblock %}
