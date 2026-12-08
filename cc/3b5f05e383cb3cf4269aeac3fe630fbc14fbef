@@ -1,0 +1,34 @@
+.dockerignore
+  h_529fe6ff27bd38 2,13-17
+.github/workflows/deploy-dev.yml
+  h_529fe6ff27bd38 25,58-74,89-91,95,104
+.github/workflows/dockerhub.yml
+  h_529fe6ff27bd38 168-170
+.github/workflows/docs.yml
+  h_529fe6ff27bd38 50-56
+.github/workflows/smokeshow.yml
+  h_529fe6ff27bd38 28
+.github/workflows/test.yml
+  h_529fe6ff27bd38 45-46,54,61-72,81-126,130,136-137
+tests/api/conftest.py
+  h_529fe6ff27bd38 1-2,5,9,17,19-20,23,25,33-46,48-64,68-81,88-100
+tests/api/oauth/conftest.py
+  h_529fe6ff27bd38 3,6-22
+tests/conftest.py
+  h_529fe6ff27bd38 1,6-12,60-63,161
+tests/dependencies.py
+  h_529fe6ff27bd38 20
+tests/utils/db.py
+  h_529fe6ff27bd38 4,131-143,145-153
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "cc3b5f05e383cb3cf4269aeac3fe630fbc14fbef",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
