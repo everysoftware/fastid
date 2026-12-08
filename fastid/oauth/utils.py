@@ -1,5 +1,5 @@
 import ipaddress
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
 from fastid.oauth.constants import (
     CUSTOM_PROVIDER_SLUG_RE,
@@ -10,6 +10,7 @@ from fastid.oauth.constants import (
 from fastid.oauth.exceptions import OAuthProviderValidationError
 
 LOCALHOST_HOSTS = frozenset({"localhost", "127.0.0.1", "::1"})
+_DISALLOWED_AVATAR_HOST_SUFFIXES = (".localhost", ".local", ".internal")
 
 
 def validate_provider_slug(raw: str) -> str:
@@ -97,3 +98,68 @@ def normalize_scopes(raw: str | None) -> str:
         if token and token not in seen:
             seen.append(token)
     return " ".join(seen) if seen else DEFAULT_CUSTOM_SCOPES
+
+
+def is_public_ip(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    """Return True only if the IP address is globally routable (not private, loopback, link-local, or reserved)."""
+    mapped = getattr(ip, "ipv4_mapped", None)
+    if mapped is not None:
+        return is_public_ip(mapped)
+    return ip.is_global and not (
+        ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_multicast or ip.is_reserved or ip.is_unspecified
+    )
+
+
+def validate_avatar_url(raw: str | None) -> str:
+    """Validate an external OAuth avatar URL for safe HTTPS fetching without SSRF."""
+    if raw is None:
+        msg = "Avatar URL is missing."
+        raise ValueError(msg)
+    value = raw.strip()
+    if not value:
+        msg = "Avatar URL is empty."
+        raise ValueError(msg)
+    if any(ch.isspace() for ch in value) or "#" in value or "\\" in value:
+        msg = "Avatar URL must not contain whitespace, fragments, or backslashes."
+        raise ValueError(msg)
+    try:
+        parsed = urlsplit(value)
+        _ = parsed.port
+    except ValueError as exc:
+        msg = "Invalid avatar URL."
+        raise ValueError(msg) from exc
+    if parsed.scheme.lower() != "https" or not parsed.hostname:
+        msg = "Avatar URL must use https:// with a valid host."
+        raise ValueError(msg)
+    if parsed.username is not None or parsed.password is not None or parsed.fragment:
+        msg = "Avatar URL must not contain embedded credentials or fragments."
+        raise ValueError(msg)
+
+    host = parsed.hostname.rstrip(".").lower()
+    if not host or "%" in host or host == "localhost" or host.endswith(_DISALLOWED_AVATAR_HOST_SUFFIXES):
+        msg = "Avatar URL host is not allowed."
+        raise ValueError(msg)
+
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        if "." not in host:
+            msg = "Avatar URL host must be a fully qualified domain name or public IP."
+            raise ValueError(msg) from None
+    else:
+        if not is_public_ip(ip):
+            msg = "Avatar URL IP address is not publicly routable."
+            raise ValueError(msg)
+
+    return value
+
+
+def redact_url_for_log(raw: str) -> str:
+    """Strip query parameters and fragments from a URL before logging."""
+    try:
+        parsed = urlsplit(raw.strip())
+    except ValueError:
+        return "<invalid-url>"
+    if not parsed.scheme or not parsed.netloc:
+        return "<invalid-url>"
+    return urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", ""))
