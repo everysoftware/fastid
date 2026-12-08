@@ -206,6 +206,7 @@ async def test_frontend_and_admin_pages_render_without_smtp(
         page = await admin_client.get(path)
         assert page.status_code == status.HTTP_200_OK
 
+    assert admin_settings.password is not None
     login_res = await admin_client.post(
         "/admin/login",
         data={"username": admin_settings.email, "password": admin_settings.password},

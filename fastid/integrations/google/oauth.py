@@ -17,6 +17,7 @@ class GoogleSSO(OAuth2Client):
         if response.get("email_verified"):
             return OpenID(
                 email=response.get("email"),
+                email_verified=True,
                 id=response.get("sub"),
                 first_name=response.get("given_name"),
                 last_name=response.get("family_name"),

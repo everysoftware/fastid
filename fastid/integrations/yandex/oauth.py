@@ -26,6 +26,7 @@ class YandexSSO(OAuth2Client):
             picture = f"{self.avatar_url}/{avatar_id}/islands-200"
         return OpenID(
             email=response.get("default_email"),
+            email_verified=bool(response.get("email_verified", False)),
             display_name=response.get("display_name"),
             id=response.get("id"),
             first_name=response.get("first_name"),

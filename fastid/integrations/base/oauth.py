@@ -100,9 +100,10 @@ class OAuth2Client:
         state: str | None = None,
         params: dict[str, Any] | None = None,
     ) -> str:
-        params = params or {}
+        params = dict(params) if params is not None else {}
         if self.use_state or self.use_pkce:
             state = state or generate_random_state()
+        if state is not None:
             params |= {"state": state}
         if self.use_pkce:
             assert state is not None

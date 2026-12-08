@@ -1,4 +1,4 @@
-from collections.abc import Callable, Iterable
+from collections.abc import Awaitable, Callable, Iterable
 from typing import Annotated, Any
 
 from fastapi import Depends, Request
@@ -11,6 +11,7 @@ from fastid.auth.passkey_service import PasskeyUseCases
 from fastid.auth.totp_service import TOTPUseCases
 from fastid.auth.use_cases import AuthUseCases
 from fastid.auth.utils import AuthBus
+from fastid.notify.schemas import UserAction
 from fastid.security.transport import CookieTransport, HeaderTransport
 
 auth_flows: Iterable[Callable[..., Any]] = [
@@ -45,14 +46,38 @@ vt_transport = CookieTransport(
 )
 
 
+VerifyTokenDep = Annotated[str, Depends(vt_transport)]
+
+
+def require_verify_token(*actions: UserAction) -> Callable[..., Awaitable[User]]:
+    """Build a FastAPI dependency that consumes a single-use verify token bound to one of *actions*."""
+    allowed = set(actions)
+
+    async def _get_user_for_action(
+        service: AuthDep,
+        token: VerifyTokenDep,
+    ) -> User:
+        return await service.consume_verify_token(token, allowed_actions=allowed)
+
+    return _get_user_for_action
+
+
 async def get_user_by_vt(
     service: AuthDep,
-    token: Annotated[str, Depends(vt_transport)],
+    token: VerifyTokenDep,
 ) -> User:
     return await service.get_userinfo(token, token_type="verify")  # noqa: S106
 
 
 UserVTDep = Annotated[User, Depends(get_user_by_vt)]
+UserChangePasswordVTDep = Annotated[
+    User,
+    Depends(require_verify_token(UserAction.change_password, UserAction.recover_password)),
+]
+UserDeleteAccountVTDep = Annotated[
+    User,
+    Depends(require_verify_token(UserAction.delete_account)),
+]
 
 
 async def get_user_or_none(service: AuthDep, request: Request) -> User | None:

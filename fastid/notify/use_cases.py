@@ -1,7 +1,8 @@
+import json
 import secrets
 import smtplib
 
-from fastid.auth.exceptions import EmailNotFoundError
+from fastid.auth.exceptions import EmailNotFoundError, InvalidTokenError
 from fastid.auth.models import User
 from fastid.auth.repositories import EmailUserSpecification
 from fastid.auth.schemas import Contact, ContactType
@@ -33,6 +34,7 @@ from fastid.notify.schemas import (
     VerifyOTPRequest,
 )
 from fastid.notify.templating import jinja_env
+from fastid.notify.utils import format_otp_contact, resolve_user_contact
 from fastid.security.crypto import generate_otp
 from fastid.security.jwt import jwt_backend
 from fastid.security.schemas import JWTPayload
@@ -171,25 +173,64 @@ class NotificationUseCases(UseCase):
             contact = user.find_contact_for_otp(dto)
         except ValueError as e:
             raise NotificationDisabledError from e
-        code = await self._generate_otp(user)
+        code = await self._generate_otp(user, action=dto.action, contact=format_otp_contact(contact))
         request = PushNotificationRequest(template="code", context={"code": code})
         await self.push(user, request, contact)
 
-    async def validate_otp(self, user: User, code: str) -> None:
+    async def validate_otp(
+        self,
+        user: User,
+        code: str,
+        *,
+        expected_action: UserAction | None = None,
+        expected_contact: str | None = None,
+    ) -> None:
         try:
-            user_code = await self.cache.pop(f"otp:users:{user.id}")
+            stored = await self.cache.pop(f"otp:users:{user.id}")
         except KeyNotFoundError as e:
             raise WrongCodeError from e
-        if not secrets.compare_digest(user_code, code):
+        if stored.startswith("{"):
+            try:
+                record = json.loads(stored)
+            except json.JSONDecodeError as e:
+                raise WrongCodeError from e
+            user_code = record.get("code")
+            if not isinstance(user_code, str) or not secrets.compare_digest(user_code, code):
+                raise WrongCodeError
+            if expected_action is not None and record.get("action") != str(expected_action):
+                raise WrongCodeError
+            if expected_contact is not None and record.get("contact") != expected_contact.strip().lower():
+                raise WrongCodeError
+            return
+        if not secrets.compare_digest(stored, code):
             raise WrongCodeError
 
     async def verify_otp(self, user: User | None, dto: VerifyOTPRequest) -> str:
         if dto.action == UserAction.recover_password:
-            assert dto.email is not None
+            if not dto.email:
+                raise EmailNotFoundError
             user = await self._get_user_by_email(dto.email)
-        assert user is not None
-        await self.validate_otp(user, dto.code)
-        token_data = jwt_backend.create("verify", JWTPayload(sub=str(user.id)), issuer=self.server_url)
+        if user is None:
+            raise InvalidTokenError
+        await self.validate_otp(user, dto.code, expected_action=dto.action, expected_contact=dto.email)
+        contact = resolve_user_contact(user, dto.email)
+        jti = secrets.token_urlsafe(32)
+        await self.cache.set(
+            f"verify:jti:{jti}",
+            json.dumps({"sub": str(user.id), "action": str(dto.action), "contact": contact}),
+            expire=jwt_backend.get_lifetime("verify"),
+        )
+        token_data = jwt_backend.create(
+            "verify",
+            JWTPayload(
+                sub=str(user.id),
+                jti=jti,
+                action=str(dto.action),
+                contact=contact,
+                aud=self.server_url,
+            ),
+            issuer=self.server_url,
+        )
         return token_data[0]
 
     @transactional
@@ -199,11 +240,11 @@ class NotificationUseCases(UseCase):
         except NoResultFoundError as e:
             raise EmailNotFoundError from e
 
-    async def _generate_otp(self, user: User) -> str:
+    async def _generate_otp(self, user: User, *, action: UserAction, contact: str) -> str:
         code = generate_otp()
         await self.cache.set(
             f"otp:users:{user.id}",
-            code,
+            json.dumps({"code": code, "action": str(action), "contact": contact}),
             expire=runtime_settings.get_int("auth.verification_code_expires_in"),
         )
         return code

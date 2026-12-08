@@ -246,7 +246,7 @@ class Grant(UseCase):
         scopes = scope.split()
         schema = JWTPayload(
             sub=str(user.id),
-            aud=oauth_client_id,
+            aud=oauth_client_id or self.server_url,
             name=user.display_name if "name" in scopes else None,
             given_name=user.first_name if "name" in scopes else None,
             family_name=user.last_name if "name" in scopes else None,
@@ -263,7 +263,11 @@ class PasswordGrant(Grant):
     async def authorize(self, form: OAuth2PasswordRequest) -> AuthorizationResponse:
         user = await self._find_by_email(form.username)
         await user.verify_password(form.password)
-        return self.grant(user, form.scope)
+        oauth_client_id: str | None = None
+        if form.client_id:
+            await self.authenticate_client(form.client_id, form.client_secret)
+            oauth_client_id = form.client_id
+        return self.grant(user, form.scope, oauth_client_id=oauth_client_id)
 
     async def _find_by_email(self, email: str) -> User:
         try:

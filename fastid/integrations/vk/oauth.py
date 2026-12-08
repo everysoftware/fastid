@@ -58,6 +58,7 @@ class VKSSO(OAuth2Client):
         return OpenID(
             id=str(response["user_id"]),
             email=response.get("email"),
+            email_verified=bool(response.get("email_verified", False)),
             first_name=first_name,
             last_name=last_name,
             display_name=" ".join(filter(None, (first_name, last_name))) or None,

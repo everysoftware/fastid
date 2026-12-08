@@ -11,7 +11,7 @@ from fastid.security.exceptions import InvalidTokenTypeError, TokenError
 from fastid.security.schemas import JWTConfig, JWTPayload
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, MutableMapping
+    from collections.abc import Callable, MutableMapping, Sequence
 
 
 class JWTManager:  # pragma: nocover
@@ -102,6 +102,7 @@ class JWTManager:  # pragma: nocover
         token: str,
         *,
         issuer: str | None = None,
+        audience: str | Sequence[str] | None = None,
     ) -> JWTPayload:
         config = self.config[token_type]
         assert config.public_key is not None
@@ -111,6 +112,7 @@ class JWTManager:  # pragma: nocover
                 config.public_key,
                 algorithms=[config.algorithm],
                 issuer=issuer if issuer is not None else config.issuer,
+                audience=audience,
             )
         except JWTInvalidTokenError as e:
             raise TokenError from e

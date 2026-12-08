@@ -31,3 +31,15 @@ class ProviderNotAllowedError(ClientError):
     message = "This OAuth provider is not allowed"
     error_code = "provider_not_allowed"
     status_code = status.HTTP_400_BAD_REQUEST
+
+
+class OAuthStateMismatchError(ClientError):
+    message = "OAuth state does not match the login request"
+    error_code = "oauth_state_mismatch"
+    status_code = status.HTTP_400_BAD_REQUEST
+
+
+class OAuthAccountLinkingRequiredError(ClientError):
+    message = "An account with this email already exists. Sign in and connect your OAuth provider in settings."
+    error_code = "oauth_account_linking_required"
+    status_code = status.HTTP_409_CONFLICT

@@ -8,11 +8,14 @@ from fastid.auth.dependencies import AuthDep, cookie_transport, vt_transport
 from fastid.auth.grants import AuthorizationCodeGrant
 from fastid.auth.models import User
 from fastid.auth.schemas import OAuth2ConsentRequest
-from fastid.auth.server import ServerURLDep
-from fastid.security.exceptions import JWTError
-from fastid.security.jwt import (
-    jwt_backend,
-)
+from fastid.notify.schemas import UserAction
+
+_ROUTE_ALLOWED_ACTIONS: dict[str, set[UserAction]] = {
+    "/change-password": {UserAction.change_password, UserAction.recover_password},
+    "/change-email": {UserAction.change_email},
+    "/delete-account": {UserAction.delete_account},
+    "/recover-password": {UserAction.recover_password},
+}
 
 
 async def get_user_or_none(
@@ -45,18 +48,24 @@ async def get_user(
         raise UnauthorizedError from e
 
 
-def is_action_verified(
+async def is_action_verified(
     request: Request,
-    server_url: ServerURLDep,
+    auth: AuthDep,
+    action: UserAction | None = None,
 ) -> bool:
     token = vt_transport.get_token(request)
     if token is None:
         return False
-    try:
-        jwt_backend.validate("verify", token, issuer=server_url)
-    except JWTError:
-        return False
-    return True
+    if action == UserAction.change_password:
+        allowed = {UserAction.change_password, UserAction.recover_password}
+    elif action is not None:
+        allowed = {action}
+    else:
+        allowed = next(
+            (actions for suffix, actions in _ROUTE_ALLOWED_ACTIONS.items() if request.url.path.endswith(suffix)),
+            set(UserAction),
+        )
+    return await auth.check_verify_token(token, allowed_actions=allowed)
 
 
 async def valid_consent(

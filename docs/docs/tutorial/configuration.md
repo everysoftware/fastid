@@ -15,7 +15,7 @@ FastID reads `.env`, then `.env.local`, together with environment variables. Env
 | `FASTID_FRONTEND_PATH` | empty | Account frontend mount path |
 | `FASTID_DEFAULT_LOCALE` | `en` | Default interface language (`en`, `ru`) |
 | `FASTID_ADMIN_EMAIL` | `admin@fastid.com` | Admin-panel username |
-| `FASTID_ADMIN_PASSWORD` | `admin` | Admin-panel password; replace before exposure |
+| `FASTID_ADMIN_PASSWORD` | unset | Admin-panel and bootstrap superuser password; required to enable `/admin` login and auto-create the initial superuser |
 | `FASTID_JWT_KEY` | `certs/secret.key` | HMAC/session secret file |
 | `FASTID_JWT_PRIVATE_KEY` | `certs/jwt-private.pem` | RSA ID token signing key |
 | `FASTID_JWT_PUBLIC_KEY` | `certs/jwt-public.pem` | Matching RSA public key for JWKS |

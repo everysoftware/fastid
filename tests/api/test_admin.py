@@ -7,9 +7,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from starlette import status
 
-from fastid.admin.config import admin_settings
+from fastid.admin.config import AdminSettings, admin_settings
 from fastid.auth.models import User
+from fastid.auth.repositories import EmailUserSpecification
+from fastid.core.lifespan import LifespanTasks
 from fastid.database.uow import SQLAlchemyUOW
+from tests.dependencies import get_test_cache, get_test_uow
 
 
 def _extract_csrf(html: str) -> str:
@@ -25,6 +28,7 @@ def _extract_generated_token(html: str) -> str:
 
 
 async def _login_admin(client: AsyncClient) -> None:
+    assert admin_settings.password is not None
     response = await client.post(
         "/admin/login",
         data={"username": admin_settings.email, "password": admin_settings.password},
@@ -324,3 +328,37 @@ async def test_admin_without_trailing_slash_redirects() -> None:
         res_query = await ac.get("/admin?lang=ru", follow_redirects=False)
         assert res_query.status_code == status.HTTP_307_TEMPORARY_REDIRECT
         assert res_query.headers["location"] == "/admin/?lang=ru"
+
+
+async def test_admin_bootstrap_skips_when_password_not_configured(
+    admin_client: AsyncClient,
+    uow: SQLAlchemyUOW,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("FASTID_ADMIN_PASSWORD", raising=False)
+    assert AdminSettings(_env_file=None).password is None
+    assert AdminSettings(_env_file=None, password="").password is None
+    assert AdminSettings(_env_file=None, password="   ").password is None  # noqa: S106
+
+    monkeypatch.setattr(admin_settings, "password", None)
+    async with LifespanTasks(uow_factory=get_test_uow, cache_factory=get_test_cache) as tasks:
+        await tasks.create_admin()
+    assert await uow.users.find_or_none(EmailUserSpecification(admin_settings.email)) is None
+
+    for candidate in ("", "admin"):
+        res = await admin_client.post(
+            "/admin/login",
+            data={"username": admin_settings.email, "password": candidate},
+            follow_redirects=False,
+        )
+        assert res.status_code == status.HTTP_400_BAD_REQUEST
+        assert "session" not in res.cookies
+
+    # When password IS explicitly set, create_admin seeds the superuser.
+    monkeypatch.setattr(admin_settings, "password", "ExplicitTestAdminPass!9")
+    async with LifespanTasks(uow_factory=get_test_uow, cache_factory=get_test_cache) as tasks:
+        await tasks.create_admin()
+    created = await uow.users.find_or_none(EmailUserSpecification(admin_settings.email))
+    assert created is not None
+    assert created.is_superuser is True
+    assert created.is_verified is True

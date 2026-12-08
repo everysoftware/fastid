@@ -12,7 +12,7 @@ from httpx import AsyncClient
 from starlette import status
 from webauthn.helpers import bytes_to_base64url
 
-from fastid.auth.schemas import TokenResponse, UserDTO
+from fastid.auth.schemas import PasskeyOptionsResponse, TokenResponse, UserDTO
 from tests import mocks
 from tests.api.test_admin import _login_admin
 
@@ -97,9 +97,7 @@ class VirtualPasskeyAuthenticator:
                 "origin": origin or self.origin,
             }
         ).encode()
-        digest = hashes.Hash(hashes.SHA256())
-        digest.update(client_data_json)
-        client_data_hash = digest.finalize()
+        client_data_hash = hashlib.sha256(client_data_json).digest()
         signature = self.private_key.sign(auth_data + client_data_hash, ec.ECDSA(hashes.SHA256()))
         cred_id_b64 = bytes_to_base64url(self.credential_id)
         return {
@@ -304,16 +302,16 @@ async def test_passkey_mfa_login_alongside_totp(
     # Request MFA passkey options
     mfa_opts_res = await client.post("/login/mfa/passkey/options", json={"mfa_token": mfa_token})
     assert mfa_opts_res.status_code == status.HTTP_200_OK
-    mfa_opts = mfa_opts_res.json()
-    assert len(mfa_opts["options"]["allowCredentials"]) == 1
+    mfa_opts = PasskeyOptionsResponse.model_validate_json(mfa_opts_res.content)
+    assert len(mfa_opts.options["allowCredentials"]) == 1
 
     # Complete MFA via passkey
-    assertion = auth.get_assertion(mfa_opts["options"]["challenge"])
+    assertion = auth.get_assertion(mfa_opts.options["challenge"])
     mfa_verify_res = await client.post(
         "/login/mfa/passkey/verify",
         json={
             "mfa_token": mfa_token,
-            "challenge_id": mfa_opts["challenge_id"],
+            "challenge_id": mfa_opts.challenge_id,
             "credential": assertion,
         },
     )
