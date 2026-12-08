@@ -82,6 +82,9 @@ input, textarea { caret-color: var(--fid-accent); }
 .form-outline > .form-label, .form-outline .form-control ~ .form-label { position: static; max-width: none; white-space: normal; pointer-events: auto; order: -1; margin-bottom: 7px; padding: 0; transform: none !important; color: var(--fid-text) !important; font-size: 13px !important; line-height: 1.6; }
 .form-outline .form-notch { display: none !important; }
 .form-check-input:checked { background-color: var(--fid-button); border-color: var(--fid-button); }
+.form-check { display: flex; align-items: flex-start; gap: 10px; padding-left: 0; min-height: 0; }
+.form-check .form-check-input { float: none; flex: none; margin: 2px 0 0; }
+.form-check .form-check-label { line-height: 1.5; }
 .card { --mdb-card-bg: var(--fid-surface); --mdb-card-color: var(--fid-text); background: var(--fid-surface); border: 0; border-radius: 0; box-shadow: none !important; }
 
 /* Authentication is a focused task on the application surface. */
