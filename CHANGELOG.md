@@ -1,5 +1,25 @@
 # Changelog
 
+## [1.2.0](https://github.com/everysoftware/fastid/compare/v1.1.0...v1.2.0) (2026-12-08)
+
+
+### Features
+
+* add Passkeys (WebAuthn / FIDO2) authentication and management ([#61](https://github.com/everysoftware/fastid/issues/61)) ([4c54dc2](https://github.com/everysoftware/fastid/commit/4c54dc2ae846c82ee9f709ecf73432f334fdbe80))
+* add TOTP two-factor authentication and recovery codes ([#60](https://github.com/everysoftware/fastid/issues/60)) ([471a358](https://github.com/everysoftware/fastid/commit/471a3588324dca7c853e18684269400c7787741e))
+* add visual Email and Telegram template editor in admin panel ([#56](https://github.com/everysoftware/fastid/issues/56)) ([5ddd156](https://github.com/everysoftware/fastid/commit/5ddd1569b5cef0d1bd376586fb1195b4e12bb8e3))
+* redesign user account, admin panel and docs landing ([#55](https://github.com/everysoftware/fastid/issues/55)) ([e1836be](https://github.com/everysoftware/fastid/commit/e1836bed9468e2abf2e84e5342a358fd7ed4d989))
+
+
+### Bug Fixes
+
+* auto-detect passkey names via AAGUID, fix Synced label, and bust static asset cache ([#63](https://github.com/everysoftware/fastid/issues/63)) ([e108800](https://github.com/everysoftware/fastid/commit/e108800a20387346b5ccf0724ddd309c286def2c))
+
+
+### Performance Improvements
+
+* **ci,tests:** speed up test suite and CI/CD pipelines ([#59](https://github.com/everysoftware/fastid/issues/59)) ([d0b452b](https://github.com/everysoftware/fastid/commit/d0b452b777945e26cc46f2ca723968d0debcbc40))
+
 ## [1.1.0](https://github.com/everysoftware/fastid/compare/v1.0.0...v1.1.0) (2026-12-07)
 
 
