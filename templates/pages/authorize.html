@@ -12,7 +12,7 @@
     }
 {% endblock %}
 {% block scripts %}
-    <script type="module" src="/static/js/auth.js"></script>
+    <script type="module" src="/static/js/auth.js?v={{ asset_v }}"></script>
 {% endblock %}
 
 {% block nav %}
@@ -56,7 +56,7 @@
                             </button>
 
                             <button id="passkeyLoginBtn" type="button"
-                                    class="btn btn-outline-primary btn-lg btn-block mb-4 d-none">
+                                    class="btn btn-outline-primary btn-lg btn-block mb-4">
                                 <i class="fas fa-key me-2" aria-hidden="true"></i>{{ _("Sign in with Passkey") }}
                             </button>
 

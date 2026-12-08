@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (pk.backup_state) {
                 const syncedBadge = document.createElement('span');
                 syncedBadge.className = 'totp-status-badge is-enabled';
-                syncedBadge.textContent = t('Synced');
+                syncedBadge.textContent = t('Synced passkey');
                 titleRow.appendChild(syncedBadge);
             }
 
@@ -128,7 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
         event.preventDefault();
         if (!isWebAuthnSupported()) return;
 
-        const name = (nameInput?.value || '').trim() || 'Passkey';
+        const name = (nameInput?.value || '').trim();
         if (addBtn) addBtn.disabled = true;
         try {
             const optionsRes = await authClient.post('/mfa/passkeys/register/options', {}, {});

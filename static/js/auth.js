@@ -18,9 +18,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const mfaPasskeyBtn = document.getElementById('mfaPasskeyBtn');
         let activeMfaToken = null;
 
-        if (passkeyLoginBtn && isWebAuthnSupported()) {
-            passkeyLoginBtn.classList.remove('d-none');
-            passkeyLoginBtn.addEventListener('click', async () => {
+        if (passkeyLoginBtn) {
+            if (!isWebAuthnSupported()) {
+                passkeyLoginBtn.classList.add('d-none');
+            } else {
+                passkeyLoginBtn.classList.remove('d-none');
+                passkeyLoginBtn.addEventListener('click', async () => {
                 passkeyLoginBtn.disabled = true;
                 try {
                     const emailValue = (document.getElementById('email')?.value || '').trim();
@@ -49,6 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     passkeyLoginBtn.disabled = false;
                 }
             });
+            }
         }
 
         if (mfaPasskeyBtn) {

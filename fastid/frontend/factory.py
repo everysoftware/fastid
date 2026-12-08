@@ -5,6 +5,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from starlette.staticfiles import StaticFiles
 
 from fastid.auth.config import auth_settings
+from fastid.core.assets import get_assets_version
 from fastid.core.base import AppFactory
 from fastid.core.config import branding_settings, core_settings
 from fastid.core.i18n import LocaleMiddleware, get_locale, js_catalog, translate
@@ -57,6 +58,7 @@ class FrontendAppFactory(AppFactory):
         templates.env.globals["favicon_url"] = self.favicon_url
         templates.env.globals["logo_url"] = self.logo_url
         templates.env.globals["api_path"] = core_settings.api_path
+        templates.env.globals["asset_v"] = get_assets_version()
 
         templates.env.globals["_"] = translate
         templates.env.globals["get_locale"] = get_locale

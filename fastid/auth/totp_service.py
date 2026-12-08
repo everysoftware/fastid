@@ -1,13 +1,9 @@
 import json
 import secrets
 from datetime import UTC, datetime
-from typing import Annotated
 from uuid import UUID
 
-from fastapi import Depends
-from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, select
-
+from fastid.auth.constants import MFA_CHALLENGE_TTL_SECONDS, MFA_MAX_ATTEMPTS
 from fastid.auth.exceptions import (
     InvalidMFAChallengeError,
     InvalidTOTPCodeError,
@@ -15,6 +11,18 @@ from fastid.auth.exceptions import (
     TOTPNotEnabledError,
 )
 from fastid.auth.models import User, UserRecoveryCode, UserTOTP
+from fastid.auth.repositories import (
+    RecoveryCodeByHashSpecification,
+    RecoveryCodeByUserSpecification,
+    TOTPByUserSpecification,
+    UnusedRecoveryCodeSpecification,
+)
+from fastid.auth.schemas import (
+    RecoveryCodesResponse,
+    TOTPConfirmResponse,
+    TOTPSetupResponse,
+    TOTPStatusResponse,
+)
 from fastid.cache.dependencies import CacheDep
 from fastid.cache.exceptions import KeyNotFoundError
 from fastid.core.config import branding_settings
@@ -31,39 +39,6 @@ from fastid.security.totp import (
     verify_totp_code,
 )
 
-MFA_CHALLENGE_TTL_SECONDS = 300
-MFA_MAX_ATTEMPTS = 5
-
-
-class TOTPStatusResponse(BaseModel):
-    enabled: bool
-    confirmed_at: datetime | None = None
-    recovery_codes_remaining: int = 0
-
-
-class TOTPSetupResponse(BaseModel):
-    secret: str
-    otpauth_uri: str
-    qr_svg: str
-
-
-class TOTPCodeRequest(BaseModel):
-    code: str = Field(min_length=4, max_length=32)
-
-
-class TOTPConfirmResponse(BaseModel):
-    enabled: bool = True
-    recovery_codes: list[str]
-
-
-class RecoveryCodesResponse(BaseModel):
-    recovery_codes: list[str]
-
-
-class MFALoginRequest(BaseModel):
-    mfa_token: str = Field(min_length=16, max_length=128)
-    code: str = Field(min_length=4, max_length=32)
-
 
 class TOTPUseCases:
     def __init__(self, uow: UOWRawDep, cache: CacheDep) -> None:
@@ -72,30 +47,27 @@ class TOTPUseCases:
 
     async def get_status(self, user_id: UUID) -> TOTPStatusResponse:
         async with self.uow:
-            totp = await self.uow.session.scalar(select(UserTOTP).where(UserTOTP.user_id == user_id))
+            totp = await self.uow.user_totp.find_or_none(TOTPByUserSpecification(user_id))
             if totp is None or not totp.is_confirmed:
                 return TOTPStatusResponse(enabled=False)
-            remaining = await self.uow.session.scalar(
-                select(func.count(UserRecoveryCode.id)).where(
-                    UserRecoveryCode.user_id == user_id,
-                    UserRecoveryCode.used_at.is_(None),
-                )
+            remaining = await self.uow.user_recovery_codes.count(
+                RecoveryCodeByUserSpecification(user_id) & UnusedRecoveryCodeSpecification()
             )
             return TOTPStatusResponse(
                 enabled=True,
                 confirmed_at=totp.confirmed_at,
-                recovery_codes_remaining=int(remaining or 0),
+                recovery_codes_remaining=remaining,
             )
 
     async def begin_setup(self, user: User) -> TOTPSetupResponse:
         secret = generate_totp_secret()
         encrypted = encrypt_totp_secret(secret)
         async with self.uow:
-            existing = await self.uow.session.scalar(select(UserTOTP).where(UserTOTP.user_id == user.id))
+            existing = await self.uow.user_totp.find_or_none(TOTPByUserSpecification(user.id))
             if existing is not None and existing.is_confirmed:
                 raise TOTPAlreadyEnabledError
             if existing is None:
-                self.uow.session.add(UserTOTP(user_id=user.id, encrypted_secret=encrypted, is_confirmed=False))
+                await self.uow.user_totp.add(UserTOTP(user_id=user.id, encrypted_secret=encrypted, is_confirmed=False))
             else:
                 existing.encrypted_secret = encrypted
                 existing.is_confirmed = False
@@ -109,7 +81,7 @@ class TOTPUseCases:
 
     async def confirm_setup(self, user: User, code: str) -> TOTPConfirmResponse:
         async with self.uow:
-            totp = await self.uow.session.scalar(select(UserTOTP).where(UserTOTP.user_id == user.id))
+            totp = await self.uow.user_totp.find_or_none(TOTPByUserSpecification(user.id))
             if totp is None:
                 raise TOTPNotEnabledError
             if totp.is_confirmed:
@@ -144,8 +116,8 @@ class TOTPUseCases:
             totp = await self._require_confirmed_totp(user.id)
             if not await self._verify_totp_or_recovery(user.id, totp, code):
                 raise InvalidTOTPCodeError
-            await self.uow.session.execute(delete(UserRecoveryCode).where(UserRecoveryCode.user_id == user.id))
-            await self.uow.session.delete(totp)
+            await self.uow.user_recovery_codes.delete_many(RecoveryCodeByUserSpecification(user.id))
+            await self.uow.user_totp.delete(totp)
             await self.uow.commit()
 
     async def create_mfa_challenge(self, user_id: UUID) -> str:
@@ -169,7 +141,7 @@ class TOTPUseCases:
 
         user_id = UUID(data["user_id"])
         async with self.uow:
-            totp = await self.uow.session.scalar(select(UserTOTP).where(UserTOTP.user_id == user_id))
+            totp = await self.uow.user_totp.find_or_none(TOTPByUserSpecification(user_id))
             if totp is None or not totp.is_confirmed:
                 await self.cache.delete(key)
                 raise InvalidMFAChallengeError
@@ -183,7 +155,7 @@ class TOTPUseCases:
                     await self.cache.set(key, json.dumps(data), expire=MFA_CHALLENGE_TTL_SECONDS)
                 raise InvalidTOTPCodeError
 
-            user = await self.uow.session.get(User, user_id)
+            user = await self.uow.users.get_or_none(user_id)
             if user is None or not user.is_active:
                 await self.cache.delete(key)
                 raise InvalidMFAChallengeError
@@ -193,16 +165,17 @@ class TOTPUseCases:
         return user
 
     async def _require_confirmed_totp(self, user_id: UUID) -> UserTOTP:
-        totp = await self.uow.session.scalar(select(UserTOTP).where(UserTOTP.user_id == user_id))
+        totp = await self.uow.user_totp.find_or_none(TOTPByUserSpecification(user_id))
         if totp is None or not totp.is_confirmed:
             raise TOTPNotEnabledError
         return totp
 
     async def _replace_recovery_codes(self, user_id: UUID) -> list[str]:
-        await self.uow.session.execute(delete(UserRecoveryCode).where(UserRecoveryCode.user_id == user_id))
+        await self.uow.user_recovery_codes.delete_many(RecoveryCodeByUserSpecification(user_id))
         codes = generate_recovery_codes()
-        for plain in codes:
-            self.uow.session.add(UserRecoveryCode(user_id=user_id, code_hash=hash_recovery_code(plain)))
+        await self.uow.user_recovery_codes.add_all(
+            UserRecoveryCode(user_id=user_id, code_hash=hash_recovery_code(plain)) for plain in codes
+        )
         return codes
 
     async def _verify_totp_or_recovery(self, user_id: UUID, totp: UserTOTP, code: str) -> bool:
@@ -213,17 +186,12 @@ class TOTPUseCases:
             return True
 
         code_hash = hash_recovery_code(code)
-        recovery = await self.uow.session.scalar(
-            select(UserRecoveryCode).where(
-                UserRecoveryCode.user_id == user_id,
-                UserRecoveryCode.code_hash == code_hash,
-                UserRecoveryCode.used_at.is_(None),
-            )
+        recovery = await self.uow.user_recovery_codes.find_or_none(
+            RecoveryCodeByUserSpecification(user_id)
+            & RecoveryCodeByHashSpecification(code_hash)
+            & UnusedRecoveryCodeSpecification()
         )
         if recovery is not None:
             recovery.used_at = datetime.now(UTC)
             return True
         return False
-
-
-TOTPDep = Annotated[TOTPUseCases, Depends()]

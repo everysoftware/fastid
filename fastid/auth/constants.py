@@ -1,0 +1,5 @@
+"""Immutable constants for the auth domain."""
+
+MFA_CHALLENGE_TTL_SECONDS = 300
+MFA_MAX_ATTEMPTS = 5
+WEBAUTHN_CHALLENGE_TTL_SECONDS = 300

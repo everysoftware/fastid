@@ -1,10 +1,19 @@
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Body, Depends, Form, status
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, Form, Request, status
 from starlette.responses import JSONResponse, Response
 
-from fastid.auth.dependencies import AuthDep, UserDep, UserInfoDep, auth_bus, cookie_transport, vt_transport
+from fastid.auth.dependencies import (
+    AuthDep,
+    PasskeyDep,
+    TOTPDep,
+    UserDep,
+    UserInfoDep,
+    auth_bus,
+    cookie_transport,
+    vt_transport,
+)
 from fastid.auth.exceptions import NotSupportedGrantError
 from fastid.auth.grants import (
     AuthorizationCodeGrant,
@@ -13,39 +22,33 @@ from fastid.auth.grants import (
     PasswordGrant,
     RefreshTokenGrant,
 )
-from fastid.auth.passkey_service import (
+from fastid.auth.schemas import (
+    MFALoginRequest,
     MFAPasskeyOptionsRequest,
     MFAPasskeyVerifyRequest,
-    PasskeyDep,
-    PasskeyDTO,
-    PasskeyLoginOptionsRequest,
-    PasskeyLoginVerifyRequest,
-    PasskeyOptionsResponse,
-    PasskeyRegisterVerifyRequest,
-    PasskeyRenameRequest,
-)
-from fastid.auth.schemas import (
     OAuth2AuthorizationCodeRequest,
     OAuth2ClientCredentialsRequest,
     OAuth2Grant,
     OAuth2PasswordRequest,
     OAuth2RefreshTokenRequest,
     OAuth2TokenRequest,
+    PasskeyDTO,
+    PasskeyLoginOptionsRequest,
+    PasskeyLoginVerifyRequest,
+    PasskeyOptionsResponse,
+    PasskeyRegisterVerifyRequest,
+    PasskeyRenameRequest,
+    RecoveryCodesResponse,
     SubscriberType,
     TokenResponse,
+    TOTPCodeRequest,
+    TOTPConfirmResponse,
+    TOTPSetupResponse,
+    TOTPStatusResponse,
     UserCreate,
     UserDTO,
 )
 from fastid.auth.server import ServerURLDep
-from fastid.auth.totp_service import (
-    MFALoginRequest,
-    RecoveryCodesResponse,
-    TOTPCodeRequest,
-    TOTPConfirmResponse,
-    TOTPDep,
-    TOTPSetupResponse,
-    TOTPStatusResponse,
-)
 from fastid.cache.dependencies import CacheDep
 from fastid.database.dependencies import UOWRawDep
 from fastid.database.uow import SQLAlchemyUOW
@@ -246,12 +249,13 @@ async def passkey_register_options(
 
 @router.post("/mfa/passkeys/register/verify", response_model=PasskeyDTO, status_code=status.HTTP_201_CREATED)
 async def passkey_register_verify(
+    request: Request,
     dto: PasskeyRegisterVerifyRequest,
     user: UserDep,
     passkeys: PasskeyDep,
     server_url: ServerURLDep,
 ) -> PasskeyDTO:
-    return await passkeys.verify_registration(user, dto, server_url)
+    return await passkeys.verify_registration(user, dto, server_url, user_agent=request.headers.get("user-agent"))
 
 
 @router.patch("/mfa/passkeys/{passkey_id}", response_model=PasskeyDTO, status_code=status.HTTP_200_OK)

@@ -33,6 +33,7 @@ from fastid.admin.views.versioning import (
     UserVersionAdmin,
     WebhookVersionAdmin,
 )
+from fastid.core.assets import get_assets_version
 from fastid.core.base import AppFactory
 from fastid.core.i18n import LocaleMiddleware, get_locale, js_catalog, translate
 from fastid.database.models import App, OAuthAccount, OAuthProvider, User, Webhook
@@ -124,6 +125,7 @@ class AdminAppFactory(AppFactory):
         admin.templates.env.globals["_"] = translate
         admin.templates.env.globals["get_locale"] = get_locale
         admin.templates.env.globals["js_catalog"] = js_catalog
+        admin.templates.env.globals["asset_v"] = get_assets_version()
         # Users & Tools
         admin.add_view(UserAdmin)
         admin.add_base_view(UserToolsView)

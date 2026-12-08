@@ -6,14 +6,12 @@ from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 from fastapi import APIRouter, Depends, Form, Request, Response, status
 from fastapi.responses import RedirectResponse
 
-from fastid.auth.dependencies import cookie_transport
+from fastid.auth.dependencies import PasskeyDep, TOTPDep, cookie_transport
 from fastid.auth.exceptions import InvalidConsentError
 from fastid.auth.grants import AuthorizationCodeGrant
 from fastid.auth.models import User
-from fastid.auth.passkey_service import PasskeyDep
 from fastid.auth.schemas import JWKS, DiscoveryDocument, OAuth2ConsentRequest
 from fastid.auth.server import ServerURLDep
-from fastid.auth.totp_service import TOTPDep
 from fastid.cache.dependencies import CacheDep
 from fastid.cache.exceptions import KeyNotFoundError
 from fastid.frontend.dependencies import (
@@ -243,6 +241,14 @@ def restore_account(
     )
 
 
+ACTION_REDIRECT_PATHS: dict[UserAction, str] = {
+    UserAction.change_email: "/change-email",
+    UserAction.change_password: "/change-password",
+    UserAction.delete_account: "/delete-account",
+    UserAction.recover_password: "/recover-password",
+}
+
+
 @router.get("/verify-action")
 def verify_action(
     request: Request,
@@ -250,7 +256,7 @@ def verify_action(
     action: UserAction,
 ) -> Response:
     if verified:
-        return RedirectResponse(f"/{action}")
+        return RedirectResponse(ACTION_REDIRECT_PATHS[action])
     return templates.TemplateResponse(
         request,
         "verify-action.html",

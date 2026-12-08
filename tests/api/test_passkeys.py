@@ -97,7 +97,9 @@ class VirtualPasskeyAuthenticator:
                 "origin": origin or self.origin,
             }
         ).encode()
-        client_data_hash = hashlib.sha256(client_data_json).digest()
+        digest = hashes.Hash(hashes.SHA256())
+        digest.update(client_data_json)
+        client_data_hash = digest.finalize()
         signature = self.private_key.sign(auth_data + client_data_hash, ec.ECDSA(hashes.SHA256()))
         cred_id_b64 = bytes_to_base64url(self.credential_id)
         return {
