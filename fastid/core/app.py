@@ -1,7 +1,8 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
+from fastapi.responses import RedirectResponse
 
 from fastid.admin.app import admin_app
 from fastid.api.app import api_app
@@ -40,6 +41,15 @@ core_app.add_route(
 
 core_app.include_router(health_router)
 core_app.include_router(debug_router)
+
+
+@core_app.api_route(core_settings.admin_path, methods=["GET", "HEAD"], include_in_schema=False)
+def redirect_admin_root(request: Request) -> RedirectResponse:
+    target = f"{core_settings.admin_path}/"
+    if request.url.query:
+        target = f"{target}?{request.url.query}"
+    return RedirectResponse(url=target, status_code=status.HTTP_307_TEMPORARY_REDIRECT)
+
 
 core_app.mount(core_settings.api_path, api_app)
 core_app.mount(core_settings.admin_path, admin_app)

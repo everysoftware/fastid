@@ -309,3 +309,18 @@ async def test_user_tools_impersonation_flow(
     )
     assert imp_inactive.status_code == status.HTTP_200_OK
     assert "Cannot impersonate an inactive user" in imp_inactive.text
+
+
+async def test_admin_without_trailing_slash_redirects() -> None:
+    from httpx import ASGITransport
+
+    from fastid.core.app import core_app
+
+    async with AsyncClient(transport=ASGITransport(app=core_app), base_url="http://testserver") as ac:
+        res = await ac.get("/admin", follow_redirects=False)
+        assert res.status_code == status.HTTP_307_TEMPORARY_REDIRECT
+        assert res.headers["location"] == "/admin/"
+
+        res_query = await ac.get("/admin?lang=ru", follow_redirects=False)
+        assert res_query.status_code == status.HTTP_307_TEMPORARY_REDIRECT
+        assert res_query.headers["location"] == "/admin/?lang=ru"
