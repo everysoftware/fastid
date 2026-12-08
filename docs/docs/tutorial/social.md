@@ -1,10 +1,15 @@
 # Social login
 
-FastID includes integrations for **Google**, **Yandex**, **VK** and **Telegram**. Providers are seeded disabled. Register an application with the provider, then edit its record under **Admin → Settings → OAuth Providers**, enter credentials and enable it. Changes are stored in the database; provider credentials are not read from environment variables.
+FastID includes built-in integrations for **Google**, **Yandex**, **VK** and **Telegram**, and also supports **custom OAuth 2.0 / OpenID Connect (OIDC) providers** (such as Keycloak, Authentik, GitLab, Okta, or Auth0). Built-in providers are seeded disabled. All provider credentials and custom provider definitions are stored in the database and managed from **Admin → Settings → OAuth Providers**; provider credentials are not read from environment variables.
 
-## OAuth providers
+## Admin OAuth Providers panel
 
-For Google, Yandex, VK and Telegram, enter **Client ID** and **Client Secret**. Register the callback for your actual public FastID URL:
+Open **Admin → Settings → OAuth Providers** (`/admin/oauth-providers`) to manage both built-in and custom identity providers:
+
+- **Built-in Providers Grid**: Shows Google, Yandex, VK, and Telegram with brand icons, protocol badges (`OIDC` / `OAuth 2.0`), status pills (`Active`, `Configured (Disabled)`, `Not configured`), one-click copyable Redirect URIs, quick Enable/Disable toggles, and an inline **Configure** drawer to enter **Client ID** and **Client Secret** (leaving **Client Secret** blank on edit preserves the existing secret).
+- **Custom Providers Section**: Create, edit, toggle, or delete custom OAuth 2.0 / OIDC providers with automatic OIDC discovery or manual endpoints.
+
+Register the callback URI for your actual public FastID URL:
 
 | Provider | Default local callback |
 | --- | --- |
@@ -12,8 +17,21 @@ For Google, Yandex, VK and Telegram, enter **Client ID** and **Client Secret**. 
 | Yandex | `http://localhost:8012/api/v1/oauth/callback/yandex` |
 | VK | `http://localhost:8012/api/v1/oauth/callback/vk` |
 | Telegram | `http://localhost:8012/api/v1/oauth/callback/telegram` |
+| Custom (`<slug>`) | `http://localhost:8012/api/v1/oauth/callback/<slug>` |
 
-Use your HTTPS public origin instead of localhost for a remote installation. Custom API mounts change the callback path. Keep `FASTID_PUBLIC_URL`, provider registration and proxy configuration consistent. The enabled providers appear in the sign-in interface.
+Use your HTTPS public origin instead of localhost for a remote installation. Custom API mounts change the callback path. Keep `FASTID_PUBLIC_URL`, provider registration and proxy configuration consistent. Enabled providers automatically appear on `/login`, `/register`, and `/settings`.
+
+## Custom OAuth2 / OIDC providers
+
+Click **Add Custom Provider** in **Admin → Settings → OAuth Providers** to connect any standards-compliant OAuth 2.0 or OpenID Connect provider:
+
+1. **Identity & Slug**: Enter a **Display Name** (for example, `Keycloak SSO`) and a unique lowercase **Slug** (`keycloak`, 2–32 characters `a-z`, `0-9`, `-`, `_`, not colliding with built-in names). The callback URI becomes `{public_url}/api/v1/oauth/callback/<slug>`.
+2. **Client Credentials**: Enter the **Client ID** and **Client Secret** (optional for public PKCE clients; leaving **Client Secret** blank when editing keeps the existing secret).
+3. **Discovery or Manual Endpoints**:
+   - **OIDC Discovery**: Set **Issuer URL** (e.g. `https://sso.example.com/realms/main`). FastID fetches and caches `/.well-known/openid-configuration` automatically.
+   - **Manual Endpoints**: Expand **Manual OAuth2 / OIDC Endpoints** to set **Authorization URL**, **Token URL**, **Userinfo URL**, and/or **JWKS URI** directly (or override specific discovery endpoints). When **Userinfo URL** is omitted, FastID verifies the returned `id_token` against **JWKS URI**.
+   - All provider URLs must use `https://` (`http://` is only permitted for `localhost` / `127.0.0.1` in local development).
+4. **Scopes, PKCE & Appearance**: Configure space-separated **Scopes** (default `openid email profile`), toggle **PKCE (`S256`)**, and optionally set an **Icon URL** and **Button Color** for the sign-in button.
 
 ## Telegram login
 
@@ -25,4 +43,4 @@ Telegram notification delivery is configured separately with `FASTID_TELEGRAM_NO
 
 ## Connected accounts
 
-An authenticated user can connect a provider from `/settings`, inspect linked services and disconnect them. Provider identities are visible under **Admin → Entities → OAuth Accounts**. OAuth applications consuming FastID are separate from these upstream provider registrations: configure downstream apps under **Apps**.
+An authenticated user can connect any enabled built-in or custom provider from `/settings`, inspect linked services and disconnect them. Provider identities are visible under **Admin → Entities → OAuth Accounts**. OAuth applications consuming FastID are separate from these upstream provider registrations: configure downstream apps under **Apps**.

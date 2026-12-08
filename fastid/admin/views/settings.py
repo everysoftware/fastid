@@ -12,7 +12,7 @@ from fastid.admin.views.base import BaseView
 from fastid.admin.views.utils import json_format
 from fastid.apps.schemas import AppBranding
 from fastid.cache.dependencies import create_cache
-from fastid.database.models import App, EmailTemplate, OAuthProvider, TelegramTemplate, Webhook, WebhookEvent
+from fastid.database.models import App, EmailTemplate, TelegramTemplate, Webhook, WebhookEvent
 
 
 class AppAdmin(BaseView, model=App):
@@ -76,34 +76,6 @@ class AppAdmin(BaseView, model=App):
 
     async def after_model_delete(self, _model: App, request: Request) -> None:
         await create_cache().invalidate(f"apps:{request.state.old_client_id}")
-
-
-class OAuthProviderAdmin(BaseView, model=OAuthProvider):
-    can_create = False
-    can_delete = False
-
-    name = "OAuth Provider"
-    name_plural = "OAuth Providers"
-    icon = "fa-solid fa-right-to-bracket"
-    category = "Settings"
-
-    column_list = [
-        OAuthProvider.id,
-        OAuthProvider.name,
-        OAuthProvider.enabled,
-        OAuthProvider.client_id,
-        OAuthProvider.created_at,
-        OAuthProvider.updated_at,
-    ]
-    column_filters = [
-        BooleanFilter(OAuthProvider.enabled),
-        AllUniqueStringValuesFilter(OAuthProvider.name),
-    ]
-    form_columns = [
-        OAuthProvider.enabled,
-        OAuthProvider.client_id,
-        OAuthProvider.client_secret,
-    ]
 
 
 class EmailTemplateAdmin(BaseView, model=EmailTemplate):

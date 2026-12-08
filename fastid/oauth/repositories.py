@@ -1,7 +1,9 @@
 from typing import Any
 
+from sqlalchemy import ColumnElement
+
 from fastid.database.repository import SQLAlchemyRepository
-from fastid.database.specification import Specification
+from fastid.database.specification import ClauseSpecification, Specification
 from fastid.database.utils import UUIDv7
 from fastid.oauth.models import OAuthAccount, OAuthProvider
 
@@ -14,12 +16,25 @@ class OAuthProviderRepository(SQLAlchemyRepository[OAuthProvider]):
     model_type = OAuthProvider
 
 
-class OAuthProviderNameSpecification(Specification):
+class OAuthProviderNameSpecification(ClauseSpecification):
     def __init__(self, name: str) -> None:
         self.name = name
 
-    def apply(self, stmt: Any) -> Any:
-        return stmt.where(OAuthProvider.name == self.name)
+    def to_clause(self) -> ColumnElement[bool]:
+        return OAuthProvider.name == self.name
+
+
+class EnabledOAuthProvidersSpecification(ClauseSpecification):
+    def to_clause(self) -> ColumnElement[bool]:
+        return OAuthProvider.enabled.is_(True)
+
+
+class CustomOAuthProvidersSpecification(ClauseSpecification):
+    def __init__(self, *, is_custom: bool = True) -> None:
+        self.is_custom = is_custom
+
+    def to_clause(self) -> ColumnElement[bool]:
+        return OAuthProvider.is_custom.is_(self.is_custom)
 
 
 class UserAccountSpecification(Specification):

@@ -6,6 +6,7 @@ from fastid.auth.schemas import DiscoveryDocument, OpenID, ProviderMeta, TokenRe
 from fastid.core.schemas import BaseModel
 from fastid.database.schemas import EntityDTO
 from fastid.database.utils import UUIDv7
+from fastid.oauth.constants import DEFAULT_CUSTOM_BUTTON_COLOR, DEFAULT_CUSTOM_SCOPES
 
 
 class OpenIDBearer(OpenID, TokenResponse):
@@ -43,11 +44,21 @@ class InspectProviderResponse(BaseModel):
 class UIProviderMetaEntry(BaseModel):
     name: str
     title: str
-    icon: str
-    color: str
+    display_name: str = ""
+    icon: str = ""
+    icon_url: str | None = None
+    color: str = DEFAULT_CUSTOM_BUTTON_COLOR
+    button_color: str = DEFAULT_CUSTOM_BUTTON_COLOR
+    is_custom: bool = False
     authorization_url: str
     revoke_url: str
     enabled: bool = True
+
+    def model_post_init(self, __context: object) -> None:
+        if not self.display_name:
+            self.display_name = self.title
+        if not self.button_color:
+            self.button_color = self.color
 
 
 class UIProviderMeta(BaseModel):
@@ -60,3 +71,44 @@ class UIProviderMeta(BaseModel):
     @property
     def any_enabled(self) -> bool:
         return any(meta.enabled for meta in self.providers.values())
+
+
+class OAuthProviderDTO(EntityDTO):
+    name: str
+    enabled: bool = False
+    client_id: str = ""
+    has_secret: bool = False
+    display_name: str | None = None
+    is_custom: bool = False
+    issuer_url: str | None = None
+    authorization_url: str | None = None
+    token_url: str | None = None
+    userinfo_url: str | None = None
+    jwks_uri: str | None = None
+    scopes: str | None = None
+    use_pkce: bool = True
+    icon_url: str | None = None
+    button_color: str | None = None
+
+
+class BuiltinOAuthProviderUpdate(BaseModel):
+    enabled: bool = False
+    client_id: str = ""
+    client_secret: str = ""
+
+
+class CustomOAuthProviderPayload(BaseModel):
+    name: str
+    display_name: str
+    enabled: bool = True
+    client_id: str
+    client_secret: str = ""
+    issuer_url: str | None = None
+    authorization_url: str | None = None
+    token_url: str | None = None
+    userinfo_url: str | None = None
+    jwks_uri: str | None = None
+    scopes: str = DEFAULT_CUSTOM_SCOPES
+    use_pkce: bool = True
+    icon_url: str | None = None
+    button_color: str | None = None

@@ -124,6 +124,9 @@ class OAuth2Client:
         }
         return f"{self.discovery.authorization_endpoint}?{urlencode(request_params)}"
 
+    def _uses_client_secret(self) -> bool:
+        return self.use_client_secret
+
     async def login(
         self,
         callback: OAuth2Callback,
@@ -132,7 +135,7 @@ class OAuth2Client:
         headers: dict[str, str] | None = None,
     ) -> LoginResponse:
         request = self._prepare_token_request(callback, body=body, headers=headers)
-        auth = httpx.BasicAuth(self.client_id, self.client_secret) if self.use_client_secret else None
+        auth = httpx.BasicAuth(self.client_id, self.client_secret) if self._uses_client_secret() else None
         response = await self.client.send(
             request,
             auth=auth,
@@ -190,7 +193,7 @@ class OAuth2Client:
             "client_id": self.client_id,
             **body,
         }
-        if self.use_client_secret:
+        if self._uses_client_secret():
             body["client_secret"] = self.client_secret
         return httpx.Request(
             "post",
