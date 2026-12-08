@@ -1,6 +1,14 @@
+import os
 from collections.abc import AsyncIterator
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
+
+# Disable OpenTelemetry export and use minimal Argon2 cost in tests before importing fastid.
+os.environ.setdefault("OTEL_SDK_DISABLED", "true")
+os.environ.setdefault("FASTID_TRACING_ENABLED", "false")
+os.environ.setdefault("FASTID_ARGON2_TIME_COST", "1")
+os.environ.setdefault("FASTID_ARGON2_MEMORY_COST", "8")
+os.environ.setdefault("FASTID_ARGON2_PARALLELISM", "1")
 
 import pytest
 from alembic.command import upgrade
@@ -49,7 +57,10 @@ async def engine() -> AsyncIterator[AsyncEngine]:
     logger.info("Test database URL: %s", test_db_url)
     async with get_temp_db(test_db_url):
         logger.info("Temporary database created")
-        yield test_engine
+        try:
+            yield test_engine
+        finally:
+            await test_engine.dispose()
 
 
 @pytest.fixture(scope="session")
@@ -147,7 +158,7 @@ async def uow(uow_raw: SQLAlchemyUOW, engine: AsyncEngine) -> AsyncIterator[SQLA
     await delete_all(engine)
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 async def redis_client() -> AsyncIterator[Redis]:
     logger.info("Test redis URL: %s", test_settings.redis_url)
     yield test_redis

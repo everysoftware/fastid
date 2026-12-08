@@ -165,7 +165,9 @@ jobs:
           labels: |
             org.opencontainers.image.version=${{ steps.version.outputs.version }}
             org.opencontainers.image.revision=${{ steps.version.outputs.sha }}
-          cache-from: type=gha,scope=demo
+          cache-from: |
+            type=gha,scope=demo
+            type=gha,scope=prod
           cache-to: type=gha,mode=max,scope=demo
       - name: Package immutable Compose distribution
         env:

@@ -1,4 +1,5 @@
 .git
+.github
 .venv
 .env*
 **/__pycache__
@@ -9,6 +10,11 @@ htmlcov
 .coverage*
 certs
 notes
+docs
+img
+tests
+packaging
+dist
 .agents
 **/._*
 **/.DS_Store
