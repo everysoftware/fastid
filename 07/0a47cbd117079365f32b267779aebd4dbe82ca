@@ -1,0 +1,48 @@
+AGENTS.md
+  h_529fe6ff27bd38 12
+static/css/admin.css
+  h_529fe6ff27bd38 22-27,70-75,1087,1092,1095-1096,1104,1393-1395,1845-1847,2033,2049-2050,2059,2167-2169,2173-2175,2289-2804
+static/css/fastid.css
+  h_529fe6ff27bd38 61-62,74-78,107-108,114,248,274,276-278,284,309,361-363,369-371,382,410-419,427-431,457-462
+static/js/admin.js
+  h_529fe6ff27bd38 22,291-370,373,378
+templates/pages/authorize.html
+  h_529fe6ff27bd38 6,107-109
+templates/pages/base.html
+  h_529fe6ff27bd38 13
+templates/pages/offline.html
+  h_529fe6ff27bd38 16,19-22
+templates/pages/register.html
+  h_529fe6ff27bd38 6,104-106
+templates/pages/settings.html
+  h_529fe6ff27bd38 54-66
+templates/sqladmin/base.html
+  h_529fe6ff27bd38 55
+templates/sqladmin/error.html
+  h_529fe6ff27bd38 3-9
+templates/sqladmin/layout.html
+  h_529fe6ff27bd38 5,15-17,51,55-73
+templates/sqladmin/list.html
+  h_529fe6ff27bd38 47,125-145,172-173,201
+templates/sqladmin/login.html
+  h_529fe6ff27bd38 35-36
+templates/sqladmin/oauth_providers.html
+  h_529fe6ff27bd38 118,153-154,174,278-279,411
+templates/sqladmin/user_tools.html
+  h_529fe6ff27bd38 85-86,92-93,102-103
+tests/api/test_mobile_admin_ui.py
+  h_529fe6ff27bd38 1-173
+tests/api/test_oauth_providers_admin.py
+  h_529fe6ff27bd38 245-269
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "070a47cbd117079365f32b267779aebd4dbe82ca",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
