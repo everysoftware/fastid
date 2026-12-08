@@ -1,0 +1,14 @@
+fastid/auth/utils.py
+  h_529fe6ff27bd38 1,5,10,72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7eb5b6ebaec01d9e31885820bab0188cbc6a6717",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
