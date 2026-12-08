@@ -1,0 +1,22 @@
+README.md
+  h_529fe6ff27bd38 16,18
+docs/docs/tutorial/accounts.md
+  h_529fe6ff27bd38 19,23-34
+docs/docs/tutorial/admin.md
+  h_529fe6ff27bd38 9,43-48
+docs/translations/ru/tutorial/accounts.md
+  h_529fe6ff27bd38 19,23-34
+docs/translations/ru/tutorial/admin.md
+  h_529fe6ff27bd38 9,43-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "10edab29c8184d04afad836f7067b5f57860ae22",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
