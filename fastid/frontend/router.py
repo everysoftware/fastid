@@ -243,6 +243,14 @@ def restore_account(
     )
 
 
+ACTION_REDIRECT_PATHS: dict[UserAction, str] = {
+    UserAction.change_email: "/change-email",
+    UserAction.change_password: "/change-password",
+    UserAction.delete_account: "/delete-account",
+    UserAction.recover_password: "/recover-password",
+}
+
+
 @router.get("/verify-action")
 def verify_action(
     request: Request,
@@ -250,7 +258,7 @@ def verify_action(
     action: UserAction,
 ) -> Response:
     if verified:
-        return RedirectResponse(f"/{action}")
+        return RedirectResponse(ACTION_REDIRECT_PATHS[action])
     return templates.TemplateResponse(
         request,
         "verify-action.html",
