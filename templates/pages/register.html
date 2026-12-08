@@ -100,15 +100,30 @@
                             </div>
                         {% endif %}
 
-                        <div class="row d-flex align-items-center justify-content-center">
+                        <div class="d-flex flex-wrap align-items-center justify-content-center gap-2">
                             {% for provider in providers_meta.enabled_providers %}
+                                {% if provider.is_custom %}
                                 <a data-mdb-ripple-init=""
-                                   class="btn btn-primary btn-floating mx-2"
+                                   class="btn btn-primary fid-custom-oauth-btn"
+                                   style="background-color: {{ provider.button_color }}; border-color: {{ provider.button_color }}; color: #ffffff;"
+                                   href="{{ provider.authorization_url }}" role="button"
+                                   aria-label="{{ provider.display_name }}" title="{{ provider.display_name }}">
+                                    {% if provider.icon_url %}
+                                    <img src="{{ provider.icon_url }}" alt="" class="fid-provider-icon-img" referrerpolicy="no-referrer">
+                                    {% else %}
+                                    <span class="fid-provider-monogram" aria-hidden="true">{{ provider.display_name[:1]|upper }}</span>
+                                    {% endif %}
+                                    <span>{{ provider.display_name }}</span>
+                                </a>
+                                {% else %}
+                                <a data-mdb-ripple-init=""
+                                   class="btn btn-primary btn-floating mx-1"
                                    style="background-color: {{ provider.color }}"
                                    href="{{ provider.authorization_url }}" role="button"
-                                   aria-label="{{ provider.title }}">
+                                   aria-label="{{ provider.title }}" title="{{ provider.title }}">
                                     <i class="fab {{ provider.icon }}"></i>
                                 </a>
+                                {% endif %}
                             {% endfor %}
                         </div>
                         <p class="auth-security"><i class="fas fa-shield-halved" aria-hidden="true"></i> {{ _("Secure sign-in with %(title)s", title=brand_title) }}</p>

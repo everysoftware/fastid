@@ -5,7 +5,8 @@ from fastapi import Depends
 from fastid.core.config import core_settings
 from fastid.core.urls import join_url_path
 from fastid.database.dependencies import UOWDep
-from fastid.integrations.dependencies import get_oauth_provider
+from fastid.database.schemas import Sorting
+from fastid.oauth.constants import BUILTIN_PROVIDER_SPECS, DEFAULT_CUSTOM_BUTTON_COLOR
 from fastid.oauth.schemas import UIProviderMeta, UIProviderMetaEntry
 
 UI_META = UIProviderMeta()
@@ -14,48 +15,50 @@ BASE_OAUTH_URL = join_url_path(core_settings.api_path, "oauth")
 BASE_AUTHORIZATION_URL = f"{BASE_OAUTH_URL}/login"
 BASE_REVOKE_URL = f"{BASE_OAUTH_URL}/revoke"
 
-UI_META.providers["google"] = UIProviderMetaEntry(
-    name="google",
-    title="Google",
-    icon="fa-google",
-    color="#F44336",
-    authorization_url=f"{BASE_AUTHORIZATION_URL}/google",
-    revoke_url=f"{BASE_REVOKE_URL}/google",
-    enabled=False,
-)
-UI_META.providers["telegram"] = UIProviderMetaEntry(
-    name="telegram",
-    title="Telegram",
-    icon="fa-telegram",
-    color="#03A9F4",
-    authorization_url=f"{BASE_AUTHORIZATION_URL}/telegram",
-    revoke_url=f"{BASE_REVOKE_URL}/telegram",
-    enabled=False,
-)
-UI_META.providers["yandex"] = UIProviderMetaEntry(
-    name="yandex",
-    title="Yandex",
-    icon="fa-yandex",
-    color="#EA4335",
-    authorization_url=f"{BASE_AUTHORIZATION_URL}/yandex",
-    revoke_url=f"{BASE_REVOKE_URL}/yandex",
-    enabled=False,
-)
-UI_META.providers["vk"] = UIProviderMetaEntry(
-    name="vk",
-    title="VK",
-    icon="fa-vk",
-    color="#0077FF",
-    authorization_url=f"{BASE_AUTHORIZATION_URL}/vk",
-    revoke_url=f"{BASE_REVOKE_URL}/vk",
-    enabled=False,
-)
+for _name in ("google", "telegram", "yandex", "vk"):
+    _spec = BUILTIN_PROVIDER_SPECS[_name]
+    UI_META.providers[_name] = UIProviderMetaEntry(
+        name=_name,
+        title=_spec["title"],
+        display_name=_spec["title"],
+        icon=_spec["icon"],
+        color=_spec["color"],
+        button_color=_spec["color"],
+        is_custom=False,
+        authorization_url=f"{BASE_AUTHORIZATION_URL}/{_name}",
+        revoke_url=f"{BASE_REVOKE_URL}/{_name}",
+        enabled=False,
+    )
 
 
 async def get_ui_meta(uow: UOWDep) -> UIProviderMeta:
     meta = UI_META.model_copy(deep=True)
+    providers = await uow.oauth_providers.list_all(sorting=Sorting(field="created_at", order="asc"))
+    by_name = {provider.name: provider for provider in providers}
+
     for name, entry in meta.providers.items():
-        entry.enabled = (await get_oauth_provider(uow, name)).enabled
+        if (db_provider := by_name.get(name)) is not None:
+            entry.enabled = db_provider.enabled
+
+    for provider in sorted(
+        (item for item in providers if item.is_custom and item.name not in meta.providers),
+        key=lambda item: (item.display_name or item.name).lower(),
+    ):
+        title = provider.display_name or provider.name.title()
+        color = provider.button_color or DEFAULT_CUSTOM_BUTTON_COLOR
+        meta.providers[provider.name] = UIProviderMetaEntry(
+            name=provider.name,
+            title=title,
+            display_name=title,
+            icon="",
+            icon_url=provider.icon_url,
+            color=color,
+            button_color=color,
+            is_custom=True,
+            authorization_url=f"{BASE_AUTHORIZATION_URL}/{provider.name}",
+            revoke_url=f"{BASE_REVOKE_URL}/{provider.name}",
+            enabled=provider.enabled,
+        )
     return meta
 
 

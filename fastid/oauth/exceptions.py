@@ -49,3 +49,27 @@ class OAuthCallbackError(ClientError):
     message = "OAuth authentication failed"
     error_code = "oauth_callback_error"
     status_code = status.HTTP_400_BAD_REQUEST
+
+
+class OAuthProviderValidationError(ClientError):
+    message = "Invalid OAuth provider configuration"
+    error_code = "oauth_provider_validation_error"
+    status_code = status.HTTP_400_BAD_REQUEST
+
+    def __init__(self, message: str | None = None) -> None:
+        super().__init__(message=message)
+
+    def __str__(self) -> str:
+        return self.message
+
+
+class OAuthProviderAlreadyExistsError(ClientError):
+    message = "OAuth provider with this slug already exists"
+    error_code = "oauth_provider_already_exists"
+    status_code = status.HTTP_409_CONFLICT
+
+    def __init__(self, message: str | None = None) -> None:
+        super().__init__(message=message)
+
+    def __str__(self) -> str:
+        return self.message

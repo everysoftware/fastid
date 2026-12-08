@@ -13,10 +13,10 @@ from starlette.responses import Response
 from fastid.admin.auth import admin_auth
 from fastid.admin.views.app_tools import AppToolsView
 from fastid.admin.views.entities import NotificationAdmin, OAuthAccountAdmin, UserAdmin
+from fastid.admin.views.oauth_providers import OAuthProvidersView
 from fastid.admin.views.settings import (
     AppAdmin,
     EmailTemplateAdmin,
-    OAuthProviderAdmin,
     TelegramTemplateAdmin,
     WebhookAdmin,
     WebhookEventAdmin,
@@ -139,7 +139,7 @@ class AdminAppFactory(AppFactory):
         admin.add_base_view(SystemSettingsView)
         admin.add_view(AppAdmin)
         admin.add_base_view(AppToolsView)
-        admin.add_view(OAuthProviderAdmin)
+        admin.add_base_view(OAuthProvidersView)
         admin.add_view(WebhookAdmin)
         admin.add_view(WebhookEventAdmin)
         admin.add_view(EmailTemplateAdmin)

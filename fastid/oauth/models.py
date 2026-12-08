@@ -7,8 +7,9 @@ from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from fastid.database.base import VersionedEntity
+from fastid.oauth.constants import OAUTH_PROVIDER_NAMES
 
-OAUTH_PROVIDER_NAMES = ("google", "telegram", "yandex", "vk")
+__all__ = ["OAUTH_PROVIDER_NAMES", "OAuthAccount", "OAuthProvider"]
 
 if TYPE_CHECKING:
     from fastid.auth.models import User
@@ -53,3 +54,14 @@ class OAuthProvider(VersionedEntity):
     enabled: Mapped[bool] = mapped_column(default=False)
     client_id: Mapped[str] = mapped_column(default="")
     client_secret: Mapped[str] = mapped_column(default="")
+    display_name: Mapped[str | None] = mapped_column(default=None)
+    is_custom: Mapped[bool] = mapped_column(default=False)
+    issuer_url: Mapped[str | None] = mapped_column(default=None)
+    authorization_url: Mapped[str | None] = mapped_column(default=None)
+    token_url: Mapped[str | None] = mapped_column(default=None)
+    userinfo_url: Mapped[str | None] = mapped_column(default=None)
+    jwks_uri: Mapped[str | None] = mapped_column(default=None)
+    scopes: Mapped[str | None] = mapped_column(default=None)
+    use_pkce: Mapped[bool] = mapped_column(default=True)
+    icon_url: Mapped[str | None] = mapped_column(default=None)
+    button_color: Mapped[str | None] = mapped_column(default=None)
