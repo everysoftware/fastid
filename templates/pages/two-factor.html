@@ -2,7 +2,7 @@
 {% from "ui-icons.html" import icon %}
 {% block title %}{{ _("Two-factor authentication") }} | {{ app_title }}{% endblock %}
 {% block scripts %}
-    <script type="module" src="/static/js/two-factor.js"></script>
+    <script type="module" src="/static/js/two-factor.js?v={{ asset_v }}"></script>
 {% endblock %}
 {% block main %}
 <main class="account-shell account-layout">

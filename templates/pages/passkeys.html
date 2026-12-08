@@ -2,7 +2,7 @@
 {% from "ui-icons.html" import icon %}
 {% block title %}{{ _("Passkeys") }} | {{ app_title }}{% endblock %}
 {% block scripts %}
-    <script type="module" src="/static/js/passkeys.js"></script>
+    <script type="module" src="/static/js/passkeys.js?v={{ asset_v }}"></script>
 {% endblock %}
 {% block main %}
 <main class="account-shell account-layout">
@@ -29,9 +29,9 @@
 
         <section class="card account-panel">
             <h2 class="settings-section-heading">{{ _("Add a passkey") }}</h2>
-            <p class="text-muted">{{ _("Give this passkey a name so you can recognize the device or security key later.") }}</p>
+            <p class="text-muted">{{ _("Optional: give this passkey a custom name, or leave it blank to detect it automatically (Apple Passwords, Microsoft Edge, 1Password, etc.).") }}</p>
             <form id="addPasskeyForm" class="totp-inline-form">
-                <input type="text" id="passkeyNameInput" class="form-control" maxlength="100" placeholder="{{ _('e.g. MacBook Touch ID, iPhone, YubiKey') }}"/>
+                <input type="text" id="passkeyNameInput" class="form-control" maxlength="100" placeholder="{{ _('Auto-detected if left blank') }}"/>
                 <button type="submit" id="addPasskeyBtn" class="btn btn-primary">{{ icon("key", 16) }} {{ _("Add a passkey") }}</button>
             </form>
         </section>
@@ -45,7 +45,7 @@
                         <div class="passkey-item-title-row">
                             <strong class="passkey-item-name">{{ pk.name }}</strong>
                             {% if pk.backup_state %}
-                                <span class="totp-status-badge is-enabled">{{ _("Synced") }}</span>
+                                <span class="totp-status-badge is-enabled">{{ _("Synced passkey") }}</span>
                             {% endif %}
                         </div>
                         <div class="passkey-item-meta text-muted small">

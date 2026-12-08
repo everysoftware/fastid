@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (pk.backup_state) {
                 const syncedBadge = document.createElement('span');
                 syncedBadge.className = 'totp-status-badge is-enabled';
-                syncedBadge.textContent = t('Synced');
+                syncedBadge.textContent = t('Synced passkey');
                 titleRow.appendChild(syncedBadge);
             }
 

@@ -1,7 +1,7 @@
 from typing import Annotated, Any
 from uuid import UUID
 
-from fastapi import APIRouter, BackgroundTasks, Body, Depends, Form, status
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, Form, Request, status
 from starlette.responses import JSONResponse, Response
 
 from fastid.auth.dependencies import AuthDep, UserDep, UserInfoDep, auth_bus, cookie_transport, vt_transport
@@ -246,12 +246,13 @@ async def passkey_register_options(
 
 @router.post("/mfa/passkeys/register/verify", response_model=PasskeyDTO, status_code=status.HTTP_201_CREATED)
 async def passkey_register_verify(
+    request: Request,
     dto: PasskeyRegisterVerifyRequest,
     user: UserDep,
     passkeys: PasskeyDep,
     server_url: ServerURLDep,
 ) -> PasskeyDTO:
-    return await passkeys.verify_registration(user, dto, server_url)
+    return await passkeys.verify_registration(user, dto, server_url, user_agent=request.headers.get("user-agent"))
 
 
 @router.patch("/mfa/passkeys/{passkey_id}", response_model=PasskeyDTO, status_code=status.HTTP_200_OK)

@@ -43,6 +43,7 @@ from fastid.cache.exceptions import KeyNotFoundError
 from fastid.core.config import branding_settings
 from fastid.database.dependencies import UOWRawDep  # noqa: TCH001
 from fastid.database.uow import SQLAlchemyUOW
+from fastid.security.passkey_aaguid import resolve_passkey_name
 
 WEBAUTHN_CHALLENGE_TTL_SECONDS = 300
 
@@ -209,6 +210,7 @@ class PasskeyUseCases:
         user: User,
         dto: PasskeyRegisterVerifyRequest,
         server_url: str,
+        user_agent: str | None = None,
     ) -> PasskeyDTO:
         data = await self._consume_challenge(f"webauthn:reg:{dto.challenge_id}")
         if data.get("user_id") != str(user.id):
@@ -227,7 +229,7 @@ class PasskeyUseCases:
             raise PasskeyVerificationError from exc
 
         credential_id_b64 = bytes_to_base64url(verification.credential_id)
-        clean_name = dto.name.strip() or "Passkey"
+        clean_name = dto.name.strip() or resolve_passkey_name(verification.aaguid, user_agent)
         transports = _extract_transports_from_credential(dto.credential)
 
         async with self.uow:

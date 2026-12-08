@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="{{ url_for('admin:statics', path='css/flatpickr.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('admin:statics', path='css/main.css') }}">
   <link rel="stylesheet" href="/static/fonts/inter.css">
-  <link rel="stylesheet" href="/static/css/admin.css?v=6">
+  <link rel="stylesheet" href="/static/css/admin.css?v={{ asset_v }}">
   {% if admin.favicon_url %}
   <link rel="icon" href="{{ admin.favicon_url }}">
   {% endif %}
