@@ -1,0 +1,16 @@
+fastid/frontend/router.py
+  h_529fe6ff27bd38 246-253,261
+tests/api/test_passkeys.py
+  h_529fe6ff27bd38 100-102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "311a651112d550cbbf8215291f7268999f973d05",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
