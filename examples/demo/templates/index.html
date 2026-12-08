@@ -8,7 +8,7 @@
     <title>{{ t('Playground · FastID integration demo') }}</title>
     <link rel="icon" type="image/svg+xml" href="/static/playground.svg?v=2">
     <link rel="stylesheet" href="/static/fonts/inter.css">
-    <link rel="stylesheet" href="/static/demo.css?v=12">
+    <link rel="stylesheet" href="/static/demo.css?v=13">
 </head>
 <body>
 <header class="topbar">
@@ -35,21 +35,9 @@
                 <a href="/?view={{ view }}&amp;lang=ru" lang="ru" hreflang="ru" {% if language == 'ru' %}aria-current="true"{% endif %}>RU</a>
             </nav>
             {% if session.tokens %}
-            <a class="btn btn-subtle btn-pill topbar-fastid" href="{{ settings.provider_url }}" target="_blank" rel="noreferrer">
-                <span>FastID</span>
-                {{ icon('external', 13) }}
-            </a>
             <a class="topbar-avatar" href="/?view=account" title="{{ display_name }}">
                 <span>{{ avatar_letter }}</span>
                 <i class="avatar-status" aria-hidden="true"></i>
-            </a>
-            {% else %}
-            <a class="btn btn-accent btn-pill" href="/?view=connect">
-                {{ icon('plug', 14) }}
-                <span>{{ t('Sign in with FastID') }}</span>
-            </a>
-            <a class="topbar-icon-link" href="{{ settings.provider_url }}" target="_blank" rel="noreferrer" title="{{ t('Open FastID') }}">
-                <img src="/static/fastid.png" alt="FastID">
             </a>
             {% endif %}
         </div>
@@ -60,11 +48,11 @@
     <section class="page-header">
         <div class="page-title-group">
             <h1>
-                {% if view == 'connect' %}{{ t('Configure') }} <em>{{ t('access') }}</em>
-                {% elif view == 'account' %}{{ t('Your') }} <em>{{ t('account') }}</em>
-                {% elif view == 'tokens' %}{{ t('Inspect') }} <em>{{ t('tokens') }}</em>
-                {% elif view == 'flow' %}{{ t('How') }} <em>{{ t('sign-in works') }}</em>
-                {% else %}{{ t('Session') }} <em>{{ t('diagnostics') }}</em>{% endif %}
+                {% if view == 'connect' %}{{ t('Configure') }} <span>{{ t('access') }}</span>
+                {% elif view == 'account' %}{{ t('Your') }} <span>{{ t('account') }}</span>
+                {% elif view == 'tokens' %}{{ t('Inspect') }} <span>{{ t('tokens') }}</span>
+                {% elif view == 'flow' %}{{ t('How') }} <span>{{ t('sign-in works') }}</span>
+                {% else %}{{ t('Session') }} <span>{{ t('diagnostics') }}</span>{% endif %}
             </h1>
             <span class="context-badge {{ 'is-connected' if session.tokens else '' }}">
                 <span class="status-dot" aria-hidden="true"></span>
@@ -77,6 +65,7 @@
         </div>
 
         <div class="page-actions">
+            <a class="provider-link" href="{{ settings.provider_url }}" target="_blank" rel="noreferrer">{{ t("Open FastID") }} {{ icon("external", 13) }}</a>
             {% if session.tokens %}
             <form method="post" action="/userinfo">
                 <input type="hidden" name="csrf_token" value="{{ session.csrf }}">
@@ -92,11 +81,6 @@
                     <span>{{ t('Sign out') }}</span>
                 </button>
             </form>
-            {% else %}
-            <a class="btn btn-subtle btn-pill" href="{{ settings.provider_url }}" target="_blank" rel="noreferrer">
-                <span>{{ t('Open FastID') }}</span>
-                {{ icon('external', 13) }}
-            </a>
             {% endif %}
         </div>
     </section>
@@ -130,153 +114,14 @@
     {% endif %}
 
     <div class="workspace">
-        <aside class="sidebar-card" aria-label="{{ t('Connection details') }}">
-            <div class="identity-hero {{ 'is-connected' if session.tokens else '' }}">
-                <div class="hero-top">
-                    <span class="hero-chip">
-                        <img src="/static/fastid.png" alt="">
-                        <span>FastID OIDC</span>
-                    </span>
-                    <span class="hero-badge {{ 'is-verified' if session.claims else '' }}">
-                        {{ icon('shield', 12) }}
-                        <span>{% if session.claims %}RS256{% elif session.tokens %}OAuth 2.0{% else %}PKCE S256{% endif %}</span>
-                    </span>
-                </div>
-
-                {% if session.tokens %}
-                <div class="hero-profile">
-                    <div class="identity-avatar">{{ avatar_letter }}</div>
-                    <div class="hero-profile-row">
-                        <div class="hero-profile-text">
-                            <h2>{{ display_name }}</h2>
-                            <p>{{ session.userinfo.email or t('Email not shared') }}</p>
-                        </div>
-                        <div class="hero-score" title="{{ t('Number of granted permissions') }}">
-                            <strong>{{ granted|length }}</strong>
-                            <span>{{ permission_label }}</span>
-                        </div>
-                    </div>
-                </div>
-                {% else %}
-                <div class="hero-pair">
-                    <div class="pair-app">
-                        <img src="/static/playground.svg?v=2" alt="">
-                        <span>Playground</span>
-                    </div>
-                    <span class="pair-bridge" aria-hidden="true"></span>
-                    <div class="pair-app">
-                        <img src="/static/fastid.png" alt="">
-                        <span>FastID</span>
-                    </div>
-                </div>
-                <div class="hero-profile-row">
-                    <div class="hero-profile-text">
-                        <h2>{{ t('Sign in with FastID') }}</h2>
-                        <p>{{ t('OAuth 2.0 and OpenID Connect') }}</p>
-                    </div>
-                    <div class="hero-score">
-                        <strong>OIDC</strong>
-                        <span>{{ t('ready') }}</span>
-                    </div>
-                </div>
-                {% endif %}
-            </div>
-
-            <div class="sidebar-body">
-                <div class="session-box {{ 'is-connected' if session.tokens else '' }}">
-                    <div class="session-box-head">
-                        <span class="session-label">{{ t('ACTIVE SESSION') if session.tokens else t('SIGN-IN PROTOCOL') }}</span>
-                        <span class="session-sub">{{ t('Refresh enabled') if session.tokens.refresh_token else (t('No refresh') if session.tokens else 'PKCE + State') }}</span>
-                    </div>
-                    <div class="session-value">{{ remaining_label if session.tokens else 'Authorization Code' }}</div>
-                    <div class="session-meta">
-                        {% if session.tokens %}
-                        <span>{{ t('until token expiry') }}</span>
-                        <b>·</b>
-                        <span>{{ session.events|length }} {{ t('events') }}</span>
-                        {% else %}
-                        <span>S256</span>
-                        <b>·</b>
-                        <span>JWKS</span>
-                        <b>·</b>
-                        <span>{{ t('server only') }}</span>
-                        {% endif %}
-                    </div>
-                </div>
-
-                <dl class="meta-list">
-                    {% if session.tokens %}
-                    <div class="meta-row">
-                        <dt>Subject ID</dt>
-                        <dd><code class="sub-code">{{ session.userinfo.sub or session.userinfo.id }}</code></dd>
-                    </div>
-                    <div class="meta-row meta-row-stack">
-                        <dt>{{ t('Granted permissions') }}</dt>
-                        <dd>
-                            <div class="scope-pills">
-                                {% for scope in granted %}
-                                <span class="scope-pill is-granted">{{ scope }}</span>
-                                {% else %}
-                                <span class="muted-inline">{{ t('No additional permissions') }}</span>
-                                {% endfor %}
-                            </div>
-                        </dd>
-                    </div>
-                    {% else %}
-                    <div class="meta-row">
-                        <dt>{{ t('Provider') }}</dt>
-                        <dd><code>{{ provider_host }}</code></dd>
-                    </div>
-                    <div class="meta-row">
-                        <dt>Callback</dt>
-                        <dd><code>/callback</code></dd>
-                    </div>
-                    {% endif %}
-                    <div class="meta-row">
-                        <dt>{{ t('Storage') }}</dt>
-                        <dd>{{ t('Server memory') }}</dd>
-                    </div>
-                </dl>
-
-                <div class="sidebar-footer">
-                    {% if session.tokens %}
-                    <a class="btn btn-subtle btn-block" href="/?view=connect">
-                        {{ icon('sliders', 15) }}
-                        <span>{{ t('Change permissions') }}</span>
-                    </a>
-                    {% elif view != 'connect' %}
-                    <a class="btn btn-accent btn-block" href="/?view=connect">
-                        {{ icon('plug', 15) }}
-                        <span>{{ t('Go to sign-in') }}</span>
-                    </a>
-                    {% else %}
-                    <p class="sidebar-hint">{{ icon('lock', 14) }}<span>{{ t('Your password stays with FastID') }}</span></p>
-                    {% endif %}
-                </div>
-            </div>
-        </aside>
-
         <div class="workspace-main">
             {% if view == 'connect' %}
-            <div class="sub-toolbar">
-                <div class="sub-pills">
-                    <span class="sub-pill is-active">{{ icon('sliders', 13) }} {{ t('1. Choose permissions') }}</span>
-                    <span class="sub-pill">{{ icon('shield', 13) }} {{ t('2. FastID consent') }}</span>
-                    <span class="sub-pill">{{ icon('key', 13) }} {{ t('3. Tokens') }}</span>
-                </div>
-                {% if session.tokens %}
-                <a class="btn btn-subtle btn-sm btn-pill" href="/?view=account">{{ t('Go to account') }} {{ icon('arrow-right', 13) }}</a>
-                {% endif %}
-            </div>
-
             <section class="panel" id="permissions">
                 <div class="panel-head">
                     <div>
-                        <span class="kicker">{{ t('REQUEST PERMISSIONS') }}</span>
                         <h2>{{ t('Choose new permissions') if session.tokens else t('What to request from FastID') }}</h2>
                         <p class="panel-desc">{{ t('Select the scopes you need. The user makes the final decision on the FastID consent screen.') }}</p>
                     </div>
-                    <span class="count-pill">1 + {{ permissions|length }}</span>
                 </div>
 
                 <form method="post" action="/login" class="permission-form">
@@ -300,12 +145,12 @@
                             <span class="perm-icon">{{ icon(ico, 17) }}</span>
                             <div class="perm-text">
                                 <div class="perm-title">
-                                    <strong>{{ t(title) }}</strong>
+                                    <strong id="scope-title-{{ scope }}">{{ t(title) }}</strong>
                                     <code>{{ scope }}</code>
                                 </div>
-                                <small>{{ t(description) }}</small>
+                                <small id="scope-description-{{ scope }}">{{ t(description) }}</small>
                             </div>
-                            <input class="perm-toggle" id="scope-{{ scope }}" type="checkbox" name="scopes" value="{{ scope }}" {% if scope in session.requested %}checked{% endif %}>
+                            <input class="perm-toggle" id="scope-{{ scope }}" type="checkbox" aria-labelledby="scope-title-{{ scope }}" aria-describedby="scope-description-{{ scope }}" name="scopes" value="{{ scope }}" {% if scope in session.requested %}checked{% endif %}>
                         </label>
                         {% endfor %}
                     </div>
@@ -346,7 +191,7 @@
             <div class="detail-grid">
                 <section class="panel compact-panel">
                     <div class="panel-head-sm">
-                        <span class="kicker">{{ t('PERMISSIONS') }}</span>
+                        <h2 class="section-title">{{ t('Permissions') }}</h2>
                         <span class="tag-pill is-accent">{{ granted|length }} {{ t('of') }} {{ session.requested|length or granted|length }}</span>
                     </div>
                     <div class="scope-compare">
@@ -375,7 +220,7 @@
 
                 <section class="panel compact-panel">
                     <div class="panel-head-sm">
-                        <span class="kicker">{{ t('SIGN-IN VERIFICATION') }}</span>
+                        <h2 class="section-title">{{ t('Sign-in verification') }}</h2>
                         <span class="tag-pill is-accent">{{ icon('shield', 12) }} {{ t('Passed') }}</span>
                     </div>
                     <ul class="check-list">
@@ -389,7 +234,6 @@
             <section class="panel" data-pane="userinfo">
                 <div class="panel-head">
                     <div>
-                        <span class="kicker">{{ t('API RESPONSE · USERINFO') }}</span>
                         <h2>{{ t('User information') }}</h2>
                     </div>
                     <span class="endpoint-pill">GET /api/v1/userinfo</span>
@@ -522,7 +366,7 @@
 
             <section class="panel">
                 <div class="panel-head-sm">
-                    <span class="kicker">{{ t('CONNECTION SETTINGS') }}</span>
+                    <h2 class="section-title">{{ t('Connection settings') }}</h2>
                     <span class="tag-pill {{ 'is-accent' if settings.configured else '' }}">{{ t('Configured') if settings.configured else t('Not configured') }}</span>
                 </div>
                 <dl class="diag-grid">
@@ -547,7 +391,7 @@
 
             <section class="timeline-block">
                 <div class="block-label-row">
-                    <span class="kicker">{{ t('SESSION ACTIVITY') }}</span>
+                    <h2 class="section-title">{{ t('Session activity') }}</h2>
                     <span class="muted-inline">{{ session.events|length }} {{ t('entries') }}</span>
                 </div>
                 <ol class="timeline">
@@ -594,7 +438,7 @@
 
             {% elif view == 'flow' %}
             <div class="sub-toolbar">
-                <div class="sub-pills">
+                <div class="sub-pills flow-steps">
                     <span class="sub-pill is-active">{{ icon('sliders', 13) }} {{ t('1. Choose permissions') }}</span>
                     <span class="sub-pill">{{ icon('shield', 13) }} {{ t('2. FastID consent') }}</span>
                     <span class="sub-pill">{{ icon('key', 13) }} {{ t('3. Tokens') }}</span>
@@ -604,7 +448,7 @@
 
             <section class="timeline-block">
                 <div class="block-label-row">
-                    <span class="kicker">{{ t('AUTHORIZATION FLOW') }}</span>
+                    <h2 class="section-title">{{ t('Authorization flow') }}</h2>
                     <span class="muted-inline">{{ t('3 steps · Authorization Code + PKCE S256') }}</span>
                 </div>
                 <ol class="timeline">
@@ -636,6 +480,114 @@
             </section>
             {% endif %}
         </div>
+        <aside class="sidebar-card" aria-label="{{ t('Connection details') }}">
+            <div class="identity-hero {{ 'is-connected' if session.tokens else '' }}">
+                <div class="hero-top">
+                    <span class="hero-chip">
+                        <img src="/static/fastid.png" alt="">
+                        <span>FastID OIDC</span>
+                    </span>
+                    <span class="hero-badge {{ 'is-verified' if session.claims else '' }}">
+                        {{ icon('shield', 12) }}
+                        <span>{% if session.claims %}RS256{% elif session.tokens %}OAuth 2.0{% else %}PKCE S256{% endif %}</span>
+                    </span>
+                </div>
+
+                {% if session.tokens %}
+                <div class="hero-profile">
+                    <div class="identity-avatar">{{ avatar_letter }}</div>
+                    <div class="hero-profile-row">
+                        <div class="hero-profile-text">
+                            <h2>{{ display_name }}</h2>
+                            <p>{{ session.userinfo.email or t('Email not shared') }}</p>
+                        </div>
+                        <div class="hero-score" title="{{ t('Number of granted permissions') }}">
+                            <strong>{{ granted|length }}</strong>
+                            <span>{{ permission_label }}</span>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="hero-profile-text">
+                    <h2>{{ t('Connection details') }}</h2>
+                    <p>{{ t('OAuth 2.0 and OpenID Connect') }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="sidebar-body">
+                <div class="session-box {{ 'is-connected' if session.tokens else '' }}">
+                    <div class="session-box-head">
+                        <span class="session-label">{{ t('Active session') if session.tokens else t('Sign-in protocol') }}</span>
+                        <span class="session-sub">{{ t('Refresh enabled') if session.tokens.refresh_token else (t('No refresh') if session.tokens else 'PKCE + State') }}</span>
+                    </div>
+                    <div class="session-value">{{ remaining_label if session.tokens else 'Authorization Code' }}</div>
+                    <div class="session-meta">
+                        {% if session.tokens %}
+                        <span>{{ t('until token expiry') }}</span>
+                        <b>·</b>
+                        <span>{{ session.events|length }} {{ t('events') }}</span>
+                        {% else %}
+                        <span>S256</span>
+                        <b>·</b>
+                        <span>JWKS</span>
+                        <b>·</b>
+                        <span>{{ t('server only') }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <dl class="meta-list">
+                    {% if session.tokens %}
+                    <div class="meta-row">
+                        <dt>Subject ID</dt>
+                        <dd><code class="sub-code">{{ session.userinfo.sub or session.userinfo.id }}</code></dd>
+                    </div>
+                    <div class="meta-row meta-row-stack">
+                        <dt>{{ t('Granted permissions') }}</dt>
+                        <dd>
+                            <div class="scope-pills">
+                                {% for scope in granted %}
+                                <span class="scope-pill is-granted">{{ scope }}</span>
+                                {% else %}
+                                <span class="muted-inline">{{ t('No additional permissions') }}</span>
+                                {% endfor %}
+                            </div>
+                        </dd>
+                    </div>
+                    {% else %}
+                    <div class="meta-row">
+                        <dt>{{ t('Provider') }}</dt>
+                        <dd><code>{{ provider_host }}</code></dd>
+                    </div>
+                    <div class="meta-row">
+                        <dt>Callback</dt>
+                        <dd><code>/callback</code></dd>
+                    </div>
+                    {% endif %}
+                    <div class="meta-row">
+                        <dt>{{ t('Storage') }}</dt>
+                        <dd>{{ t('Server memory') }}</dd>
+                    </div>
+                </dl>
+
+                <div class="sidebar-footer">
+                    {% if session.tokens %}
+                    <a class="btn btn-subtle btn-block" href="/?view=connect">
+                        {{ icon('sliders', 15) }}
+                        <span>{{ t('Change permissions') }}</span>
+                    </a>
+                    {% elif view != 'connect' %}
+                    <a class="btn btn-accent btn-block" href="/?view=connect">
+                        {{ icon('plug', 15) }}
+                        <span>{{ t('Go to sign-in') }}</span>
+                    </a>
+                    {% else %}
+                    <p class="sidebar-hint">{{ icon('lock', 14) }}<span>{{ t('Your password stays with FastID') }}</span></p>
+                    {% endif %}
+                </div>
+            </div>
+        </aside>
     </div>
 
     <footer class="footer">

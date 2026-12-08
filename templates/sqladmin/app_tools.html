@@ -15,7 +15,6 @@
 {% macro credentials(app) %}
 <section class="card fid-panel fid-panel-accent">
   <div class="card-body">
-    <span class="fid-kicker">{{ _("APPLICATION CREDENTIALS") }}</span>
     <h4 class="mt-2">{{ app.name }}</h4>
     <label class="form-label">{{ _("Client ID") }}</label>
     <pre id="app-client-id" class="fid-code-block">{{ app.client_id }}</pre>
@@ -54,10 +53,9 @@
     <section class="card fid-panel">
       <div class="card-header fid-card-header">
         <div>
-          <span class="fid-kicker">{{ _("APPLICATION MANAGEMENT") }}</span>
           <h3 class="card-title mb-0">{{ _('Register App') if tab == 'register' else (_('Generate App Token') if tab == 'token' else _('Rotate Client Secret')) }}</h3>
         </div>
-        <span class="fid-badge is-green">{{ 'Client Credentials' if tab == 'token' else 'OAuth 2.0' }}</span>
+        <span class="fid-badge">{{ 'Client Credentials' if tab == 'token' else 'OAuth 2.0' }}</span>
       </div>
       <div class="card-body">
         <form method="POST" action="{{ url_for('admin:view-app_tools') }}?tab={{ tab }}" autocomplete="off">
@@ -144,9 +142,8 @@
       {% elif generated_token %}
       <section class="card fid-panel fid-panel-accent">
         <div class="card-body">
-          <span class="fid-kicker">{{ _("GENERATED APP TOKEN") }}</span>
           <h4 class="mt-2">{{ generated_token.app.name }}</h4>
-          <div class="mb-3"><span class="fid-badge is-green">{{ generated_token.algorithm }}</span> <span class="fid-badge">{{ generated_token.ttl_seconds }}s</span></div>
+          <div class="mb-3"><span class="fid-badge">{{ generated_token.algorithm }}</span> <span class="fid-badge">{{ generated_token.ttl_seconds }}s</span></div>
           <label class="form-label">{{ _("Access Token") }}</label>
           <pre id="generated-token-value" class="fid-code-block fid-token-raw">{{ generated_token.token }}</pre>
           <div class="fid-inline-actions mt-2 mb-3">
@@ -161,7 +158,6 @@
       {% else %}
       <section class="card fid-panel">
         <div class="card-body">
-          <span class="fid-kicker">{{ _("HOW IT WORKS") }}</span>
           <h4 class="mt-2">{{ _("OAuth application credentials") }}</h4>
           {% if tab == 'register' %}
           <p class="text-muted mb-0">{{ _("FastID generates the client ID and secret on the server. Branding appears on the OAuth consent screen.") }}</p>

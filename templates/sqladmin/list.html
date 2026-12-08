@@ -1,10 +1,10 @@
 {% extends "sqladmin/layout.html" %}
 {% block content %}
-<div class="container-fluid">
+<div class="container-fluid fid-list-container">
   <div class="row">
     <div class="col-12">
-      <div class="d-flex">
-        <div class="flex-grow-1 me-2">
+      <div class="fid-list-layout">
+        <div class="fid-list-main">
           <div class="card">
             <div class="card-header">
               <h3 class="card-title">{{ _(model_view.name_plural) }}</h3>
@@ -43,7 +43,7 @@
               </div>
             </div>
             <div class="card-body border-bottom py-3">
-              <div class="d-flex justify-content-between">
+              <div class="fid-list-toolbar">
                 <div class="dropdown col-4">
                   <button {% if not model_view.can_delete and not model_view._custom_actions_in_list %} disabled {% endif %}
                     class="btn btn-light dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown"
@@ -74,13 +74,13 @@
                   {% endif %}
                 </div>
                 {% if model_view.column_searchable_list %}
-                <div class="col-md-4 text-muted">
+                <div class="fid-list-search text-muted">
                   <div class="input-group">
                     <input id="search-input" type="text" class="form-control"
                       placeholder="{{ _('Search: %(fields)s', fields=model_view.search_placeholder()) }}"
                       value="{{ request.query_params.get('search', '') }}">
                     <button id="search-button" class="btn" type="button">{{ _("Search") }}</button>
-                    <button id="search-reset" class="btn" type="button" {% if not request.query_params.get('search')
+                    <button id="search-reset" aria-label="{{ _('[Clear]') }}" class="btn" type="button" {% if not request.query_params.get('search')
                       %}disabled{% endif %}><i class="fa-solid fa-times"></i></button>
                   </div>
                 </div>
@@ -214,7 +214,7 @@
           </div>
         </div>
         {% if model_view.get_filters() %}
-        <div class="col-md-3" style="width: 300px; flex-shrink: 0;">
+        <div class="fid-list-filters">
           <div id="filter-sidebar" class="card">
             <div class="card-header">
               <h3 class="card-title">{{ _("Filters") }}</h3>

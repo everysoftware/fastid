@@ -30,26 +30,26 @@
             <div class="row d-flex align-items-center justify-content-center h-100">
                 <div class="auth-column">
                     <form id="loginForm" class="auth-panel">
-                        <div class="auth-emblem"><img src="{{ app.logo_url if app and app.logo_url else favicon_url }}" alt="" referrerpolicy="no-referrer"><span>{{ _("YOUR %(title)s ACCOUNT", title=app_title|upper) }}</span></div>
+                        <div class="auth-emblem"><img src="{{ app.logo_url if app and app.logo_url else favicon_url }}" alt="" referrerpolicy="no-referrer"></div>
                         {% if app %}
-                            <h4 class="text-center mb-4">{{ _("Sign in to %(name)s", name=app.name) }}</h4>
+                            <h1 class="text-center mb-4">{{ _("Sign in to %(name)s", name=app.name) }}</h1>
                             <p class="text-center mb-4">{{ _("Sign in to review the permissions requested by %(name)s. You can choose what to share on the next screen.", name=app.name) }}</p>
                         {% else %}
-                            <h4 class="text-center mb-4">{{ _("Sign in") }}</h4>
+                            <h1 class="text-center mb-4">{{ _("Sign in") }}</h1>
                         {% endif %}
 
                         <div data-mdb-input-init class="form-outline mb-4">
+                            <label class="form-label" for="email">{{ _("Email") }}</label>
                             <input type="email" id="email" class="form-control form-control-lg" placeholder="{{ _('Email') }}"
                                    required/>
                         </div>
                         <div data-mdb-input-init class="form-outline mb-4">
+                            <label class="form-label" for="password">{{ _("Password") }}</label>
                             <input type="password" id="password" class="form-control form-control-lg"
                                    placeholder="{{ _('Password') }}"
                                    required/>
                         </div>
 
-                        <label for="email" hidden></label>
-                        <label for="password" hidden></label>
 
                         <button id="loginBtn" type="submit" data-mdb-ripple-init
                                 class="btn btn-primary btn-lg btn-block mb-4">{{ _("Login") }}

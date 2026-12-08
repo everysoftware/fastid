@@ -50,10 +50,9 @@
     <section class="card fid-panel">
       <div class="card-header fid-card-header">
         <div>
-          <span class="fid-kicker">{{ _("ACCOUNT PROVISIONING") }}</span>
           <h3 class="card-title mb-0">{{ _("Register New User") }}</h3>
         </div>
-        <span class="fid-badge is-green">{{ _("Argon2 / Passlib") }}</span>
+        <span class="fid-badge">{{ _("Argon2 / Passlib") }}</span>
       </div>
       <div class="card-body">
         <form method="POST" action="{{ url_for('admin:view-user_tools') }}?tab=register" autocomplete="off">
@@ -145,7 +144,6 @@
       {% if created_user %}
       <section class="card fid-panel fid-panel-accent">
         <div class="card-body">
-          <span class="fid-kicker">{{ _("NEWLY REGISTERED") }}</span>
           <div class="fid-user-spotlight mt-2">
             <span class="fid-avatar fid-avatar-lg">{{ (created_user.first_name or 'U')[:1]|upper }}</span>
             <div>
@@ -171,7 +169,6 @@
 
       <section class="card fid-panel">
         <div class="card-body">
-          <span class="fid-kicker">{{ _("PASSWORD SECURITY") }}</span>
           <h4 class="mt-1 mb-2">{{ _("Automatic hashing") }}</h4>
           <p class="text-muted mb-2">{{ _("Passwords entered here (and in the standard User create/edit form) are hashed server-side using FastID's configured Argon2/bcrypt policy.") }}</p>
           <p class="text-muted mb-0">{{ _("Email uniqueness is enforced automatically before saving.") }}</p>
@@ -185,7 +182,6 @@
     <section class="card fid-panel">
       <div class="card-header fid-card-header">
         <div>
-          <span class="fid-kicker">{{ _("JWT ISSUER") }}</span>
           <h3 class="card-title mb-0">{{ _("Generate User Token") }}</h3>
         </div>
         <span class="fid-badge">{{ _("Signed JWT") }}</span>
@@ -270,7 +266,6 @@
       <section class="card fid-panel fid-panel-accent" id="generated-token-panel">
         <div class="card-header fid-card-header">
           <div>
-            <span class="fid-kicker">ISSUED JWT · {{ generated_token.algorithm }}</span>
             <h3 class="card-title mb-0">{{ generated_token.token_type|replace('_', ' ')|title }}</h3>
           </div>
           <span class="fid-badge is-green">{{ _("Expires %(at)s", at=generated_token.expires_at) }}</span>
@@ -301,7 +296,6 @@
       {% else %}
       <section class="card fid-panel">
         <div class="card-body">
-          <span class="fid-kicker">{{ _("HOW IT WORKS") }}</span>
           <h4 class="mt-1 mb-2">{{ _("Real FastID Signatures") }}</h4>
           <p class="text-muted mb-2">{{ _("Tokens are signed with FastID's live keys and issuer URL, so they work immediately against") }} <code>{{ _("/api/v1/userinfo") }}</code> {{ _("and other endpoints.") }}</p>
           <p class="text-muted mb-0">{{ _("Treat issued tokens as sensitive credentials - they are never logged or persisted in the database.") }}</p>
@@ -316,7 +310,6 @@
     <section class="card fid-panel">
       <div class="card-header fid-card-header">
         <div>
-          <span class="fid-kicker">{{ _("USER IMPERSONATION") }}</span>
           <h3 class="card-title mb-0">{{ _("Sign In As Another User") }}</h3>
         </div>
         <span class="fid-badge">{{ _("Cookie Session") }}</span>
@@ -364,7 +357,6 @@
       {% if browser_user %}
       <section class="card fid-panel fid-panel-accent">
         <div class="card-body">
-          <span class="fid-kicker">{{ _("CURRENT BROWSER SESSION") }}</span>
           <div class="fid-user-spotlight mt-2">
             <span class="fid-avatar fid-avatar-lg">{{ (browser_user.first_name or browser_user.email or 'U')[:1]|upper }}</span>
             <div>
@@ -390,7 +382,6 @@
       {% else %}
       <section class="card fid-panel">
         <div class="card-body">
-          <span class="fid-kicker">{{ _("BROWSER SESSION") }}</span>
           <h4 class="mt-1 mb-2">{{ _("No active FastID user cookie") }}</h4>
           <p class="text-muted mb-0">{{ _("Start impersonation on the left to inspect FastID's profile, settings, and OAuth consent screens exactly as that user sees them.") }}</p>
         </div>
@@ -400,7 +391,6 @@
       {% if selected_user %}
       <section class="card fid-panel">
         <div class="card-body">
-          <span class="fid-kicker">{{ _("SELECTED ACCOUNT") }}</span>
           <div class="fid-user-spotlight mt-2">
             <span class="fid-avatar">{{ (selected_user.first_name or selected_user.email or 'U')[:1]|upper }}</span>
             <div>
@@ -411,7 +401,7 @@
           <div class="mt-3 d-flex flex-wrap gap-2">
             <span class="fid-badge {{ 'is-green' if selected_user.is_active else 'is-red' }}">{{ _('Active') if selected_user.is_active else _('Inactive') }}</span>
             <span class="fid-badge {{ 'is-green' if selected_user.is_verified else '' }}">{{ _('Verified') if selected_user.is_verified else _('Unverified') }}</span>
-            {% if selected_user.is_superuser %}<span class="fid-badge is-green">{{ _("Superuser") }}</span>{% endif %}
+            {% if selected_user.is_superuser %}<span class="fid-badge">{{ _("Superuser") }}</span>{% endif %}
           </div>
         </div>
       </section>
