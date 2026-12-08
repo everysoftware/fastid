@@ -1,0 +1,28 @@
+fastid/admin/factory.py
+  h_529fe6ff27bd38 24,140
+fastid/admin/views/settings.py
+  h_529fe6ff27bd38 126-132,147,150-156
+fastid/admin/views/template_editor.py
+  h_529fe6ff27bd38 1-337
+fastid/locales/en.json
+  h_529fe6ff27bd38 1-41
+fastid/locales/ru.json
+  h_529fe6ff27bd38 13,36,69,121,128,135-136,168-169,197,199,201,218-219,229,234,239,241,299-301,328,338,340,378,388,391,401-406,420,459,464-465,488
+static/css/admin.css
+  h_529fe6ff27bd38 1392-1619
+templates/sqladmin/template_editor.html
+  h_529fe6ff27bd38 1-316
+tests/api/test_template_editor.py
+  h_529fe6ff27bd38 1-129
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "33fd42ff051ef49b3ea37038a38f11f32124ee1d",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
