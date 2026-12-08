@@ -11,14 +11,17 @@ from webauthn import (
     verify_authentication_response,
     verify_registration_response,
 )
+from webauthn.authentication.verify_authentication_response import VerifiedAuthentication
 from webauthn.helpers import base64url_to_bytes, bytes_to_base64url
 from webauthn.helpers.exceptions import WebAuthnException
 from webauthn.helpers.structs import (
     AuthenticatorSelectionCriteria,
     CredentialDeviceType,
+    PublicKeyCredentialDescriptor,
     ResidentKeyRequirement,
     UserVerificationRequirement,
 )
+from webauthn.registration.verify_registration_response import VerifiedRegistration
 
 from fastid.auth.constants import (
     MFA_CHALLENGE_TTL_SECONDS,
@@ -97,15 +100,7 @@ class PasskeyUseCases:
                 user_verification=UserVerificationRequirement.PREFERRED,
             ),
         )
-        challenge_id = secrets.token_urlsafe(32)
-        payload = json.dumps(
-            {
-                "user_id": str(user.id),
-                "challenge": bytes_to_base64url(options.challenge),
-            }
-        )
-        await self.cache.set(f"webauthn:reg:{challenge_id}", payload, expire=WEBAUTHN_CHALLENGE_TTL_SECONDS)
-        return PasskeyOptionsResponse(challenge_id=challenge_id, options=json.loads(options_to_json(options)))
+        return await self._issue_challenge_options("webauthn:reg", options, user_id=str(user.id))
 
     async def verify_registration(
         self,
@@ -114,15 +109,27 @@ class PasskeyUseCases:
         server_url: str,
         user_agent: str | None = None,
     ) -> PasskeyDTO:
-        data = await self._consume_challenge(f"webauthn:reg:{dto.challenge_id}")
-        if data.get("user_id") != str(user.id):
-            raise PasskeyChallengeExpiredError
+        expected_challenge = await self._consume_registration_challenge(dto.challenge_id, user.id)
+        verification = self._verify_registration_credential(dto.credential, expected_challenge, server_url)
+        return await self._persist_passkey(user, dto, verification, user_agent)
 
+    async def _consume_registration_challenge(self, challenge_id: str, user_id: UUID) -> bytes:
+        data = await self._consume_challenge(f"webauthn:reg:{challenge_id}")
+        if data.get("user_id") != str(user_id):
+            raise PasskeyChallengeExpiredError
+        return base64url_to_bytes(data["challenge"])
+
+    @staticmethod
+    def _verify_registration_credential(
+        credential: dict[str, Any],
+        expected_challenge: bytes,
+        server_url: str,
+    ) -> VerifiedRegistration:
         rp_id, expected_origin = parse_webauthn_rp(server_url)
         try:
-            verification = verify_registration_response(
-                credential=dto.credential,
-                expected_challenge=base64url_to_bytes(data["challenge"]),
+            return verify_registration_response(
+                credential=credential,
+                expected_challenge=expected_challenge,
                 expected_rp_id=rp_id,
                 expected_origin=expected_origin,
                 require_user_verification=False,
@@ -130,6 +137,13 @@ class PasskeyUseCases:
         except (WebAuthnException, ValueError, KeyError, TypeError) as exc:
             raise PasskeyVerificationError from exc
 
+    async def _persist_passkey(
+        self,
+        user: User,
+        dto: PasskeyRegisterVerifyRequest,
+        verification: VerifiedRegistration,
+        user_agent: str | None,
+    ) -> PasskeyDTO:
         credential_id_b64 = bytes_to_base64url(verification.credential_id)
         clean_name = dto.name.strip() or resolve_passkey_name(verification.aaguid, user_agent)
         transports = extract_transports_from_credential(dto.credential)
@@ -181,24 +195,13 @@ class PasskeyUseCases:
 
     async def begin_authentication(self, email: str | None, server_url: str) -> PasskeyOptionsResponse:
         rp_id, _ = parse_webauthn_rp(server_url)
-        allow_credentials = None
-        if email and email.strip():
-            async with self.uow:
-                user = await self.uow.users.find_or_none(EmailUserSpecification(email.strip()))
-                if user is not None:
-                    rows = await self.uow.user_passkeys.list_all(PasskeyByUserSpecification(user.id))
-                    if rows:
-                        allow_credentials = passkeys_to_descriptors(rows)
-
+        allow_credentials = await self._load_allowed_credentials(email)
         options = generate_authentication_options(
             rp_id=rp_id,
             allow_credentials=allow_credentials,
             user_verification=UserVerificationRequirement.PREFERRED,
         )
-        challenge_id = secrets.token_urlsafe(32)
-        payload = json.dumps({"challenge": bytes_to_base64url(options.challenge)})
-        await self.cache.set(f"webauthn:auth:{challenge_id}", payload, expire=WEBAUTHN_CHALLENGE_TTL_SECONDS)
-        return PasskeyOptionsResponse(challenge_id=challenge_id, options=json.loads(options_to_json(options)))
+        return await self._issue_challenge_options("webauthn:auth", options)
 
     async def verify_authentication(self, dto: PasskeyLoginVerifyRequest, server_url: str) -> User:
         data = await self._consume_challenge(f"webauthn:auth:{dto.challenge_id}")
@@ -222,16 +225,7 @@ class PasskeyUseCases:
             allow_credentials=passkeys_to_descriptors(rows),
             user_verification=UserVerificationRequirement.PREFERRED,
         )
-        challenge_id = secrets.token_urlsafe(32)
-        payload = json.dumps(
-            {
-                "mfa_token": mfa_token,
-                "user_id": str(user_id),
-                "challenge": bytes_to_base64url(options.challenge),
-            }
-        )
-        await self.cache.set(f"webauthn:mfa:{challenge_id}", payload, expire=WEBAUTHN_CHALLENGE_TTL_SECONDS)
-        return PasskeyOptionsResponse(challenge_id=challenge_id, options=json.loads(options_to_json(options)))
+        return await self._issue_challenge_options("webauthn:mfa", options, mfa_token=mfa_token, user_id=str(user_id))
 
     async def verify_mfa_authentication(self, dto: MFAPasskeyVerifyRequest, server_url: str) -> User:
         mfa_key = f"mfa:{dto.mfa_token}"
@@ -250,16 +244,40 @@ class PasskeyUseCases:
                 expected_user_id=expected_user_id,
             )
         except PasskeyVerificationError:
-            next_attempts = int(mfa_data.get("attempts", 0)) + 1
-            if next_attempts >= MFA_MAX_ATTEMPTS:
-                await self.cache.delete(mfa_key)
-            else:
-                mfa_data["attempts"] = next_attempts
-                await self.cache.set(mfa_key, json.dumps(mfa_data), expire=MFA_CHALLENGE_TTL_SECONDS)
+            await self._record_failed_mfa_attempt(mfa_key, mfa_data)
             raise
 
         await self.cache.delete(mfa_key)
         return user
+
+    async def _load_allowed_credentials(self, email: str | None) -> list[PublicKeyCredentialDescriptor] | None:
+        if not email or not email.strip():
+            return None
+        async with self.uow:
+            user = await self.uow.users.find_or_none(EmailUserSpecification(email.strip()))
+            if user is None:
+                return None
+            rows = await self.uow.user_passkeys.list_all(PasskeyByUserSpecification(user.id))
+            return passkeys_to_descriptors(rows) if rows else None
+
+    async def _issue_challenge_options(
+        self,
+        prefix: str,
+        options: Any,
+        **payload_extra: Any,
+    ) -> PasskeyOptionsResponse:
+        challenge_id = secrets.token_urlsafe(32)
+        payload = json.dumps({**payload_extra, "challenge": bytes_to_base64url(options.challenge)})
+        await self.cache.set(f"{prefix}:{challenge_id}", payload, expire=WEBAUTHN_CHALLENGE_TTL_SECONDS)
+        return PasskeyOptionsResponse(challenge_id=challenge_id, options=json.loads(options_to_json(options)))
+
+    async def _record_failed_mfa_attempt(self, mfa_key: str, mfa_data: dict[str, Any]) -> None:
+        next_attempts = int(mfa_data.get("attempts", 0)) + 1
+        if next_attempts >= MFA_MAX_ATTEMPTS:
+            await self.cache.delete(mfa_key)
+            return
+        mfa_data["attempts"] = next_attempts
+        await self.cache.set(mfa_key, json.dumps(mfa_data), expire=MFA_CHALLENGE_TTL_SECONDS)
 
     async def _verify_assertion(
         self,
@@ -270,40 +288,60 @@ class PasskeyUseCases:
         expected_user_id: UUID | None,
     ) -> User:
         credential_id_b64 = extract_credential_id(credential)
-        rp_id, expected_origin = parse_webauthn_rp(server_url)
-
         async with self.uow:
-            spec = (
-                PasskeyByCredentialIDSpecification(credential_id_b64) & PasskeyByUserSpecification(expected_user_id)
-                if expected_user_id is not None
-                else PasskeyByCredentialIDSpecification(credential_id_b64)
+            passkey, user = await self._load_passkey_and_user(credential_id_b64, expected_user_id)
+            verification = self._verify_authentication_credential(
+                credential=credential,
+                expected_challenge_b64=expected_challenge_b64,
+                server_url=server_url,
+                passkey=passkey,
             )
-            passkey = await self.uow.user_passkeys.find_or_none(spec)
-            if passkey is None:
-                raise PasskeyVerificationError
-
-            user = await self.uow.users.get_or_none(passkey.user_id)
-            if user is None or not user.is_active:
-                raise PasskeyVerificationError
-
-            try:
-                verification = verify_authentication_response(
-                    credential=credential,
-                    expected_challenge=base64url_to_bytes(expected_challenge_b64),
-                    expected_rp_id=rp_id,
-                    expected_origin=expected_origin,
-                    credential_public_key=passkey.public_key,
-                    credential_current_sign_count=passkey.sign_count,
-                    require_user_verification=False,
-                )
-            except (WebAuthnException, ValueError, KeyError, TypeError) as exc:
-                raise PasskeyVerificationError from exc
-
             passkey.sign_count = verification.new_sign_count
             passkey.backup_state = verification.credential_backed_up
             passkey.last_used_at = datetime.now(UTC)
             await self.uow.commit()
             return user
+
+    async def _load_passkey_and_user(
+        self,
+        credential_id_b64: str,
+        expected_user_id: UUID | None,
+    ) -> tuple[UserPasskey, User]:
+        spec = (
+            PasskeyByCredentialIDSpecification(credential_id_b64) & PasskeyByUserSpecification(expected_user_id)
+            if expected_user_id is not None
+            else PasskeyByCredentialIDSpecification(credential_id_b64)
+        )
+        passkey = await self.uow.user_passkeys.find_or_none(spec)
+        if passkey is None:
+            raise PasskeyVerificationError
+
+        user = await self.uow.users.get_or_none(passkey.user_id)
+        if user is None or not user.is_active:
+            raise PasskeyVerificationError
+        return passkey, user
+
+    @staticmethod
+    def _verify_authentication_credential(
+        *,
+        credential: dict[str, Any],
+        expected_challenge_b64: str,
+        server_url: str,
+        passkey: UserPasskey,
+    ) -> VerifiedAuthentication:
+        rp_id, expected_origin = parse_webauthn_rp(server_url)
+        try:
+            return verify_authentication_response(
+                credential=credential,
+                expected_challenge=base64url_to_bytes(expected_challenge_b64),
+                expected_rp_id=rp_id,
+                expected_origin=expected_origin,
+                credential_public_key=passkey.public_key,
+                credential_current_sign_count=passkey.sign_count,
+                require_user_verification=False,
+            )
+        except (WebAuthnException, ValueError, KeyError, TypeError) as exc:
+            raise PasskeyVerificationError from exc
 
     async def _consume_challenge(self, key: str) -> dict[str, Any]:
         try:

@@ -112,3 +112,16 @@ class CustomOAuthProviderPayload(BaseModel):
     use_pkce: bool = True
     icon_url: str | None = None
     button_color: str | None = None
+
+
+class ValidatedCustomProviderFields(BaseModel):
+    display_name: str
+    client_id: str
+    issuer_url: str | None
+    authorization_url: str | None
+    token_url: str | None
+    userinfo_url: str | None
+    jwks_uri: str | None
+    scopes: str
+    icon_url: str | None
+    button_color: str
