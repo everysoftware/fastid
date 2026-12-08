@@ -1,0 +1,36 @@
+docs/docs/tutorial/social.md
+  h_529fe6ff27bd38 7,14,20-22
+docs/translations/ru/tutorial/social.md
+  h_529fe6ff27bd38 7,14,20-22
+fastid/auth/models.py
+  h_529fe6ff27bd38 95
+fastid/integrations/dependencies.py
+  h_529fe6ff27bd38 14,57-66,73,77
+fastid/integrations/telegram/oauth.py
+  h_529fe6ff27bd38 1,3-6,9-13,15-16,18-23,26-49,52-62,64-88,91-196,198-200,204
+fastid/oauth/exceptions.py
+  h_529fe6ff27bd38 46-51
+fastid/oauth/use_cases.py
+  h_529fe6ff27bd38 11-13,17,43-45,56,71,80,103,106-117
+tests/api/oauth/conftest.py
+  h_529fe6ff27bd38 34
+tests/api/oauth/test_oauth_callback.py
+  h_529fe6ff27bd38 1-3,5,7-8,10,17-18,20,26-31,42,157-162,178,190,192,197,210,213,227-232,247,267-346,348-353,356-388,390-429
+tests/api/oauth/test_oauth_login.py
+  h_529fe6ff27bd38 24-30,32-33
+tests/integrations/telegram/test_oauth.py
+  h_529fe6ff27bd38 1-294
+tests/mocks.py
+  h_529fe6ff27bd38 7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "4ad42399048d031ee9ff61c2eac4452d52986f6f",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
