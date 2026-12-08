@@ -55,6 +55,8 @@ from fastid.database.uow import SQLAlchemyUOW
 from fastid.notify.dependencies import NotifyDep
 from fastid.notify.schemas import PushNotificationRequest
 from fastid.security.jwt import jwt_backend
+from fastid.settings.exceptions import AuthFeatureDisabledError
+from fastid.settings.utils import runtime_settings
 from fastid.webhooks.dependencies import WebhooksDep
 from fastid.webhooks.models import WebhookType
 from fastid.webhooks.schemas import SendWebhookRequest
@@ -95,16 +97,20 @@ async def login(  # noqa: PLR0913 - FastAPI-injected request dependencies
     webhooks: WebhooksDep,
     background: BackgroundTasks,
 ) -> Any:
+    policy = runtime_settings.get_auth_policy()
     match form.grant_type:
         case OAuth2Grant.password:
+            if not policy.allow_password_login:
+                msg = "Password sign-in is disabled"
+                raise AuthFeatureDisabledError(msg)
             auth_data = await password_grant.authorize(OAuth2PasswordRequest.model_validate(form))
         case _:
             raise NotSupportedGrantError
     assert auth_data.user is not None
     totp_status = await totp.get_status(auth_data.user.id)
-    if totp_status.enabled:
+    if policy.allow_totp and totp_status.enabled:
         methods = ["totp"]
-        if await passkeys.count_for_user(auth_data.user.id) > 0:
+        if policy.allow_passkeys and await passkeys.count_for_user(auth_data.user.id) > 0:
             methods.append("passkey")
         mfa_token = await totp.create_mfa_challenge(auth_data.user.id)
         return JSONResponse(
@@ -126,6 +132,9 @@ async def login_passkey_options(
     server_url: ServerURLDep,
     dto: Annotated[PasskeyLoginOptionsRequest | None, Body()] = None,
 ) -> PasskeyOptionsResponse:
+    if not runtime_settings.get_auth_policy().allow_passkeys:
+        msg = "Passkey sign-in is disabled"
+        raise AuthFeatureDisabledError(msg)
     email = dto.email if dto is not None else None
     return await passkeys.begin_authentication(email, server_url)
 
@@ -143,6 +152,9 @@ async def login_passkey_verify(  # noqa: PLR0913 - FastAPI-injected request depe
     webhooks: WebhooksDep,
     background: BackgroundTasks,
 ) -> Any:
+    if not runtime_settings.get_auth_policy().allow_passkeys:
+        msg = "Passkey sign-in is disabled"
+        raise AuthFeatureDisabledError(msg)
     user = await passkeys.verify_authentication(dto, server_url)
     auth_data = password_grant.grant(user, scope="*")
     assert auth_data.user is not None
@@ -212,11 +224,17 @@ async def get_totp_status(user: UserDep, totp: TOTPDep) -> TOTPStatusResponse:
 
 @router.post("/mfa/totp/setup", response_model=TOTPSetupResponse, status_code=status.HTTP_200_OK)
 async def setup_totp(user: UserDep, totp: TOTPDep) -> TOTPSetupResponse:
+    if not runtime_settings.get_auth_policy().allow_totp:
+        msg = "Two-factor authentication is disabled"
+        raise AuthFeatureDisabledError(msg)
     return await totp.begin_setup(user)
 
 
 @router.post("/mfa/totp/confirm", response_model=TOTPConfirmResponse, status_code=status.HTTP_200_OK)
 async def confirm_totp(dto: TOTPCodeRequest, user: UserDep, totp: TOTPDep) -> TOTPConfirmResponse:
+    if not runtime_settings.get_auth_policy().allow_totp:
+        msg = "Two-factor authentication is disabled"
+        raise AuthFeatureDisabledError(msg)
     return await totp.confirm_setup(user, dto.code)
 
 
@@ -244,6 +262,9 @@ async def passkey_register_options(
     passkeys: PasskeyDep,
     server_url: ServerURLDep,
 ) -> PasskeyOptionsResponse:
+    if not runtime_settings.get_auth_policy().allow_passkeys:
+        msg = "Passkeys are disabled"
+        raise AuthFeatureDisabledError(msg)
     return await passkeys.begin_registration(user, server_url)
 
 
@@ -255,6 +276,9 @@ async def passkey_register_verify(
     passkeys: PasskeyDep,
     server_url: ServerURLDep,
 ) -> PasskeyDTO:
+    if not runtime_settings.get_auth_policy().allow_passkeys:
+        msg = "Passkeys are disabled"
+        raise AuthFeatureDisabledError(msg)
     return await passkeys.verify_registration(user, dto, server_url, user_agent=request.headers.get("user-agent"))
 
 

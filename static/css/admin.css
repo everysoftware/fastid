@@ -1677,3 +1677,305 @@ body.fastid-admin .fid-side-stack > .card + .card { border-top: 1px solid var(--
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* System Settings */
+.fa-settings-shell {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding-bottom: 32px;
+}
+
+.fa-settings-hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.fa-settings-title {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--fa-text);
+}
+
+.fa-settings-subtitle {
+    margin: 0;
+    color: var(--fa-muted);
+    font-size: 14px;
+}
+
+.fa-settings-priority-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--fa-surface);
+    border: 1px solid var(--fa-line);
+    color: var(--fa-text-2);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.fa-settings-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--fa-line);
+}
+
+.fa-settings-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    color: var(--fa-text-2);
+    background: transparent;
+    border: 1px solid transparent;
+    font-size: 13px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.fa-settings-tab:hover {
+    background: var(--fa-surface-2);
+    color: var(--fa-text);
+    text-decoration: none;
+}
+
+.fa-settings-tab.is-active {
+    background: var(--fa-accent-soft);
+    border-color: var(--fa-accent-border);
+    color: var(--fa-accent-text);
+}
+
+.fa-settings-card {
+    background: var(--fa-surface);
+    border: 1px solid var(--fa-line);
+    border-radius: 12px;
+}
+
+.fa-settings-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.fa-setting-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr);
+    gap: 16px 24px;
+    align-items: start;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--fa-line);
+}
+
+.fa-setting-row:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.fa-setting-row.is-env-locked {
+    opacity: 0.85;
+}
+
+.fa-setting-label-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+}
+
+.fa-setting-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--fa-text);
+    margin: 0;
+}
+
+.fa-setting-desc {
+    margin: 0 0 6px;
+    font-size: 13px;
+    color: var(--fa-muted);
+    line-height: 1.45;
+}
+
+.fa-setting-env {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--fa-code-bg);
+    border: 1px solid var(--fa-line);
+    color: var(--fa-text-2);
+    font-size: 11px;
+}
+
+.fa-source-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.fa-source-badge.is-env {
+    background: rgba(59, 130, 246, 0.14);
+    color: #2563eb;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.fa-source-badge.is-db {
+    background: var(--fa-accent-soft);
+    color: var(--fa-accent-text);
+    border: 1px solid var(--fa-accent-border);
+}
+
+.fa-source-badge.is-default {
+    background: var(--fa-surface-2);
+    color: var(--fa-muted);
+    border: 1px solid var(--fa-line);
+}
+
+.fa-setting-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+.fa-switch-state {
+    font-size: 13px;
+    color: var(--fa-text-2);
+}
+
+.fa-color-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fa-color-field .form-control-color {
+    width: 44px;
+    min-width: 44px;
+    height: 38px;
+    padding: 4px;
+}
+
+.fa-bg-zones {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.fa-bg-zone-card {
+    padding: 16px;
+    border-radius: 10px;
+    background: var(--fa-surface-2);
+    border: 1px solid var(--fa-line);
+}
+
+.fa-bg-zone-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.fa-preset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    gap: 10px;
+}
+
+.fa-preset-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 8px;
+    background: var(--fa-surface);
+    border: 1px solid var(--fa-line);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.fa-preset-chip:hover {
+    border-color: var(--fa-accent);
+}
+
+.fa-preset-chip.is-selected {
+    border-color: var(--fa-accent);
+    box-shadow: 0 0 0 2px var(--fa-accent-soft);
+}
+
+.fa-preset-swatch {
+    display: block;
+    width: 100%;
+    height: 46px;
+    border-radius: 5px;
+    border: 1px solid var(--fa-line);
+}
+
+.fa-preset-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--fa-text);
+}
+
+.fa-upload-card {
+    padding: 14px;
+    border-radius: 10px;
+    background: var(--fa-surface-2);
+    border: 1px solid var(--fa-line);
+    height: 100%;
+}
+
+.fa-upload-card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--fa-text);
+    margin-bottom: 8px;
+}
+
+.fa-upload-preview {
+    height: 110px;
+    border-radius: 8px;
+    border: 1px solid var(--fa-line);
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--fa-muted);
+    font-size: 12px;
+}
+
+.fa-upload-preview.is-empty {
+    background: var(--fa-surface);
+}
+
+.fa-settings-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+    .fa-setting-row {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

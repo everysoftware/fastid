@@ -1,6 +1,5 @@
 import secrets
 
-from fastid.auth.config import auth_settings
 from fastid.auth.exceptions import EmailNotFoundError
 from fastid.auth.models import User
 from fastid.auth.repositories import EmailUserSpecification
@@ -12,9 +11,7 @@ from fastid.core.base import UseCase
 from fastid.database.dependencies import UOWRawDep, transactional
 from fastid.database.exceptions import NoResultFoundError
 from fastid.database.uow import SQLAlchemyUOW
-from fastid.email.config import email_settings
 from fastid.email.dependencies import MailDep
-from fastid.integrations.config import integration_settings
 from fastid.integrations.dependencies import TelegramNotificationsDep
 from fastid.notify.exceptions import (
     InvalidContactTypeError,
@@ -36,6 +33,7 @@ from fastid.notify.templating import jinja_env
 from fastid.security.crypto import generate_otp
 from fastid.security.jwt import jwt_backend
 from fastid.security.schemas import JWTPayload
+from fastid.settings.utils import runtime_settings
 
 
 class NotificationUseCases(UseCase):
@@ -54,7 +52,7 @@ class NotificationUseCases(UseCase):
         self.server_url = server_url
 
     async def push_email(self, user: User, dto: PushNotificationRequest, contact: Contact | None = None) -> None:
-        if not email_settings.smtp_enabled:
+        if not runtime_settings.get_bool("email.smtp_enabled"):
             raise MethodDisabledError
         if contact is None:
             try:
@@ -73,7 +71,12 @@ class NotificationUseCases(UseCase):
                 raise TemplateNotFoundError from e
 
         main_template = jinja_env.from_string(main.source)
-        content = main_template.render(base=base_template, user=user, **dto.context)
+        content = main_template.render(
+            base=base_template,
+            user=user,
+            from_name=runtime_settings.get_notify_from(),
+            **dto.context,
+        )
         await self.mail.send(contact=contact, subject=main.subject, content=content)
         notification = Notification(
             user_id=user.id, type=NotificationType.email, template=dto.template, context=dto.context
@@ -82,7 +85,7 @@ class NotificationUseCases(UseCase):
             await self.uow.notifications.add(notification)
 
     async def push_telegram(self, user: User, dto: PushNotificationRequest, contact: Contact | None = None) -> None:
-        if not integration_settings.telegram_notification_enabled:
+        if not runtime_settings.get_bool("integrations.telegram_notification_enabled"):
             raise MethodDisabledError
         if contact is None:
             try:
@@ -159,6 +162,6 @@ class NotificationUseCases(UseCase):
         await self.cache.set(
             f"otp:users:{user.id}",
             code,
-            expire=auth_settings.verification_code_expires_in,
+            expire=runtime_settings.get_int("auth.verification_code_expires_in"),
         )
         return code

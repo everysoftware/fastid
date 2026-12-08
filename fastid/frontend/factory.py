@@ -12,6 +12,7 @@ from fastid.core.i18n import LocaleMiddleware, get_locale, js_catalog, translate
 from fastid.frontend.exceptions import add_exception_handlers
 from fastid.frontend.router import router as pages_router
 from fastid.frontend.templating import templates
+from fastid.settings.utils import runtime_settings
 
 routers = [pages_router]
 
@@ -55,6 +56,9 @@ class FrontendAppFactory(AppFactory):
 
     def _set_templates_env(self) -> None:
         templates.env.globals["app_title"] = branding_settings.title
+        templates.env.globals["get_branding_title"] = runtime_settings.get_branding_title
+        templates.env.globals["get_auth_policy"] = runtime_settings.get_auth_policy
+        templates.env.globals["get_appearance"] = runtime_settings.get_appearance_context
         templates.env.globals["favicon_url"] = self.favicon_url
         templates.env.globals["logo_url"] = self.logo_url
         templates.env.globals["api_path"] = core_settings.api_path

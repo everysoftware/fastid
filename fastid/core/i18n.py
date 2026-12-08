@@ -30,12 +30,19 @@ DEFAULT_LOCALE = core_settings.default_locale if core_settings.default_locale in
 _current_locale: ContextVar[str] = ContextVar("fastid_locale", default=DEFAULT_LOCALE)
 
 
+def get_default_locale() -> str:
+    from fastid.settings.utils import runtime_settings
+
+    locale = runtime_settings.get_default_locale()
+    return locale if locale in SUPPORTED_LOCALES else DEFAULT_LOCALE
+
+
 def get_locale() -> str:
     return _current_locale.get()
 
 
 def set_locale(locale: str) -> None:
-    _current_locale.set(locale if locale in SUPPORTED_LOCALES else DEFAULT_LOCALE)
+    _current_locale.set(locale if locale in SUPPORTED_LOCALES else get_default_locale())
 
 
 def normalize_locale(value: str | None) -> str | None:
@@ -92,7 +99,7 @@ class LocaleMiddleware:
             from_query
             or normalize_locale(request.cookies.get(LOCALE_COOKIE))
             or parse_accept_language(request.headers.get("accept-language"))
-            or DEFAULT_LOCALE
+            or get_default_locale()
         )
         token = _current_locale.set(locale)
 

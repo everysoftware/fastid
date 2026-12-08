@@ -20,12 +20,13 @@ from fastid.frontend.dependencies import (
     is_action_verified,
     valid_consent,
 )
-from fastid.frontend.legal import legal_settings
 from fastid.frontend.openid import get_discovery_document, jwks
 from fastid.frontend.templating import templates
 from fastid.notify.schemas import UserAction
 from fastid.oauth.dependencies import OAuthAccountsDep
 from fastid.oauth.metadata import ProvidersMetaDep
+from fastid.settings.dependencies import SystemSettingsDep
+from fastid.settings.utils import runtime_settings
 
 router = APIRouter(dependencies=[Depends(get_user_or_none)])
 
@@ -33,6 +34,31 @@ router = APIRouter(dependencies=[Depends(get_user_or_none)])
 @router.get("/")
 def index() -> Response:
     return RedirectResponse(url="/login")
+
+
+@router.get("/assets/backgrounds/{slug}")
+async def get_background_asset(
+    slug: str,
+    request: Request,
+    settings_service: SystemSettingsDep,
+) -> Response:
+    if slug not in {"auth_background", "account_background", "admin_background"}:
+        return Response(status_code=status.HTTP_404_NOT_FOUND)
+    asset = await settings_service.get_background_asset(slug)
+    if asset is None:
+        return Response(status_code=status.HTTP_404_NOT_FOUND)
+    etag_header = f'"{asset.etag}"'
+    if request.headers.get("if-none-match") == etag_header:
+        return Response(status_code=status.HTTP_304_NOT_MODIFIED, headers={"ETag": etag_header})
+    return Response(
+        content=asset.data,
+        media_type=asset.content_type,
+        headers={
+            "ETag": etag_header,
+            "Cache-Control": "public, max-age=86400",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @router.get("/register")
@@ -43,7 +69,12 @@ def register(
 ) -> Response:
     if user:
         return RedirectResponse(url="/profile")
-    return templates.TemplateResponse(request, "register.html", {"providers_meta": providers_meta})
+    policy = runtime_settings.get_auth_policy()
+    return templates.TemplateResponse(
+        request,
+        "register.html",
+        {"providers_meta": providers_meta, "registration_disabled": not policy.allow_registration},
+    )
 
 
 @router.get("/login")
@@ -235,6 +266,8 @@ async def passkeys_settings(
 def restore_account(
     request: Request,
 ) -> Response:
+    if not runtime_settings.get_auth_policy().allow_password_recovery:
+        return RedirectResponse(url="/login")
     return templates.TemplateResponse(
         request,
         "restore-account.html",
@@ -330,9 +363,9 @@ def get_jwks() -> JWKS:
 
 @router.get("/terms")
 def terms(request: Request) -> Response:
-    return templates.TemplateResponse(request, "terms.html", {"legal": legal_settings})
+    return templates.TemplateResponse(request, "terms.html", {"legal": runtime_settings.get_legal_context()})
 
 
 @router.get("/privacy")
 def privacy(request: Request) -> Response:
-    return templates.TemplateResponse(request, "privacy.html", {"legal": legal_settings})
+    return templates.TemplateResponse(request, "privacy.html", {"legal": runtime_settings.get_legal_context()})

@@ -13,6 +13,7 @@ from fastid.notify.repositories import EmailTemplateSlugSpecification, TelegramT
 from fastid.notify.utils import collect_email_templates, collect_telegram_templates
 from fastid.oauth.models import OAUTH_PROVIDER_NAMES, OAuthProvider
 from fastid.oauth.repositories import OAuthProviderNameSpecification
+from fastid.settings.service import SystemSettingsService
 from fastid.webhooks.senders.dependencies import client as webhooks_client
 
 
@@ -30,6 +31,7 @@ class LifespanTasks:
                 await self.create_oauth_providers()
         except LockError:
             pass
+        await SystemSettingsService(self.uow).refresh_cache()
 
     async def healthcheck(self) -> None:
         await self.uow.healthcheck()

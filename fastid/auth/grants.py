@@ -51,6 +51,7 @@ from fastid.database.utils import UUIDv7, uuid
 from fastid.security.exceptions import JWTError
 from fastid.security.jwt import jwt_backend
 from fastid.security.schemas import JWTPayload
+from fastid.settings.utils import runtime_settings
 
 _CLIENT_CACHE_FILLS: dict[tuple[int, str, str], asyncio.Task[ClientSnapshot]] = {}
 
@@ -304,7 +305,7 @@ class AuthorizationCodeGrant(Grant):
                     "code_challenge": consent.code_challenge,
                 }
             ),
-            expire=auth_settings.authorization_code_expires_in,
+            expire=runtime_settings.get_int("auth.authorization_code_expires_in"),
         )
         callback = OAuth2Callback(code=code, state=consent.state, redirect_uri=consent.redirect_uri)
         return callback.get_url()

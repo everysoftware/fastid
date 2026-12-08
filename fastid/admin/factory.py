@@ -21,6 +21,7 @@ from fastid.admin.views.settings import (
     WebhookAdmin,
     WebhookEventAdmin,
 )
+from fastid.admin.views.system_settings import SystemSettingsView
 from fastid.admin.views.template_editor import TemplateEditorView
 from fastid.admin.views.tools import UserToolsView, resolve_current_browser_user
 from fastid.admin.views.versioning import (
@@ -37,6 +38,7 @@ from fastid.core.assets import get_assets_version
 from fastid.core.base import AppFactory
 from fastid.core.i18n import LocaleMiddleware, get_locale, js_catalog, translate
 from fastid.database.models import App, OAuthAccount, OAuthProvider, User, Webhook
+from fastid.settings.utils import runtime_settings
 
 TEMPLATES_DIR = str(Path(__file__).resolve().parents[2] / "templates")
 
@@ -126,12 +128,15 @@ class AdminAppFactory(AppFactory):
         admin.templates.env.globals["get_locale"] = get_locale
         admin.templates.env.globals["js_catalog"] = js_catalog
         admin.templates.env.globals["asset_v"] = get_assets_version()
+        admin.templates.env.globals["get_appearance"] = runtime_settings.get_appearance_context
+        admin.templates.env.globals["get_branding_title"] = runtime_settings.get_branding_title
         # Users & Tools
         admin.add_view(UserAdmin)
         admin.add_base_view(UserToolsView)
         admin.add_view(OAuthAccountAdmin)
         admin.add_view(NotificationAdmin)
         # Settings
+        admin.add_base_view(SystemSettingsView)
         admin.add_view(AppAdmin)
         admin.add_base_view(AppToolsView)
         admin.add_view(OAuthProviderAdmin)

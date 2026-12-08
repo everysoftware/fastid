@@ -5,6 +5,7 @@ import time
 from typing import Any
 
 from fastid.database.utils import UUIDv7, uuid
+from fastid.settings.utils import runtime_settings
 from fastid.webhooks.config import webhook_settings
 from fastid.webhooks.schemas import SignatureAlgorithm
 
@@ -50,8 +51,11 @@ def verify_headers(
     payload: dict[str, Any],
     headers: dict[str, str],
     secret_key: str,
-    tolerance_seconds: int = webhook_settings.tolerance_seconds,
+    tolerance_seconds: int | None = None,
 ) -> bool:
+    resolved_tolerance = (
+        tolerance_seconds if tolerance_seconds is not None else runtime_settings.get_int("webhooks.tolerance_seconds")
+    )
     try:
         timestamp = int(headers[webhook_settings.timestamp_header])
         webhook_id = headers[webhook_settings.id_header]
@@ -62,7 +66,7 @@ def verify_headers(
     if not all([timestamp, webhook_id, received_signature]):
         return False
 
-    if not is_timestamp_valid(timestamp, tolerance_seconds):
+    if not is_timestamp_valid(timestamp, resolved_tolerance):
         return False
 
     expected_signature = generate_signature(payload, webhook_id, timestamp, secret_key)

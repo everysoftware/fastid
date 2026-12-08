@@ -14,6 +14,7 @@ from fastid.database.dependencies import UOWDep
 from fastid.database.exceptions import NoResultFoundError
 from fastid.database.schemas import Page, Pagination, Sorting
 from fastid.database.utils import UUIDv7
+from fastid.settings.utils import runtime_settings, validate_password_policy
 
 
 class ProfileUseCases(UseCase):
@@ -47,6 +48,7 @@ class ProfileUseCases(UseCase):
         return user
 
     async def change_password(self, user: User, dto: UserChangePassword) -> User:
+        validate_password_policy(dto.password, runtime_settings.get_auth_policy())
         user.set_password(dto.password)
         await self.uow.commit()
         return user

@@ -25,7 +25,6 @@ from fastid.auth.schemas import (
 )
 from fastid.cache.dependencies import CacheDep
 from fastid.cache.exceptions import KeyNotFoundError
-from fastid.core.config import branding_settings
 from fastid.database.dependencies import UOWRawDep
 from fastid.database.uow import SQLAlchemyUOW
 from fastid.security.totp import (
@@ -38,6 +37,7 @@ from fastid.security.totp import (
     render_qr_svg,
     verify_totp_code,
 )
+from fastid.settings.utils import runtime_settings
 
 
 class TOTPUseCases:
@@ -76,7 +76,7 @@ class TOTPUseCases:
             await self.uow.commit()
 
         account_name = user.email or str(user.id)
-        uri = build_otpauth_uri(secret, account_name=account_name, issuer=branding_settings.title)
+        uri = build_otpauth_uri(secret, account_name=account_name, issuer=runtime_settings.get_branding_title())
         return TOTPSetupResponse(secret=secret, otpauth_uri=uri, qr_svg=render_qr_svg(uri))
 
     async def confirm_setup(self, user: User, code: str) -> TOTPConfirmResponse:

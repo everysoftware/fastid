@@ -8,7 +8,6 @@ from fastid.auth.server import ServerURLDep
 from fastid.core.config import core_settings
 from fastid.core.urls import join_url_path
 from fastid.database.dependencies import UOWDep
-from fastid.integrations.config import integration_settings
 from fastid.integrations.google.oauth import GoogleSSO
 from fastid.integrations.registries import OAuth2Registry
 from fastid.integrations.telegram.login import TelegramLoginWidget
@@ -18,6 +17,7 @@ from fastid.integrations.yandex.oauth import YandexSSO
 from fastid.oauth.exceptions import OAuthProviderDisabledError
 from fastid.oauth.models import OAuthProvider
 from fastid.oauth.repositories import OAuthProviderNameSpecification
+from fastid.settings.utils import runtime_settings
 
 
 async def get_oauth_provider(uow: UOWDep, name: str) -> OAuthProvider:
@@ -95,7 +95,10 @@ TelegramWidgetDep = Annotated[TelegramLoginWidget, Depends(get_telegram_widget)]
 
 
 def get_bot() -> Bot:
-    return Bot(integration_settings.telegram_bot_token, default=DefaultBotProperties(parse_mode="Markdown"))
+    return Bot(
+        runtime_settings.get_str("integrations.telegram_bot_token"),
+        default=DefaultBotProperties(parse_mode="Markdown"),
+    )
 
 
 def get_telegram_nc(bot: Annotated[Bot, Depends(get_bot)]) -> TelegramNotificationClient:

@@ -14,6 +14,10 @@
   <link rel="stylesheet" href="{{ url_for('admin:statics', path='css/main.css') }}">
   <link rel="stylesheet" href="/static/fonts/inter.css">
   <link rel="stylesheet" href="/static/css/admin.css?v={{ asset_v }}">
+  {% set admin_appearance = get_appearance() %}
+  {% if admin_appearance.admin_css %}
+  <style id="fastid-admin-appearance">{{ admin_appearance.admin_css|safe }}</style>
+  {% endif %}
   {% if admin.favicon_url %}
   <link rel="icon" href="{{ admin.favicon_url }}">
   {% endif %}

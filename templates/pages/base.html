@@ -1,4 +1,11 @@
 <!DOCTYPE html>
+{% set brand_title = get_branding_title() %}
+{% set auth_policy = get_auth_policy() %}
+{% set appearance = get_appearance() %}
+{% set current_zone %}{% block page_zone %}account{% endblock %}{% endset %}
+{% set current_zone = current_zone.strip() %}
+{% set zone_css = appearance.auth_css if current_zone == 'auth' else appearance.account_css %}
+{% set has_custom_bg = appearance.auth_has_custom_bg if current_zone == 'auth' else appearance.account_has_custom_bg %}
 <html lang="{{ get_locale() }}" dir="ltr">
 
 <head>
@@ -28,6 +35,9 @@
 
         {% block style %}{% endblock %}
     </style>
+    {% if zone_css %}
+    <style id="fastid-custom-appearance">{{ zone_css|safe }}</style>
+    {% endif %}
     <script>
         window.I18N = {{ js_catalog()|tojson }};
         window.t = (message, params) => {
@@ -41,13 +51,13 @@
         }
     </script>
 </head>
-<body class="{% block body_class %}{% endblock %}">
+<body class="{% block body_class %}{% endblock %} zone-{{ current_zone }}{% if has_custom_bg %} has-custom-bg{% endif %}">
 
 {% from "account-avatar.html" import avatar with context %}
 {% from "ui-icons.html" import icon %}
 <nav class="navbar navbar-expand-lg navbar-light">
     <div class="container fastid-header">
-        <a class="navbar-brand d-flex align-items-center" href="/"><img src="{{ favicon_url }}" alt="" class="me-2" width="30" height="30"><span class="fw-bold">{{ app_title }}</span></a>
+        <a class="navbar-brand d-flex align-items-center" href="/"><img src="{{ favicon_url }}" alt="" class="me-2" width="30" height="30"><span class="fw-bold">{{ brand_title }}</span></a>
         <div class="fastid-header-actions">
             {% set account = request.state.user %}
             {% if account %}
@@ -55,14 +65,14 @@
                 <summary aria-label="{{ _('Account menu') }}">{{ avatar(account) }}<span class="account-menu-name">{{ account.display_name }}</span><span class="account-chevron">{{ icon("chevron", 16) }}</span></summary>
                 <div class="account-menu-panel"><div class="account-menu-identity"><strong>{{ account.display_name }}</strong><small>{{ account.email or '' }}</small></div><a href="/profile">{{ icon("user") }} {{ _("Profile") }}</a><a href="/settings">{{ icon("settings") }} {{ _("Settings") }}</a><hr><a href="/logout" class="account-signout">{{ icon("logout") }} {{ _("Sign out") }}</a></div>
             </details>
-            {% else %}<ul class="navbar-nav flex-row gap-3">{% block nav %}<li class="nav-item"><a class="nav-link" href="/login">{{ _("Login") }}</a></li><li class="nav-item"><a class="nav-link" href="/register">{{ _("Register") }}</a></li>{% endblock %}</ul>{% endif %}
+            {% else %}<ul class="navbar-nav flex-row gap-3">{% block nav %}<li class="nav-item"><a class="nav-link" href="/login">{{ _("Login") }}</a></li>{% if auth_policy.allow_registration %}<li class="nav-item"><a class="nav-link" href="/register">{{ _("Register") }}</a></li>{% endif %}{% endblock %}</ul>{% endif %}
         </div>
     </div>
 </nav>
 
 {% block main %}{% endblock %}
 
-<footer class="fastid-footer" aria-label="{{ _('FastID policies') }}"><span>{{ app_title }}</span><nav><a href="/terms">{{ _("Terms") }}</a><a href="/privacy">{{ _("Privacy") }}</a></nav><details class="lang-switch"><summary aria-label="{{ _('Language') }}"><i class="fa-solid fa-globe" aria-hidden="true"></i> {{ {'en': 'English', 'ru': 'Русский'}[get_locale()] }}</summary><div class="lang-switch-menu">{% for code, label in [('en', 'English'), ('ru', 'Русский')] if code != get_locale() %}<a href="{{ request.url.include_query_params(lang=code) }}" hreflang="{{ code }}" lang="{{ code }}">{{ label }}</a>{% endfor %}</div></details></footer>
+<footer class="fastid-footer" aria-label="{{ _('FastID policies') }}"><span>{{ brand_title }}</span><nav><a href="/terms">{{ _("Terms") }}</a><a href="/privacy">{{ _("Privacy") }}</a></nav><details class="lang-switch"><summary aria-label="{{ _('Language') }}"><i class="fa-solid fa-globe" aria-hidden="true"></i> {{ {'en': 'English', 'ru': 'Русский'}[get_locale()] }}</summary><div class="lang-switch-menu">{% for code, label in [('en', 'English'), ('ru', 'Русский')] if code != get_locale() %}<a href="{{ request.url.include_query_params(lang=code) }}" hreflang="{{ code }}" lang="{{ code }}">{{ label }}</a>{% endfor %}</div></details></footer>
 
 <script
         src="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/8.0.0/mdb.umd.min.js"

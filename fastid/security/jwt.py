@@ -3,6 +3,21 @@ import datetime
 from fastid.auth.config import auth_settings
 from fastid.security.manager import JWTManager
 from fastid.security.schemas import JWTConfig
+from fastid.settings.utils import runtime_settings
+
+_TOKEN_TTL_KEYS = {
+    "access": "auth.jwt_access_expires_in",
+    "refresh": "auth.jwt_refresh_expires_in",
+    "verify": "auth.jwt_verify_token_expires_in",
+}
+
+
+def _resolve_runtime_ttl(token_type: str) -> datetime.timedelta | None:
+    key = _TOKEN_TTL_KEYS.get(token_type)
+    if key is None:
+        return None
+    return datetime.timedelta(seconds=runtime_settings.get_int(key))
+
 
 kwargs = {
     "algorithm": auth_settings.jwt_algorithm,
@@ -25,4 +40,4 @@ conf = [
     JWTConfig(type="id", **id_kwargs),
 ]
 
-jwt_backend = JWTManager(*conf)
+jwt_backend = JWTManager(*conf, ttl_resolver=_resolve_runtime_ttl)

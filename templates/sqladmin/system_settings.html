@@ -1,0 +1,320 @@
+{% extends "sqladmin/layout.html" %}
+{% block content %}
+<div class="col-12">
+  <div class="fa-settings-shell">
+    <div class="fa-settings-hero">
+      <div>
+        <h2 class="fa-settings-title">{{ _(title) }}</h2>
+        <p class="fa-settings-subtitle">{{ _(subtitle) }}</p>
+      </div>
+      <div class="fa-settings-priority-pill" title="{{ _('Explicit environment variables always take precedence over Admin settings.') }}">
+        <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+        <span>{{ _("Priority: ENV > Admin > Default") }}</span>
+      </div>
+    </div>
+
+    <nav class="fa-settings-tabs" aria-label="{{ _('Settings categories') }}">
+      {% for tab in tabs %}
+      <a href="{{ request.url.include_query_params(tab=tab.id) }}"
+         class="fa-settings-tab{% if tab.active %} is-active{% endif %}">
+        <i class="{{ tab.icon }}" aria-hidden="true"></i>
+        <span>{{ _(tab.label) }}</span>
+      </a>
+      {% endfor %}
+    </nav>
+
+    {% if success %}
+    <div class="alert alert-success fa-settings-alert" role="status">
+      <i class="fa-solid fa-circle-check me-2" aria-hidden="true"></i>{{ success }}
+    </div>
+    {% endif %}
+    {% if error %}
+    <div class="alert alert-danger fa-settings-alert" role="alert">
+      <i class="fa-solid fa-triangle-exclamation me-2" aria-hidden="true"></i>{{ error }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="{{ request.url.path }}?tab={{ group }}" class="fa-settings-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="group" value="{{ group }}">
+      <input type="hidden" name="action" value="save">
+
+      {% for section_name, items in sections %}
+      <section class="card fa-settings-card mb-4">
+        <div class="card-header">
+          <h3 class="card-title mb-0">{{ _(section_name) }}</h3>
+        </div>
+        <div class="card-body">
+          <div class="fa-settings-grid">
+            {% for item in items %}
+            {% set defn = item.definition %}
+            {% set input_id = "setting-" ~ defn.key|replace(".", "-") %}
+            {% set field_name = "setting__" ~ defn.key %}
+            <div class="fa-setting-row{% if item.is_env_locked %} is-env-locked{% endif %}">
+              <div class="fa-setting-meta">
+                <div class="fa-setting-label-row">
+                  <label class="fa-setting-label" for="{{ input_id }}">{{ _(defn.label) }}</label>
+                  {% if item.source == 'env' %}
+                  <span class="fa-source-badge is-env" title="{{ _('Locked by environment variable') }}">
+                    <i class="fa-solid fa-lock" aria-hidden="true"></i> ENV
+                  </span>
+                  {% elif item.source == 'database' %}
+                  <span class="fa-source-badge is-db">{{ _("Admin") }}</span>
+                  {% else %}
+                  <span class="fa-source-badge is-default">{{ _("Default") }}</span>
+                  {% endif %}
+                </div>
+                <p class="fa-setting-desc">{{ _(defn.description) }}</p>
+                <code class="fa-setting-env">{{ defn.env_var }}</code>
+              </div>
+
+              <div class="fa-setting-control">
+                {% if defn.input_type == 'boolean' %}
+                <div class="form-check form-switch fa-setting-switch">
+                  {% if not item.is_env_locked %}
+                  <input type="hidden" name="{{ field_name }}" value="0">
+                  {% endif %}
+                  <input class="form-check-input" type="checkbox" role="switch"
+                         id="{{ input_id }}" name="{{ field_name }}" value="1"
+                         {% if item.value %}checked{% endif %}
+                         {% if item.is_env_locked %}disabled{% endif %}>
+                  <span class="fa-switch-state">{{ _("Enabled") if item.value else _("Disabled") }}</span>
+                </div>
+
+                {% elif defn.input_type == 'select' %}
+                <select class="form-select" id="{{ input_id }}" name="{{ field_name }}"
+                        {% if item.is_env_locked %}disabled{% endif %}>
+                  {% for opt in defn.options %}
+                  <option value="{{ opt.value }}" {% if item.value == opt.value %}selected{% endif %}>
+                    {{ _(opt.label) }}
+                  </option>
+                  {% endfor %}
+                </select>
+
+                {% elif defn.input_type == 'integer' %}
+                <input type="number" class="form-control" id="{{ input_id }}" name="{{ field_name }}"
+                       value="{{ item.value }}"
+                       {% if defn.min_value is not none %}min="{{ defn.min_value }}"{% endif %}
+                       {% if defn.max_value is not none %}max="{{ defn.max_value }}"{% endif %}
+                       {% if item.is_env_locked %}disabled{% endif %}>
+
+                {% elif defn.input_type == 'color' %}
+                <div class="fa-color-field">
+                  <input type="color" class="form-control form-control-color"
+                         value="{{ item.value or defn.default }}"
+                         data-color-sync="{{ input_id }}"
+                         {% if item.is_env_locked %}disabled{% endif %}>
+                  <input type="text" class="form-control font-monospace" id="{{ input_id }}"
+                         name="{{ field_name }}" value="{{ item.value or defn.default }}"
+                         pattern="^#[0-9a-fA-F]{6}$" maxlength="7"
+                         data-color-text="{{ input_id }}"
+                         {% if item.is_env_locked %}disabled{% endif %}>
+                </div>
+
+                {% elif defn.input_type == 'secret' %}
+                <input type="password" class="form-control" id="{{ input_id }}" name="{{ field_name }}"
+                       value="" autocomplete="new-password"
+                       placeholder="{{ _('•••••••• (configured — leave empty to keep)') if item.is_secret_set else _('Not set') }}"
+                       {% if item.is_env_locked %}disabled{% endif %}>
+
+                {% else %}
+                <input type="text" class="form-control" id="{{ input_id }}" name="{{ field_name }}"
+                       value="{{ item.display_value }}"
+                       {% if defn.placeholder %}placeholder="{{ defn.placeholder }}"{% endif %}
+                       {% if defn.max_length %}maxlength="{{ defn.max_length }}"{% endif %}
+                       {% if item.is_env_locked %}disabled{% endif %}>
+                {% endif %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+      {% endfor %}
+
+      {% if group == 'appearance' and bg_zones %}
+      <section class="card fa-settings-card mb-4">
+        <div class="card-header">
+          <h3 class="card-title mb-0">{{ _("Page Backgrounds") }}</h3>
+        </div>
+        <div class="card-body">
+          <p class="text-muted mb-4">
+            {{ _("Customize backgrounds independently for authentication pages, user account pages, and the admin panel. Choose a preset, solid color, image URL, or upload your own image below.") }}
+          </p>
+
+          <div class="fa-bg-zones">
+            {% for z in bg_zones %}
+            <div class="fa-bg-zone-card">
+              <div class="fa-bg-zone-head">
+                <div>
+                  <h4 class="mb-1">{{ _(z.label) }}</h4>
+                  <p class="text-muted small mb-0">{{ _(z.description) }}</p>
+                </div>
+                {% if z.is_env_locked %}
+                <span class="fa-source-badge is-env"><i class="fa-solid fa-lock" aria-hidden="true"></i> ENV</span>
+                {% endif %}
+              </div>
+
+              <div class="row g-3 mt-1">
+                <div class="col-md-4">
+                  <label class="form-label" for="bg-type-{{ z.zone }}">{{ _("Background mode") }}</label>
+                  <select class="form-select fa-bg-mode-select" id="bg-type-{{ z.zone }}"
+                          name="setting__appearance.{{ z.zone }}_bg_type"
+                          data-bg-zone="{{ z.zone }}"
+                          {% if z.is_env_locked %}disabled{% endif %}>
+                    {% for opt in bg_type_options %}
+                    <option value="{{ opt.value }}" {% if z.bg_type == opt.value %}selected{% endif %}>
+                      {{ _(opt.label) }}
+                    </option>
+                    {% endfor %}
+                  </select>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label" for="bg-color-{{ z.zone }}">{{ _("Solid color") }}</label>
+                  <div class="fa-color-field">
+                    <input type="color" class="form-control form-control-color"
+                           value="{{ z.bg_color or '#f5f6f8' }}"
+                           data-color-sync="bg-color-{{ z.zone }}"
+                           {% if z.is_env_locked %}disabled{% endif %}>
+                    <input type="text" class="form-control font-monospace" id="bg-color-{{ z.zone }}"
+                           name="setting__appearance.{{ z.zone }}_bg_color"
+                           value="{{ z.bg_color or '#f5f6f8' }}" maxlength="7"
+                           data-color-text="bg-color-{{ z.zone }}"
+                           {% if z.is_env_locked %}disabled{% endif %}>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <label class="form-label" for="bg-url-{{ z.zone }}">{{ _("Image URL") }}</label>
+                  <input type="text" class="form-control" id="bg-url-{{ z.zone }}"
+                         name="setting__appearance.{{ z.zone }}_bg_url"
+                         value="{{ z.bg_url }}"
+                         placeholder="https://example.com/bg.webp"
+                         {% if z.is_env_locked %}disabled{% endif %}>
+                </div>
+              </div>
+
+              <div class="mt-3">
+                <label class="form-label">{{ _("Built-in presets") }}</label>
+                <input type="hidden" id="bg-preset-{{ z.zone }}"
+                       name="setting__appearance.{{ z.zone }}_bg_preset"
+                       value="{{ z.bg_preset }}">
+                <div class="fa-preset-grid">
+                  {% for opt in bg_preset_options if opt.value != 'none' %}
+                  {% set preview_bg = bg_preset_styles[opt.value][0] %}
+                  <button type="button"
+                          class="fa-preset-chip{% if z.bg_type == 'preset' and z.bg_preset == opt.value %} is-selected{% endif %}"
+                          data-preset-zone="{{ z.zone }}"
+                          data-preset-value="{{ opt.value }}"
+                          {% if z.is_env_locked %}disabled{% endif %}>
+                    <span class="fa-preset-swatch" style="background: {{ preview_bg }};"></span>
+                    <span class="fa-preset-name">{{ _(opt.label) }}</span>
+                  </button>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+      {% endif %}
+
+      <div class="fa-settings-actions">
+        <button type="submit" class="btn btn-primary">
+          <i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>{{ _("Save changes") }}
+        </button>
+        <button type="submit" name="action" value="reset_group" class="btn btn-outline-secondary"
+                onclick="return confirm('{{ _('Reset all non-ENV settings in this tab to their default values?') }}');">
+          <i class="fa-solid fa-rotate-left me-2" aria-hidden="true"></i>{{ _("Reset tab to defaults") }}
+        </button>
+      </div>
+    </form>
+
+    {% if group == 'appearance' and bg_zones %}
+    <section class="card fa-settings-card mt-4">
+      <div class="card-header">
+        <h3 class="card-title mb-0">{{ _("Upload Background Images") }}</h3>
+      </div>
+      <div class="card-body">
+        <p class="text-muted mb-3">
+          {{ _("Upload PNG, JPEG, or WebP images (up to 4 MB). Images are stored in the database and activated automatically.") }}
+        </p>
+        <div class="row g-3">
+          {% for z in bg_zones %}
+          <div class="col-md-4">
+            <div class="fa-upload-card">
+              <div class="fa-upload-card-title">{{ _(z.label) }}</div>
+              {% if z.has_upload and z.upload_url %}
+              <div class="fa-upload-preview" style="background-image: url('{{ z.upload_url }}');"></div>
+              {% else %}
+              <div class="fa-upload-preview is-empty">
+                <i class="fa-regular fa-image" aria-hidden="true"></i>
+                <span>{{ _("No uploaded image") }}</span>
+              </div>
+              {% endif %}
+
+              <form method="post" action="{{ request.url.path }}?tab={{ group }}"
+                    enctype="multipart/form-data" class="mt-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="group" value="{{ group }}">
+                <input type="hidden" name="action" value="upload_bg">
+                <input type="hidden" name="zone" value="{{ z.zone }}">
+                <input type="file" name="background_file" accept="image/png,image/jpeg,image/webp"
+                       class="form-control form-control-sm mb-2" required>
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn btn-sm btn-primary flex-fill">
+                    <i class="fa-solid fa-upload me-1" aria-hidden="true"></i>{{ _("Upload") }}
+                  </button>
+                  {% if z.has_upload %}
+                  <button type="submit" name="action" value="delete_bg" formnovalidate
+                          class="btn btn-sm btn-outline-danger"
+                          title="{{ _('Remove uploaded image') }}">
+                    <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                  </button>
+                  {% endif %}
+                </div>
+              </form>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("[data-color-sync]").forEach(function (picker) {
+    var targetId = picker.getAttribute("data-color-sync");
+    var textInput = document.getElementById(targetId);
+    if (!textInput) return;
+    picker.addEventListener("input", function () {
+      textInput.value = picker.value;
+    });
+    textInput.addEventListener("input", function () {
+      if (/^#[0-9a-fA-F]{6}$/.test(textInput.value)) {
+        picker.value = textInput.value;
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-preset-zone]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var zone = btn.getAttribute("data-preset-zone");
+      var preset = btn.getAttribute("data-preset-value");
+      var hidden = document.getElementById("bg-preset-" + zone);
+      var select = document.getElementById("bg-type-" + zone);
+      if (hidden) hidden.value = preset;
+      if (select && !select.disabled) select.value = "preset";
+      document.querySelectorAll('[data-preset-zone="' + zone + '"]').forEach(function (el) {
+        el.classList.toggle("is-selected", el === btn);
+      });
+    });
+  });
+});
+</script>
+{% endblock %}

@@ -13,11 +13,10 @@ from fastid.auth.exceptions import WrongPasswordError
 from fastid.auth.schemas import Contact, ContactType
 from fastid.database.base import Entity, VersionedEntity
 from fastid.database.utils import uuid
-from fastid.email.config import email_settings
-from fastid.integrations.config import integration_settings
 from fastid.notify.config import notify_settings
 from fastid.notify.schemas import SendOTPRequest, UserAction
 from fastid.security.crypto import crypt_ctx
+from fastid.settings.utils import runtime_settings
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -124,10 +123,10 @@ class User(VersionedEntity):
         self.is_verified = True
 
     def is_email_available(self) -> bool:
-        return self.email is not None and email_settings.smtp_enabled
+        return self.email is not None and runtime_settings.get_bool("email.smtp_enabled")
 
     def is_telegram_available(self) -> bool:
-        return self.telegram_id is not None and integration_settings.telegram_notification_enabled
+        return self.telegram_id is not None and runtime_settings.get_bool("integrations.telegram_notification_enabled")
 
     def email_contact(self) -> Contact:
         if not self.is_email_available():
