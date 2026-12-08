@@ -40,7 +40,7 @@ class OAuthAccount(VersionedEntity):
     @classmethod
     def from_open_id(cls, open_id: OpenIDBearer, user_id: UUIDv7) -> Self:
         return cls(
-            **open_id.model_dump(exclude={"id", "id_token", "token_type", "token_id"}),
+            **open_id.model_dump(exclude={"id", "id_token", "token_type", "token_id", "email_verified"}),
             account_id=open_id.id,
             user_id=user_id,
         )

@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, and_
+from sqlalchemy import ColumnElement, and_, func
 
 from fastid.auth.models import User, UserPasskey, UserRecoveryCode, UserTOTP
 from fastid.database.repository import SQLAlchemyRepository
@@ -28,7 +28,7 @@ class EmailUserSpecification(ClauseSpecification):
         self.email = email
 
     def to_clause(self) -> ColumnElement[bool]:
-        return and_(User.email == self.email, User.is_active.is_(True))
+        return and_(func.lower(User.email) == self.email.strip().lower(), User.is_active.is_(True))
 
 
 class TOTPByUserSpecification(ClauseSpecification):

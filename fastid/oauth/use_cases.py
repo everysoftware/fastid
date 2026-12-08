@@ -13,6 +13,7 @@ from fastid.integrations.dependencies import OAuth2RegistryDep, TelegramProvider
 from fastid.integrations.schemas import TelegramCallback
 from fastid.oauth.exceptions import (
     OAuthAccountInUseError,
+    OAuthAccountLinkingRequiredError,
 )
 from fastid.oauth.models import OAuthAccount
 from fastid.oauth.repositories import (
@@ -38,8 +39,10 @@ class OAuthUseCases(UseCase):
         self.telegram_provider = telegram_provider
         self.server_url = server_url
 
-    async def get_login_url(self, provider: str) -> str:
+    async def get_login_url(self, provider: str, state: str | None = None) -> str:
         async with self._get_client(provider) as client:
+            if state is not None and provider != "telegram":
+                return cast(str, await client.login_url(state=state))
             return cast(str, await client.login_url())
 
     async def inspect(self, provider: str) -> InspectProviderResponse:
@@ -136,6 +139,8 @@ class OAuthUseCases(UseCase):
             user = User.from_open_id(open_id)
             user = await self.uow.users.add(user)
         else:
+            if not user.is_verified or not open_id.email_verified:
+                raise OAuthAccountLinkingRequiredError
             user.connect_open_id(open_id)
         account = OAuthAccount.from_open_id(open_id, user.id)
         await self.uow.oauth_accounts.add(account)

@@ -377,6 +377,7 @@ class ProviderMeta(BaseModel):
 class OpenID(BaseModel):
     id: str = ""
     email: str | None = None
+    email_verified: bool = False
     first_name: str | None = None
     last_name: str | None = None
     display_name: str | None = None

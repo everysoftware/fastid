@@ -86,7 +86,8 @@ class User(VersionedEntity):
             last_name=open_id.last_name,
             email=open_id.email,
         )
-        user.verify()
+        if open_id.email_verified:
+            user.verify()
         user.connect_open_id(open_id)
         return user
 

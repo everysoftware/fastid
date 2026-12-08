@@ -9,6 +9,7 @@ os.environ.setdefault("FASTID_TRACING_ENABLED", "false")
 os.environ.setdefault("FASTID_ARGON2_TIME_COST", "1")
 os.environ.setdefault("FASTID_ARGON2_MEMORY_COST", "8")
 os.environ.setdefault("FASTID_ARGON2_PARALLELISM", "1")
+os.environ.setdefault("FASTID_ADMIN_PASSWORD", "test-admin-password")  # pragma: allowlist secret
 
 import pytest
 from alembic.command import upgrade

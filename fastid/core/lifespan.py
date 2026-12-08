@@ -7,6 +7,7 @@ from fastid.auth.models import User
 from fastid.auth.repositories import EmailUserSpecification
 from fastid.cache.exceptions import LockError
 from fastid.cache.storage import CacheStorage
+from fastid.core.dependencies import log
 from fastid.database.exceptions import NoResultFoundError
 from fastid.database.uow import SQLAlchemyUOW
 from fastid.notify.repositories import EmailTemplateSlugSpecification, TelegramTemplateSlugSpecification
@@ -38,6 +39,9 @@ class LifespanTasks:
         await self.cache.healthcheck()
 
     async def create_admin(self) -> None:
+        if not admin_settings.password:
+            log.warning("FASTID_ADMIN_PASSWORD is not configured; skipping automatic superuser creation")
+            return
         try:
             await self.uow.users.find(EmailUserSpecification(admin_settings.email))
         except NoResultFoundError:

@@ -34,6 +34,7 @@ def _extract_csrf(html: str) -> str:
 
 
 async def _login_admin(client: AsyncClient) -> None:
+    assert admin_settings.password is not None
     response = await client.post(
         "/admin/login",
         data={"username": admin_settings.email, "password": admin_settings.password},
@@ -126,6 +127,7 @@ async def test_auth_stages_enforced_in_api_and_frontend(
     )
     assert reg_api.status_code == status.HTTP_403_FORBIDDEN
 
+    assert admin_settings.password is not None
     login_api = await client.post(
         "/login",
         data={

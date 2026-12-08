@@ -22,7 +22,11 @@ class JWTPayload(BaseModel):
 
     iss: str | None = None
     sub: str | None = None
-    aud: str | None = None
+    aud: str | list[str] | None = None
+    azp: str | None = None
+    jti: str | None = None
+    action: str | None = None
+    contact: str | None = None
     typ: str | None = None
     iat: datetime.datetime | None = None
     exp: datetime.datetime | None = None

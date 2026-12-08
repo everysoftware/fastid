@@ -401,7 +401,7 @@ class UserToolsView(SQLAdminBaseView):
         if token_type == "id":  # noqa: S105
             payload = JWTPayload(
                 sub=str(user.id),
-                aud=app_obj.client_id if app_obj else None,
+                aud=app_obj.client_id if app_obj else server_url,
                 name=user.display_name if "name" in scopes else None,
                 given_name=user.first_name if "name" in scopes else None,
                 family_name=user.last_name if "name" in scopes else None,

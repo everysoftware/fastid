@@ -1,8 +1,15 @@
 from typing import Any
 
-from fastapi import APIRouter, BackgroundTasks, status
+from fastapi import APIRouter, BackgroundTasks, Response, status
 
-from fastid.auth.dependencies import UserDep, UserVTDep
+from fastid.auth.dependencies import (
+    AuthDep,
+    UserChangePasswordVTDep,
+    UserDeleteAccountVTDep,
+    UserDep,
+    VerifyTokenDep,
+    vt_transport,
+)
 from fastid.auth.schemas import (
     UserChangeEmail,
     UserChangePassword,
@@ -10,6 +17,7 @@ from fastid.auth.schemas import (
     UserUpdate,
 )
 from fastid.notify.dependencies import NotifyDep
+from fastid.notify.schemas import UserAction
 from fastid.profile.avatars import router as avatar_router
 from fastid.profile.dependencies import ProfilesDep
 from fastid.webhooks.dependencies import WebhooksDep
@@ -39,14 +47,28 @@ async def patch(
 )
 async def change_email(  # noqa: PLR0913
     service: ProfilesDep,
+    auth_service: AuthDep,
     notify_service: NotifyDep,
-    user: UserVTDep,
+    verify_token: VerifyTokenDep,
     dto: UserChangeEmail,
     webhooks: WebhooksDep,
     background: BackgroundTasks,
+    response: Response,
 ) -> Any:
-    await notify_service.validate_otp(user, dto.code)
+    user = await auth_service.consume_verify_token(
+        verify_token,
+        allowed_actions={UserAction.change_email},
+        expected_contact=dto.new_email,
+        allow_current_contact=True,
+    )
+    await notify_service.validate_otp(
+        user,
+        dto.code,
+        expected_action=UserAction.change_email,
+        expected_contact=dto.new_email,
+    )
     user = await service.change_email(user, dto)
+    vt_transport.delete_token(response)
     webhook = SendWebhookRequest(
         type=WebhookType.user_change_email, payload=UserDTO.model_validate(user).model_dump(mode="json")
     )
@@ -59,10 +81,16 @@ async def change_email(  # noqa: PLR0913
     response_model=UserDTO,
     status_code=status.HTTP_200_OK,
 )
-async def change_password(
-    service: ProfilesDep, user: UserVTDep, dto: UserChangePassword, webhooks: WebhooksDep, background: BackgroundTasks
+async def change_password(  # noqa: PLR0913
+    service: ProfilesDep,
+    user: UserChangePasswordVTDep,
+    dto: UserChangePassword,
+    webhooks: WebhooksDep,
+    background: BackgroundTasks,
+    response: Response,
 ) -> Any:
     user = await service.change_password(user, dto)
+    vt_transport.delete_token(response)
     webhook = SendWebhookRequest(
         type=WebhookType.user_change_password, payload=UserDTO.model_validate(user).model_dump(mode="json")
     )
@@ -75,8 +103,15 @@ async def change_password(
     response_model=UserDTO,
     status_code=status.HTTP_200_OK,
 )
-async def delete(service: ProfilesDep, user: UserVTDep, webhooks: WebhooksDep, background: BackgroundTasks) -> Any:
+async def delete(
+    service: ProfilesDep,
+    user: UserDeleteAccountVTDep,
+    webhooks: WebhooksDep,
+    background: BackgroundTasks,
+    response: Response,
+) -> Any:
     user = await service.delete_account(user)
+    vt_transport.delete_token(response)
     webhook = SendWebhookRequest(
         type=WebhookType.user_delete, payload=UserDTO.model_validate(user).model_dump(mode="json")
     )

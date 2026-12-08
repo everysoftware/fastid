@@ -1,3 +1,4 @@
+import secrets
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Response
@@ -14,7 +15,9 @@ from fastid.core.urls import join_url_path
 from fastid.database.schemas import PageDTO
 from fastid.integrations.dependencies import TelegramWidgetDep
 from fastid.integrations.schemas import TelegramCallback
-from fastid.oauth.dependencies import OAuthAccountsDep
+from fastid.integrations.utils import generate_random_state
+from fastid.oauth.dependencies import OAuthAccountsDep, oauth_state_transport
+from fastid.oauth.exceptions import OAuthStateMismatchError
 from fastid.oauth.schemas import InspectProviderResponse, OAuthAccountDTO
 
 router = APIRouter(prefix="/oauth", tags=["OAuth"])
@@ -42,8 +45,13 @@ async def oauth_login(
     service: OAuthAccountsDep,
     provider: str,
 ) -> Any:
-    url = await service.get_login_url(provider)
-    return RedirectResponse(status_code=status.HTTP_307_TEMPORARY_REDIRECT, url=url)
+    if provider == "telegram":
+        url = await service.get_login_url(provider)
+        return RedirectResponse(status_code=status.HTTP_307_TEMPORARY_REDIRECT, url=url)
+    state = generate_random_state()
+    url = await service.get_login_url(provider, state)
+    response = RedirectResponse(status_code=status.HTTP_307_TEMPORARY_REDIRECT, url=url)
+    return oauth_state_transport.set_token(response, state)
 
 
 @router.get(
@@ -79,13 +87,18 @@ async def oauth_get_callback(
     callback: Annotated[OAuth2Callback, Depends()],
 ) -> Any:
     log.info("OAuth callback received: request_url=%s", str(request.url))
-    response: Response = RedirectResponse(url=join_url_path(core_settings.frontend_path, "authorize"))
+    expected_state = oauth_state_transport.get_token(request)
+    if not expected_state or not callback.state or not secrets.compare_digest(expected_state, callback.state):
+        raise OAuthStateMismatchError
     if user is not None:
         await service.connect(user, provider, callback)
-        return RedirectResponse(url=join_url_path(core_settings.frontend_path, "settings"))
+        connect_response: Response = RedirectResponse(url=join_url_path(core_settings.frontend_path, "settings"))
+        return oauth_state_transport.delete_token(connect_response)
     token_response = await service.login(provider, callback)
     at = token_response.access_token
     assert at is not None
+    response: Response = RedirectResponse(url=join_url_path(core_settings.frontend_path, "authorize"))
+    oauth_state_transport.delete_token(response)
     return cookie_transport.set_token(response, at)
 
 

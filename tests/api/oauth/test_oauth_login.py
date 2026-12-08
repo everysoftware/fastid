@@ -6,6 +6,8 @@ from starlette import status
 
 from fastid.auth.schemas import TokenResponse
 from fastid.database.uow import SQLAlchemyUOW
+from fastid.integrations.google.oauth import GoogleSSO
+from fastid.oauth.dependencies import oauth_state_transport
 from fastid.oauth.repositories import OAuthProviderNameSpecification
 from tests.mocks import faker
 
@@ -21,8 +23,28 @@ async def test_oauth_login(client: AsyncClient, user_token: TokenResponse, provi
     params = parse_qs(urlsplit(location).query)
     if provider == "telegram":
         assert params["origin"] == ["http://testserver/api/v1/oauth/redirect/telegram"]
+        assert oauth_state_transport.name not in response.cookies
     else:
         assert params["redirect_uri"] == [f"http://testserver/api/v1/oauth/callback/{provider}"]
+        state_cookie = response.cookies.get(oauth_state_transport.name)
+        assert state_cookie is not None
+        assert params["state"] == [state_cookie]
+        set_cookie = response.headers.get("set-cookie", "")
+        assert "HttpOnly" in set_cookie
+        assert "SameSite=lax" in set_cookie
+
+
+async def test_oauth_login_enforces_state_even_when_provider_use_state_false(
+    client: AsyncClient,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(GoogleSSO.default_meta, "use_state", False)
+    response = await client.get("/oauth/login/google")
+    assert response.status_code == status.HTTP_307_TEMPORARY_REDIRECT
+    params = parse_qs(urlsplit(response.headers["location"]).query)
+    state_cookie = response.cookies.get(oauth_state_transport.name)
+    assert state_cookie is not None
+    assert params["state"] == [state_cookie]
 
 
 async def test_oauth_login_uses_dynamic_provider_settings(

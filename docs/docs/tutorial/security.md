@@ -2,7 +2,7 @@
 
 ## Credentials and identity
 
-Passwords use Argon2 by default, with bcrypt support for existing hashes. Access, refresh and verification JWTs use the configured HMAC key; ID tokens use a separate RSA keypair and RS256 by default. Keep key files, database credentials and application secrets private and stable. The admin-panel defaults are `admin@fastid.com` / `admin`; replace them before public exposure.
+Passwords use Argon2 by default, with bcrypt support for existing hashes. Access, refresh and verification JWTs use the configured HMAC key; ID tokens use a separate RSA keypair and RS256 by default. Keep key files, database credentials and application secrets private and stable. Set `FASTID_ADMIN_PASSWORD` explicitly before starting FastID to create the initial superuser and enable `/admin` sign-in; when unset, no default superuser password is created.
 
 Set `FASTID_PUBLIC_URL` so discovery, token issuer and client configuration use the same canonical external URL. Use HTTPS for a public installation and configure proxy trust and browser-cookie behavior for the actual environment. `FASTID_BEHIND_PROXY` defaults to `true`; do not assume arbitrary forwarded headers are trustworthy.
 

@@ -15,7 +15,7 @@ FastID читает `.env`, затем `.env.local`, вместе с перем�
 | `FASTID_FRONTEND_PATH` | пусто | Путь интерфейса аккаунта |
 | `FASTID_DEFAULT_LOCALE` | `en` | Язык интерфейса по умолчанию (`en`, `ru`) |
 | `FASTID_ADMIN_EMAIL` | `admin@fastid.com` | Имя входа в панель |
-| `FASTID_ADMIN_PASSWORD` | `admin` | Пароль панели; замените до публичного доступа |
+| `FASTID_ADMIN_PASSWORD` | не задано | Пароль панели администратора и начального суперпользователя; обязателен для входа в `/admin` и автосоздания суперпользователя |
 | `FASTID_JWT_KEY` | `certs/secret.key` | Файл секрета HMAC/сессии |
 | `FASTID_JWT_PRIVATE_KEY` | `certs/jwt-private.pem` | RSA-ключ подписи ID token |
 | `FASTID_JWT_PUBLIC_KEY` | `certs/jwt-public.pem` | Соответствующий открытый RSA-ключ для JWKS |

@@ -15,6 +15,8 @@ class AdminAuth(AuthenticationBackend):
         assert isinstance(username, str)
         assert isinstance(password, str)
 
+        if not admin_settings.password:
+            return False
         if not secrets.compare_digest(username, admin_settings.email) or not secrets.compare_digest(
             password,
             admin_settings.password,

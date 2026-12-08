@@ -18,7 +18,7 @@ async def test_update_user_email(  # noqa: PLR0913
     cache: CacheStorage,
     user: UserDTO,
     user_token: TokenResponse,
-    verify_token: str,
+    verify_token_change_email: str,
     webhook_change_email: Webhook,
     uow: SQLAlchemyUOW,
 ) -> None:
@@ -26,7 +26,7 @@ async def test_update_user_email(  # noqa: PLR0913
     await cache.set(f"otp:users:{user.id}", code)
 
     new_email = faker.email()
-    client.cookies.set(vt_transport.name, verify_token)
+    client.cookies.set(vt_transport.name, verify_token_change_email)
     response = await client.patch(
         "/users/me/email",
         headers={"Authorization": f"Bearer {user_token.access_token}"},
@@ -36,6 +36,18 @@ async def test_update_user_email(  # noqa: PLR0913
     assert response.status_code == status.HTTP_200_OK
     user = UserDTO.model_validate_json(response.content)
     assert user.email == new_email
+
+    # Verify token is single-use and cannot be replayed.
+    second_code = generate_otp()
+    await cache.set(f"otp:users:{user.id}", second_code)
+    client.cookies.set(vt_transport.name, verify_token_change_email)
+    replay = await client.patch(
+        "/users/me/email",
+        headers={"Authorization": f"Bearer {user_token.access_token}"},
+        json={"new_email": faker.email(), "code": second_code},
+    )
+    client.cookies.delete(vt_transport.name)
+    assert replay.status_code == status.HTTP_401_UNAUTHORIZED
 
     try:
         await uow.webhook_events.find(WebhookEventWebhookIDSpecification(webhook_change_email.id))
@@ -49,13 +61,13 @@ async def test_update_user_email_already_exists(  # noqa: PLR0913
     user: UserDTO,
     user_token: TokenResponse,
     user_tg: UserDTO,
-    verify_token: str,
+    verify_token_change_email: str,
 ) -> None:
     code = generate_otp()
     await cache.set(f"otp:users:{user.id}", code)
 
     new_email = user_tg.email
-    client.cookies.set(vt_transport.name, verify_token)
+    client.cookies.set(vt_transport.name, verify_token_change_email)
     response = await client.patch(
         "/users/me/email",
         headers={"Authorization": f"Bearer {user_token.access_token}"},
@@ -63,6 +75,44 @@ async def test_update_user_email_already_exists(  # noqa: PLR0913
     )
     client.cookies.delete(vt_transport.name)
     assert response.status_code == status.HTTP_400_BAD_REQUEST
+
+
+async def test_update_user_email_rejects_wrong_action_or_contact_token(
+    client: AsyncClient,
+    cache: CacheStorage,
+    user: UserDTO,
+    user_token: TokenResponse,
+    verify_token: str,
+) -> None:
+    code = generate_otp()
+    await cache.set(f"otp:users:{user.id}", code)
+    client.cookies.set(vt_transport.name, verify_token)
+    wrong_action = await client.patch(
+        "/users/me/email",
+        headers={"Authorization": f"Bearer {user_token.access_token}"},
+        json={"new_email": faker.email(), "code": code},
+    )
+    client.cookies.delete(vt_transport.name)
+    assert wrong_action.status_code == status.HTTP_401_UNAUTHORIZED
+
+    # Token bound to a different email cannot be used for another new_email.
+    otp = generate_otp()
+    await cache.set(f"otp:users:{user.id}", otp)
+    bound_res = await client.post(
+        "/otp/verify",
+        json={"action": "change-email", "code": otp, "email": "intended@example.com"},
+        headers={"Authorization": f"Bearer {user_token.access_token}"},
+    )
+    assert bound_res.status_code == status.HTTP_200_OK
+    bound_token = bound_res.json()["verify_token"]
+    client.cookies.set(vt_transport.name, bound_token)
+    wrong_contact = await client.patch(
+        "/users/me/email",
+        headers={"Authorization": f"Bearer {user_token.access_token}"},
+        json={"new_email": "attacker@example.com", "code": code},
+    )
+    client.cookies.delete(vt_transport.name)
+    assert wrong_contact.status_code == status.HTTP_401_UNAUTHORIZED
 
 
 async def test_update_user_email_not_verified(

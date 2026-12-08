@@ -135,15 +135,20 @@ async def user_tg_token(user_tg: UserDTO, client: AsyncClient) -> TokenResponse:
     return await authorize_password_grant(client, user_tg.email, mocks.USER_TG_CREATE.password)
 
 
-@pytest.fixture
-async def verify_token(client: AsyncClient, cache: CacheStorage, user: UserDTO, user_token: TokenResponse) -> str:
+async def _create_verify_token(
+    client: AsyncClient,
+    cache: CacheStorage,
+    user: UserDTO,
+    user_token: TokenResponse,
+    action: UserAction,
+) -> str:
     code = generate_otp()
     await cache.set(f"otp:users:{user.id}", code)
 
     response = await client.post(
         "/otp/verify",
         json={
-            "action": UserAction.change_password,
+            "action": action,
             "code": code,
         },
         headers={"Authorization": f"Bearer {user_token.access_token}"},
@@ -151,6 +156,25 @@ async def verify_token(client: AsyncClient, cache: CacheStorage, user: UserDTO, 
     assert response.status_code == status.HTTP_200_OK
     content = response.json()
     return cast(str, content["verify_token"])
+
+
+@pytest.fixture
+async def verify_token(client: AsyncClient, cache: CacheStorage, user: UserDTO, user_token: TokenResponse) -> str:
+    return await _create_verify_token(client, cache, user, user_token, UserAction.change_password)
+
+
+@pytest.fixture
+async def verify_token_change_email(
+    client: AsyncClient, cache: CacheStorage, user: UserDTO, user_token: TokenResponse
+) -> str:
+    return await _create_verify_token(client, cache, user, user_token, UserAction.change_email)
+
+
+@pytest.fixture
+async def verify_token_delete_account(
+    client: AsyncClient, cache: CacheStorage, user: UserDTO, user_token: TokenResponse
+) -> str:
+    return await _create_verify_token(client, cache, user, user_token, UserAction.delete_account)
 
 
 @pytest.fixture
