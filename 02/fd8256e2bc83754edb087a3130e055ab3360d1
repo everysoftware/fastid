@@ -1,0 +1,16 @@
+fastid/core/app.py
+  h_529fe6ff27bd38 4-5,45-53
+tests/api/test_admin.py
+  h_529fe6ff27bd38 312-326
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "02fd8256e2bc83754edb087a3130e055ab3360d1",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
