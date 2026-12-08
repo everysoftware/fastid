@@ -364,3 +364,22 @@ body.has-custom-bg .consent-pass {
         border-radius: 12px;
     }
 }
+
+/* Offline fallback page */
+.offline-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    margin: 0 0 14px;
+    border-radius: 999px;
+    background: var(--fid-soft);
+    border: 1px solid var(--fid-line);
+    color: var(--fid-muted);
+    font-size: 12px;
+    font-weight: 500;
+}
+.offline-panel .auth-security .ui-icon {
+    color: var(--fid-accent);
+    margin-right: 5px;
+}

@@ -4,7 +4,7 @@ from typing import Annotated, Any
 from urllib.parse import parse_qsl, quote, urlencode, urlsplit, urlunsplit
 
 from fastapi import APIRouter, Depends, Form, Request, Response, status
-from fastapi.responses import RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 
 from fastid.auth.dependencies import PasskeyDep, TOTPDep, cookie_transport
 from fastid.auth.exceptions import InvalidConsentError
@@ -14,6 +14,8 @@ from fastid.auth.schemas import JWKS, DiscoveryDocument, OAuth2ConsentRequest
 from fastid.auth.server import ServerURLDep
 from fastid.cache.dependencies import CacheDep
 from fastid.cache.exceptions import KeyNotFoundError
+from fastid.core.config import core_settings
+from fastid.core.urls import join_url_path
 from fastid.frontend.dependencies import (
     get_user,
     get_user_or_none,
@@ -21,6 +23,7 @@ from fastid.frontend.dependencies import (
     valid_consent,
 )
 from fastid.frontend.openid import get_discovery_document, jwks
+from fastid.frontend.pwa import build_service_worker, build_web_manifest
 from fastid.frontend.templating import templates
 from fastid.notify.schemas import UserAction
 from fastid.oauth.dependencies import OAuthAccountsDep
@@ -29,6 +32,37 @@ from fastid.settings.dependencies import SystemSettingsDep
 from fastid.settings.utils import runtime_settings
 
 router = APIRouter(dependencies=[Depends(get_user_or_none)])
+pwa_router = APIRouter()
+
+
+@pwa_router.get("/manifest.webmanifest", include_in_schema=False)
+def web_manifest() -> Response:
+    manifest = build_web_manifest()
+    return JSONResponse(
+        content=manifest.model_dump(mode="json"),
+        media_type="application/manifest+json",
+        headers={"Cache-Control": "no-cache"},
+    )
+
+
+@pwa_router.get("/sw.js", include_in_schema=False)
+def service_worker() -> Response:
+    scope = join_url_path(core_settings.frontend_path, "")
+    return Response(
+        content=build_service_worker(),
+        media_type="application/javascript; charset=utf-8",
+        headers={
+            "Cache-Control": "no-cache",
+            "Service-Worker-Allowed": scope,
+        },
+    )
+
+
+@pwa_router.get("/offline", include_in_schema=False)
+def offline(request: Request) -> Response:
+    # Ensure the precached offline fallback never renders authenticated user PII.
+    request.state.user = None
+    return templates.TemplateResponse(request, "offline.html")
 
 
 @router.get("/")

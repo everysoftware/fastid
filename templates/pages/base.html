@@ -13,10 +13,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
     <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="{{ appearance.accent_color }}">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="{{ brand_title }}">
 
     {% block head %}
         <title>{% block title %}{% endblock %}</title>
     {% endblock %}
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
     <link rel="shortcut icon" href="{{ favicon_url }}"/>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
     <link rel="stylesheet" href="/static/fonts/inter.css"/>
@@ -77,7 +84,7 @@
 <script
         src="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/8.0.0/mdb.umd.min.js"
 ></script>
-<script src="/static/js/base.js"></script>
+<script src="/static/js/base.js?v={{ asset_v }}"></script>
 {% block scripts %}{% endblock %}
 
 </body>

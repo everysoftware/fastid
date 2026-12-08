@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block page_zone %}auth{% endblock %}
+{% block body_class %}scenic-page{% endblock %}
+{% block title %}{{ _("Offline") }} | {{ get_branding_title() }}{% endblock %}
+
+{% block main %}
+    <section class="auth-layout">
+        <div class="container py-5 h-100">
+            <div class="row d-flex align-items-center justify-content-center h-100">
+                <div class="auth-column">
+                    <div class="auth-panel offline-panel">
+                        <div class="auth-emblem">
+                            <img src="{{ favicon_url }}" alt="">
+                        </div>
+                        <p class="offline-badge">
+                            {{ icon("wifi-off", 15) }}
+                            <span>{{ _("No internet connection") }}</span>
+                        </p>
+                        <h1 class="mb-3">{{ _("You are offline") }}</h1>
+                        <p class="text-muted mb-4">
+                            {{ _("We couldn't reach %(title)s. Check your network connection and try again.", title=brand_title) }}
+                        </p>
+                        <button id="offlineRetryBtn" type="button" class="btn btn-primary btn-lg btn-block mb-3">
+                            {{ _("Try again") }}
+                        </button>
+                        <a href="/" class="btn btn-outline-primary btn-block">
+                            {{ _("Back to home") }}
+                        </a>
+                        <p class="auth-security">
+                            {{ icon("shield", 14) }}
+                            {{ _("Secure sign-in with %(title)s", title=brand_title) }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}

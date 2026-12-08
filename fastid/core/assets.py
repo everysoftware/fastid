@@ -9,7 +9,7 @@ def get_assets_version() -> str:
     digest = hashlib.sha256()
     static_root = Path("static")
     if static_root.is_dir():
-        for subdir in ("css", "js"):
+        for subdir in ("css", "js", "icons"):
             folder = static_root / subdir
             if not folder.is_dir():
                 continue

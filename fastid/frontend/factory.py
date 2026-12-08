@@ -10,11 +10,12 @@ from fastid.core.base import AppFactory
 from fastid.core.config import branding_settings, core_settings
 from fastid.core.i18n import LocaleMiddleware, get_locale, js_catalog, translate
 from fastid.frontend.exceptions import add_exception_handlers
+from fastid.frontend.router import pwa_router
 from fastid.frontend.router import router as pages_router
 from fastid.frontend.templating import templates
 from fastid.settings.utils import runtime_settings
 
-routers = [pages_router]
+routers = [pwa_router, pages_router]
 
 
 class FrontendAppFactory(AppFactory):

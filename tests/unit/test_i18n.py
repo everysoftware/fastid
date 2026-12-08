@@ -64,5 +64,5 @@ def test_middleware_detection(client: TestClient) -> None:
 
 def test_pages_compile_with_translation() -> None:
     env = Environment(loader=FileSystemLoader("templates/pages"), autoescape=True)
-    for name in ("base.html", "profile.html", "consent.html", "register.html", "settings.html"):
+    for name in ("base.html", "offline.html", "profile.html", "consent.html", "register.html", "settings.html"):
         env.get_template(name)

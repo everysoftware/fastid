@@ -61,3 +61,22 @@ document.addEventListener('keydown', (event) => {
         }
     }
 });
+
+// Offline fallback retry button
+document.addEventListener('DOMContentLoaded', () => {
+    const offlineRetryBtn = document.getElementById('offlineRetryBtn');
+    if (offlineRetryBtn) {
+        offlineRetryBtn.addEventListener('click', () => {
+            window.location.reload();
+        });
+    }
+});
+
+// Register root-scoped Service Worker when supported
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
+            // Ignore registration failures in unsupported or restricted contexts.
+        });
+    });
+}
