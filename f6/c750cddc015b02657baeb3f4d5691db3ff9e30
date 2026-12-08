@@ -1,0 +1,18 @@
+.github/workflows/deploy-dev.yml
+  h_529fe6ff27bd38 1-96
+.github/workflows/docs.yml
+  h_529fe6ff27bd38 5,10
+.github/workflows/test.yml
+  h_529fe6ff27bd38 7,20,38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f6c750cddc015b02657baeb3f4d5691db3ff9e30",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
