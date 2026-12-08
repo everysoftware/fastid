@@ -1,25 +1,45 @@
 <p align="center">
-  <img src="img/logo_text.png" alt="FastID" width="300">
+  <a href="https://github.com/everysoftware/fastid"><img src="img/logo_text.png" alt="FastID" width="420"></a>
 </p>
+<p align="center">
+  <em>FastID authentication platform, high security, lightning fast, easy-to-use, customizable.</em>
+</p>
+
+<p align="center">
+  <a href="https://github.com/everysoftware/fastid/actions/workflows/test.yml" target="_blank"><img src="https://github.com/everysoftware/fastid/actions/workflows/test.yml/badge.svg" alt="Run all tests"></a>
+  <a href="https://coverage-badge.samuelcolvin.workers.dev/redirect/everysoftware/fastid" target="_blank"><img src="https://coverage-badge.samuelcolvin.workers.dev/everysoftware/fastid.svg" alt="Coverage"></a>
+  <a href="https://github.com/everysoftware/fastid/actions/workflows/codeql.yml" target="_blank"><img src="https://github.com/everysoftware/fastid/actions/workflows/codeql.yml/badge.svg" alt="CodeQL Advanced"></a>
+  <a href="https://github.com/everysoftware/fastid/actions/workflows/docs.yml" target="_blank"><img src="https://github.com/everysoftware/fastid/actions/workflows/docs.yml/badge.svg" alt="Docs"></a>
+  <a href="https://hub.docker.com/r/everysoftware/fastid" target="_blank"><img src="https://img.shields.io/docker/v/everysoftware/fastid?sort=semver&label=docker&logo=docker&logoColor=white" alt="Docker"></a>
+  <a href="https://www.python.org/downloads/" target="_blank"><img src="https://img.shields.io/badge/python-3.12%2B-3776AB?logo=python&logoColor=white" alt="Python 3.12+"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/everysoftware/fastid" alt="License"></a>
+</p>
+
+---
+
+**Live Demo:** [https://getfastid.tizerva.com](https://getfastid.tizerva.com)
+
+**OAuth Playground:** [https://playfastid.tizerva.com](https://playfastid.tizerva.com)
+
+**Documentation:** [https://fastid.tizerva.com](https://fastid.tizerva.com/)
+
+**Source Code:** [https://github.com/everysoftware/fastid](https://github.com/everysoftware/fastid)
+
+---
 
 # One account for your applications
 
-FastID is a self-hosted authentication service built with FastAPI, SQLAlchemy, PostgreSQL and Redis. Give your applications an OAuth login flow and your users a dedicated place to manage their identity.
-
-[Try FastID](https://getfastid.tizerva.com) · [OAuth demo](https://playfastid.tizerva.com) · [Documentation](https://fastid.tizerva.com/) · [Source](https://github.com/everysoftware/fastid)
+FastID is a self-hosted authentication service built with FastAPI, SQLAlchemy, PostgreSQL, and Redis. Give your applications an OAuth 2.0 / OpenID Connect login flow and your users a dedicated place to manage their identity.
 
 ![FastID sign in](docs/docs/img/screenshots/login.png)
 
-## What FastID includes
+## Features
 
-- **OAuth and OpenID Connect:** Authorization Code with PKCE S256, explicit consent, selective email/name sharing, refresh tokens, discovery and RSA public keys through JWKS. The token API also implements password and client credentials grants.
-- **Account pages & MFA:** registration, email/password login, passwordless **Passkeys (WebAuthn / FIDO2)**, **TOTP 2FA** (Google Authenticator and compatible apps) with one-time recovery codes, account recovery, profile names and photo, email/password changes, connected providers and account deletion. Sensitive account changes use OTP verification.
-- **Social login:** Google, Yandex, VK and Telegram, enabled and configured in the admin panel.
-- **An administration workspace:** users (including **Reset 2FA** and **Reset Passkeys**), OAuth applications, connected accounts, a **visual Email & Telegram template editor** with live preview, webhooks, delivery records and version history. User Tools can create users, generate signed tokens and impersonate active accounts. App Tools registers OAuth clients, issues application JWTs and rotates client secrets.
-- **Application identity on consent:** name, logo, description, callback destination and links to the application's homepage, privacy policy and terms.
-- **English and Russian interfaces:** language selection, remembered preference and browser-language detection.
-- **Notifications and integrations:** SMTP and Telegram messages, editable templates and signed webhooks for account events.
-- **Operations:** health endpoints, Prometheus metrics, OpenTelemetry traces and correlated logs. Branding, public URL and legal-page settings are configurable.
+- **OAuth 2.0 & OpenID Connect IdP**: Authorization Code + PKCE (`S256`), RS256 ID tokens with JWKS & `aud` claims, OIDC Discovery (`/.well-known/openid-configuration`), refresh token rotation, selective consent screen (`openid`, `email`, `name`, `offline_access`), M2M `client_credentials` & `password` grants, and a built-in OAuth Playground.
+- **Passwordless & MFA Security**: WebAuthn / FIDO2 Passkeys (resident keys & AAGUID auto-naming), TOTP authenticator apps with one-time recovery codes, Argon2id password hashing, single-use action-scoped OTP verification tokens, and session-bound OAuth state CSRF protection.
+- **Social & Custom OAuth2/OIDC Providers**: Built-in Google, Yandex, VK, and Telegram OIDC integrations, dynamic custom OAuth2/OIDC providers (via OIDC discovery or manual endpoints), automatic OAuth avatar import, and a visual Admin Providers Panel.
+- **Administration & Runtime Customization**: Mobile-ready Admin Panel, runtime System Settings (no restart required for branding, auth stages, themes, page backgrounds, and provider configs), User & App Tools (impersonation, token issuance, secret rotation), a visual Email & Telegram template editor with live preview, audit trails, and Standard Webhooks.
+- **Self-Hosted & User-Ready**: Single-command Docker Compose deployment (optional SMTP — runs out of the box with just PostgreSQL + Redis), Progressive Web App (PWA) with offline fallback, light/dark themes, English/Russian localization with browser-language detection, plus Prometheus metrics and OpenTelemetry tracing.
 
 ![Profile](docs/docs/img/screenshots/profile.png)
 

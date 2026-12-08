@@ -27,10 +27,10 @@ DEFAULT_SAMPLE_CONTEXT: dict[str, Any] = {
     "code": "482916",
     "link": "https://fastid.example.com/profile",
     "user": {
-        "first_name": "Alex",
-        "last_name": "Ivanov",
-        "email": "alex@example.com",
-        "display_name": "Alex Ivanov",
+        "first_name": "Dmitrii",
+        "last_name": "Skripov",
+        "email": "dmitrii@example.com",
+        "display_name": "Dmitrii Skripov",
     },
 }
 
