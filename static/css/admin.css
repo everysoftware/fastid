@@ -764,13 +764,19 @@ body.fastid-admin .select2-results__option--highlighted {
     gap: 12px;
     flex-wrap: wrap;
     padding: 12px 16px;
-    margin-bottom: 18px;
-    border-radius: 6px;
+    margin-bottom: 20px;
+    border-radius: 8px;
     background: var(--fa-surface);
-    border: 1px solid var(--fa-accent-border);
+    border: 1px solid var(--fa-line);
 }
 
-.fid-session-banner-info,
+.fid-session-banner-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
 .fid-session-banner-actions {
     display: flex;
     align-items: center;
@@ -789,31 +795,163 @@ body.fastid-admin .select2-results__option--highlighted {
 
 .fid-stat-grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 32px;
-    margin-bottom: 32px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 16px;
 }
 
 .fid-stat-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px 16px;
-    padding: 16px 0;
-    border-bottom: 1px solid var(--fa-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 18px 20px;
+    border-radius: 8px;
+    background: var(--fa-surface);
+    border: 1px solid var(--fa-line);
     color: var(--fa-text) !important;
+    text-decoration: none !important;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.fid-stat-card:hover {
+    border-color: var(--fa-line-strong);
+    background: var(--fa-surface);
     text-decoration: none !important;
 }
 
-.fid-stat-card:hover .fid-stat-label { text-decoration: underline; }
-.fid-stat-label { font-size: 13px; font-weight: 500; }
-.fid-stat-value { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.fid-stat-value small { font-size: 13px; color: var(--fa-muted); font-weight: 400; }
-.fid-stat-meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; color: var(--fa-muted); font-size: 12px; }
+.fid-stat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
 
-.fid-tool-grid { display: flex; flex-wrap: wrap; gap: 12px 24px; padding-bottom: 24px; }
-.fid-tool-card { display: inline-flex; gap: 8px; align-items: center; color: var(--fa-text-2) !important; }
-.fid-tool-copy h3 { margin: 0; font-size: 13px; font-weight: 500; }
-.fid-tool-arrow { font-size: 12px; }
+.fid-stat-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--fa-text-2);
+}
+
+.fid-stat-icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--fa-surface-2);
+    color: var(--fa-muted);
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    flex-shrink: 0;
+    transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.fid-stat-card:hover .fid-stat-icon {
+    color: var(--fa-accent-text);
+    background: var(--fa-accent-soft);
+}
+
+.fid-stat-value {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--fa-text);
+}
+
+.fid-stat-value small {
+    font-size: 16px;
+    color: var(--fa-muted);
+    font-weight: 400;
+}
+
+.fid-stat-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    color: var(--fa-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.fid-tool-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.fid-tool-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 8px;
+    background: var(--fa-surface);
+    border: 1px solid var(--fa-line);
+    color: var(--fa-text) !important;
+    text-decoration: none !important;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.fid-tool-card:hover {
+    border-color: var(--fa-line-strong);
+    background: var(--fa-surface-2);
+    text-decoration: none !important;
+}
+
+.fid-tool-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: var(--fa-surface-2);
+    color: var(--fa-text-2);
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    flex-shrink: 0;
+}
+
+.fid-tool-card:hover .fid-tool-icon {
+    background: var(--fa-accent-soft);
+    color: var(--fa-accent-text);
+}
+
+.fid-tool-copy {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.fid-tool-copy h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--fa-text);
+}
+
+.fid-tool-arrow {
+    font-size: 12px;
+    color: var(--fa-muted);
+    transition: transform 0.14s ease, color 0.14s ease;
+}
+
+.fid-tool-card:hover .fid-tool-arrow {
+    color: var(--fa-text);
+    transform: translateX(2px);
+}
+
+@media (max-width: 1199px) {
+    .fid-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    .fid-tool-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
 
 .fid-user-cell {
     display: flex;
@@ -1268,7 +1406,6 @@ body.fastid-admin .fid-side-stack > .card + .card { border-top: 1px solid var(--
 .fid-switch-card strong { font-size: 13px; font-weight: 500; }
 .fid-switch-card small { font-size: 12px; }
 .fid-drawer { border: 0; border-bottom: 1px solid var(--fa-line); border-radius: 0; padding: 12px 0; background: transparent; }
-.fid-session-banner { border: 0; border-bottom: 1px solid var(--fa-line); border-radius: 0; padding: 0 0 20px; margin-bottom: 16px; background: transparent; }
 .fid-login-brand { flex-direction: row; justify-content: flex-start; margin-bottom: 28px; }
 .fid-login-brand img { width: 32px; height: 32px; }
 .fid-login-brand span { font-size: 14px; letter-spacing: 0; font-weight: 600; color: var(--fa-text); }

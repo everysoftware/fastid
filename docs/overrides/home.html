@@ -38,12 +38,47 @@
   <section class="fid-wrap fid-section fid-performance" aria-labelledby="performance-title">
     <div class="fid-section-intro"><h2 id="performance-title">Small footprint.<br>Visible performance.</h2><p>Published measurements for OAuth machine-to-machine token issuance. Read the results, configuration and limitations before sizing your deployment.</p></div>
     <p class="fid-bench-context">FastID at 1 CPU: HS256 access tokens, 2,000 concurrent clients, no think time. FastID has one included trial.</p>
-    <div class="fid-results" tabindex="0" role="region" aria-label="Benchmark comparison; scroll to see all results">
-      <table class="fid-benchmark-table"><caption>Successful requests / sec <span>(included trials)</span></caption><thead><tr><th scope="col">Service</th><th scope="col">1 CPU</th><th scope="col">4 CPU</th><th scope="col">8 CPU</th></tr></thead><tbody>
-      <tr><th scope="row">FastID</th><td>3,803 <small>(n = 1)</small></td><td>10,706 <small>(n = 2)</small></td><td>11,187 <small>(n = 1)</small></td></tr>
-      <tr><th scope="row">Keycloak</th><td>705 <small>(n = 3)</small></td><td>12,739 <small>(n = 2)</small></td><td>14,385 <small>(n = 1)</small></td></tr>
-      <tr><th scope="row">Authentik</th><td>0 <small>100% failures (n = 3)</small></td><td>— <small>No included trials</small></td><td>— <small>No included trials</small></td></tr>
-      </tbody></table></div>
+    <div class="fid-chart" role="figure" aria-label="Benchmark results as horizontal bars on a shared 0 to 15,000 req/s scale">
+      <div class="fid-chart-head">
+        <div class="fid-chart-title"><strong>Successful requests / sec</strong> <span>(included trials)</span></div>
+        <div class="fid-chart-legend" aria-hidden="true">
+          <span><i class="is-fastid"></i>FastID</span>
+          <span><i class="is-other"></i>Keycloak</span>
+          <span><i class="is-empty"></i>Authentik</span>
+        </div>
+      </div>
+      <div class="fid-chart-axis" aria-hidden="true">
+        <span></span>
+        <div class="fid-chart-ticks">
+          <span>0</span><span>5,000</span><span>10,000</span><span>15,000 req/s</span>
+        </div>
+        <span></span>
+      </div>
+      <div class="fid-chart-group">
+        <div class="fid-chart-cpu"><h3>1 CPU</h3><span>5.4× vs Keycloak</span></div>
+        <div class="fid-chart-rows">
+          <div class="fid-bar is-fastid" style="--v:25.35"><span class="fid-bar-name">FastID</span><div class="fid-bar-track"><span class="fid-bar-fill"></span></div><span class="fid-bar-val"><strong>3,803</strong><small>n = 1</small></span></div>
+          <div class="fid-bar" style="--v:4.70"><span class="fid-bar-name">Keycloak</span><div class="fid-bar-track"><span class="fid-bar-fill"></span></div><span class="fid-bar-val"><strong>705</strong><small>n = 3</small></span></div>
+          <div class="fid-bar is-empty"><span class="fid-bar-name">Authentik</span><div class="fid-bar-track is-status"><span class="fid-bar-status">0 · 100% failures (n = 3)</span></div><span class="fid-bar-val"><strong>0</strong><small>n = 3</small></span></div>
+        </div>
+      </div>
+      <div class="fid-chart-group">
+        <div class="fid-chart-cpu"><h3>4 CPU</h3></div>
+        <div class="fid-chart-rows">
+          <div class="fid-bar is-fastid" style="--v:71.37"><span class="fid-bar-name">FastID</span><div class="fid-bar-track"><span class="fid-bar-fill"></span></div><span class="fid-bar-val"><strong>10,706</strong><small>n = 2</small></span></div>
+          <div class="fid-bar" style="--v:84.93"><span class="fid-bar-name">Keycloak</span><div class="fid-bar-track"><span class="fid-bar-fill"></span></div><span class="fid-bar-val"><strong>12,739</strong><small>n = 2</small></span></div>
+          <div class="fid-bar is-empty"><span class="fid-bar-name">Authentik</span><div class="fid-bar-track is-status"><span class="fid-bar-status">No included trials</span></div><span class="fid-bar-val"><strong>—</strong></span></div>
+        </div>
+      </div>
+      <div class="fid-chart-group">
+        <div class="fid-chart-cpu"><h3>8 CPU</h3></div>
+        <div class="fid-chart-rows">
+          <div class="fid-bar is-fastid" style="--v:74.58"><span class="fid-bar-name">FastID</span><div class="fid-bar-track"><span class="fid-bar-fill"></span></div><span class="fid-bar-val"><strong>11,187</strong><small>n = 1</small></span></div>
+          <div class="fid-bar" style="--v:95.90"><span class="fid-bar-name">Keycloak</span><div class="fid-bar-track"><span class="fid-bar-fill"></span></div><span class="fid-bar-val"><strong>14,385</strong><small>n = 1</small></span></div>
+          <div class="fid-bar is-empty"><span class="fid-bar-name">Authentik</span><div class="fid-bar-track is-status"><span class="fid-bar-status">No included trials</span></div><span class="fid-bar-val"><strong>—</strong></span></div>
+        </div>
+      </div>
+    </div>
       <a class="fid-text-link" href="{{ 'performance/' | url }}">Read the benchmark →</a>
     <p class="fid-bench-note">December 4, 2026 · local ARM64 Docker on macOS · 4 GiB IAM memory limit · 120 s warmup, 60 s measurement. Fixed-concurrency observations, not maximum capacity or interactive-login results. Native token claims and response work differ. <a href="{{ 'performance/#evidence' | url }}">Sources and full comparison</a>. Authentik recorded no successful requests in three 1-CPU trials; this failed configuration does not establish its normal serving capacity.</p>
   </section>

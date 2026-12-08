@@ -4,7 +4,6 @@ from typing import Final
 LANGUAGE_COOKIE: Final = "fastid_demo_language"
 LANGUAGES: Final = {"en", "ru"}
 RUSSIAN: dict[str, str] = {
-    "Playground · FastID integration demo": "Playground · Демонстрация интеграции с FastID",
     "Playground sections": "Разделы Playground",
     "Connect": "Подключение",
     "Account": "Аккаунт",

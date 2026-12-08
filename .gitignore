@@ -163,7 +163,8 @@ compose-prod.yml
 .worktrees/
 .codegraph/
 notes/
-.codex
+.codex/
+.impeccable/
 
 # Public configuration template for the demo (contains no credentials)
 !examples/demo/.env.example

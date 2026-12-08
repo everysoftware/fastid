@@ -24,6 +24,7 @@
     <a class="fid-stat-card" href="{{ url_for('admin:list', identity='user') }}">
       <div class="fid-stat-head">
         <span class="fid-stat-label">{{ _("USERS")|capitalize|replace('oauth', 'OAuth') }}</span>
+        <span class="fid-stat-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
       </div>
       <div class="fid-stat-value">{{ stats.total_users }}</div>
       <div class="fid-stat-meta">
@@ -37,7 +38,8 @@
 
     <a class="fid-stat-card" href="{{ url_for('admin:list', identity='app') }}">
       <div class="fid-stat-head">
-        <span class="fid-stat-label">{{ _("OAUTH APPS")|capitalize|replace('oauth', 'OAuth') }}</span>
+        <span class="fid-stat-label">{{ _("OAUTH APPS")|capitalize|replace('Oauth', 'OAuth')|replace('oauth', 'OAuth') }}</span>
+        <span class="fid-stat-icon" aria-hidden="true"><i class="fa-solid fa-cubes"></i></span>
       </div>
       <div class="fid-stat-value">{{ stats.total_apps }}</div>
       <div class="fid-stat-meta">
@@ -47,7 +49,8 @@
 
     <a class="fid-stat-card" href="{{ url_for('admin:list', identity='o-auth-provider') }}">
       <div class="fid-stat-head">
-        <span class="fid-stat-label">{{ _("OAUTH PROVIDERS")|capitalize|replace('oauth', 'OAuth') }}</span>
+        <span class="fid-stat-label">{{ _("OAUTH PROVIDERS")|capitalize|replace('Oauth', 'OAuth')|replace('oauth', 'OAuth') }}</span>
+        <span class="fid-stat-icon" aria-hidden="true"><i class="fa-solid fa-plug"></i></span>
       </div>
       <div class="fid-stat-value">{{ stats.enabled_providers }}<small> / {{ stats.total_providers }}</small></div>
       <div class="fid-stat-meta">
@@ -58,6 +61,7 @@
     <a class="fid-stat-card" href="{{ url_for('admin:list', identity='webhook') }}">
       <div class="fid-stat-head">
         <span class="fid-stat-label">{{ _("WEBHOOKS")|capitalize|replace('oauth', 'OAuth') }}</span>
+        <span class="fid-stat-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
       </div>
       <div class="fid-stat-value">{{ stats.total_webhooks }}</div>
       <div class="fid-stat-meta">
@@ -68,6 +72,7 @@
 
   <div class="fid-tool-grid">
     <a class="fid-tool-card" href="{{ url_for('admin:view-user_tools') }}?tab=register">
+      <span class="fid-tool-icon" aria-hidden="true"><i class="fa-solid fa-user-plus"></i></span>
       <div class="fid-tool-copy">
         <h3>{{ _("Register User") }}</h3>
       </div>
@@ -75,6 +80,7 @@
     </a>
 
     <a class="fid-tool-card" href="{{ url_for('admin:view-user_tools') }}?tab=token">
+      <span class="fid-tool-icon" aria-hidden="true"><i class="fa-solid fa-key"></i></span>
       <div class="fid-tool-copy">
         <h3>{{ _("Generate User Token") }}</h3>
       </div>
@@ -82,6 +88,7 @@
     </a>
 
     <a class="fid-tool-card" href="{{ url_for('admin:view-user_tools') }}?tab=impersonate">
+      <span class="fid-tool-icon" aria-hidden="true"><i class="fa-solid fa-user-secret"></i></span>
       <div class="fid-tool-copy">
         <h3>{{ _("Impersonate User") }}</h3>
       </div>
