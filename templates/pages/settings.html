@@ -5,17 +5,17 @@
 <main class="account-shell account-layout">
     <nav class="account-tabs" aria-label="{{ _('Account pages') }}"><a href="/profile">{{ icon("user") }} {{ _("Profile") }}</a><a href="/settings" aria-current="page">{{ icon("settings") }} {{ _("Settings") }}</a></nav>
     <div class="account-content">
-    <div class="account-page-heading"><h1><span class="account-title-icon">{{ icon("settings", 23) }}</span>{{ _("Account settings") }}</h1><p>{{ _("Manage your security and connected services.") }}</p></div>
-    <section class="card account-panel"><h2 class="settings-section-heading"><span class="settings-section-icon">{{ icon("mail", 20) }}</span>{{ _("Email address") }}</h2><p class="text-muted">{{ user.email or 'No email address added' }}</p><a href="/verify-action?action=change-email" class="btn btn-outline-primary">{{ icon("edit", 16) }} {{ _("Change email") }}</a></section>
-    <section class="card account-panel"><h2 class="settings-section-heading"><span class="settings-section-icon">{{ icon("lock", 20) }}</span>{{ _("Password & security") }}</h2><p class="text-muted">{{ _("Keep your account protected with a strong password.") }}</p><a href="/verify-action?action=change-password" class="btn btn-outline-primary">{{ icon("lock", 16) }} {{ _("Change password") }}</a></section>
-    <section class="card account-panel"><h2 class="settings-section-heading"><span class="settings-section-icon">{{ icon("link", 20) }}</span>{{ _("Connected services") }}</h2><p class="text-muted">Choose how you sign in to {{ app_title }}.</p>
+    <div class="account-page-heading"><h1>{{ _("Account settings") }}</h1><p>{{ _("Manage your security and connected services.") }}</p></div>
+    <section class="card account-panel"><h2 class="settings-section-heading">{{ _("Email address") }}</h2><p class="text-muted">{{ user.email or _("No email address added") }}</p><a href="/verify-action?action=change-email" class="btn btn-outline-primary">{{ icon("edit", 16) }} {{ _("Change email") }}</a></section>
+    <section class="card account-panel"><h2 class="settings-section-heading">{{ _("Password & security") }}</h2><p class="text-muted">{{ _("Keep your account protected with a strong password.") }}</p><a href="/verify-action?action=change-password" class="btn btn-outline-primary">{{ icon("lock", 16) }} {{ _("Change password") }}</a></section>
+    <section class="card account-panel"><h2 class="settings-section-heading">{{ _("Connected services") }}</h2><p class="text-muted">{{ _("Choose how you sign in to %(title)s.", title=app_title) }}</p>
         {% for provider in providers_meta.enabled_providers %}
         <div class="provider-setting"><div><i class="fab {{ provider.icon }} me-2" aria-hidden="true"></i><strong>{{ provider.title }}</strong></div>
             {% if provider.name in connected_providers %}<a href="{{ provider.revoke_url }}" class="btn btn-outline-danger btn-sm">{{ icon("link", 16) }} {{ _("Disconnect") }}</a>{% else %}<a href="{{ provider.authorization_url }}" class="btn btn-outline-primary btn-sm">{{ icon("link", 16) }} {{ _("Connect") }}</a>{% endif %}
         </div>
         {% else %}<p class="small text-muted mb-0">{{ _("No external sign-in providers are enabled.") }}</p>{% endfor %}
     </section>
-    <section class="card account-panel danger-panel"><h2 class="settings-section-heading"><span class="settings-section-icon">{{ icon("trash", 20) }}</span>{{ _("Delete account") }}</h2><p class="text-muted">{{ _("Permanently remove your account. This action requires confirmation.") }}</p><a href="/verify-action?action=delete-account" class="btn btn-outline-danger">{{ icon("trash", 16) }} {{ _("Delete account") }}</a></section>
+    <section class="card account-panel danger-panel"><h2 class="settings-section-heading">{{ _("Delete account") }}</h2><p class="text-muted">{{ _("Permanently remove your account. This action requires confirmation.") }}</p><a href="/verify-action?action=delete-account" class="btn btn-outline-danger">{{ icon("trash", 16) }} {{ _("Delete account") }}</a></section>
     </div>
 </main>
 {% endblock %}

@@ -30,23 +30,27 @@
             <div class="row d-flex align-items-center justify-content-center h-100">
                 <div class="auth-column">
                     <form id="registerForm" class="needs-validation auth-panel">
-                        <div class="auth-emblem"><img src="{{ favicon_url }}" alt=""><span>{{ _("YOUR %(title)s ACCOUNT", title=app_title|upper) }}</span></div>
-                        <h4 class="text-center mb-4">{{ _("Sign up") }}</h4>
+                        <div class="auth-emblem"><img src="{{ favicon_url }}" alt=""></div>
+                        <h1 class="text-center mb-4">{{ _("Sign up") }}</h1>
 
                         <div data-mdb-input-init class="form-outline mb-4">
+                            <label class="form-label" for="name">{{ _("First Name") }}</label>
                             <input type="text" id="name" class="form-control form-control-lg" placeholder="{{ _('First Name') }}"
                                    required/>
                         </div>
                         <div data-mdb-input-init class="form-outline mb-4">
+                            <label class="form-label" for="email">{{ _("Email") }}</label>
                             <input type="email" id="email" class="form-control form-control-lg" placeholder="{{ _('Email') }}"
                                    required/>
                         </div>
                         <div data-mdb-input-init class="form-outline mb-4">
+                            <label class="form-label" for="password">{{ _("Password") }}</label>
                             <input type="password" id="password" class="form-control form-control-lg"
                                    placeholder="{{ _('Password') }}"
                                    required/>
                         </div>
                         <div data-mdb-input-init class="form-outline mb-4">
+                            <label class="form-label" for="confirmPassword">{{ _("Confirm Password") }}</label>
                             <input type="password" id="confirmPassword" class="form-control form-control-lg"
                                    placeholder="{{ _('Confirm Password') }}"
                                    required/>
@@ -59,10 +63,6 @@
                             </div>
                         </div>
 
-                        <label class="form-label" for="name" hidden>{{ _("Name") }}</label>
-                        <label class="form-label" for="email" hidden>{{ _("Email") }}</label>
-                        <label class="form-label" for="password" hidden>{{ _("Password") }}</label>
-                        <label class="form-label" for="confirmPassword" hidden>{{ _("Confirm Password") }}</label>
 
                         <!-- Submit button -->
                         <button id="registerBtn" type="submit" data-mdb-ripple-init

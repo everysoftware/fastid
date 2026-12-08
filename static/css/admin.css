@@ -6,7 +6,7 @@
     --fa-surface-3: #e7ebf0;
     --fa-text: #15181e;
     --fa-text-2: #4a5160;
-    --fa-muted: #6c7382;
+    --fa-muted: #616977;
     --fa-line: #e4e7ee;
     --fa-line-strong: #d1d6e2;
 
@@ -21,7 +21,7 @@
     --fa-danger-border: rgba(220, 38, 38, 0.26);
 
     --fa-code-bg: #f3f5f8;
-    --fa-shadow: 0 8px 28px -12px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --fa-shadow: none;
 
     /* Tabler / Bootstrap CSS variables override */
     --tblr-font-sans-serif: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -48,12 +48,12 @@
         --fa-surface-3: #232833;
         --fa-text: #eef0f4;
         --fa-text-2: #bcc2cf;
-        --fa-muted: #848c9c;
+        --fa-muted: #a0a9b8;
         --fa-line: rgba(255, 255, 255, 0.08);
         --fa-line-strong: rgba(255, 255, 255, 0.16);
 
-        --fa-accent: #2ea043;
-        --fa-accent-hover: #36b24d;
+        --fa-accent: #238636;
+        --fa-accent-hover: #277e36;
         --fa-accent-text: #56d364;
         --fa-accent-soft: rgba(46, 160, 67, 0.12);
         --fa-accent-border: rgba(86, 211, 100, 0.24);
@@ -63,7 +63,7 @@
         --fa-danger-border: rgba(248, 113, 113, 0.28);
 
         --fa-code-bg: #101318;
-        --fa-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.65);
+        --fa-shadow: none;
 
         --tblr-body-bg: var(--fa-bg);
         --tblr-body-color: var(--fa-text);
@@ -102,17 +102,12 @@ body.fastid-admin pre {
 }
 
 /* ==========================================================================
-   Login Screen (Scenic Mountain Background matching FastID Auth)
+   Login Screen (Administrative sign-in)
    ========================================================================== */
 
 body.fastid-admin-login {
     min-height: 100dvh;
-    background-color: #4c535c;
-    background-image: url("/static/assets/consent-mountains.jpg?v=4");
-    background-position: center 60%;
-    background-size: cover;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
+    background: var(--fa-bg);
 }
 
 .fid-login-wrap {
@@ -126,10 +121,10 @@ body.fastid-admin-login {
     width: 100%;
     max-width: 440px;
     padding: 34px 32px 28px;
-    border-radius: 22px;
+    border-radius: 6px;
     background: var(--fa-surface);
     border: 1px solid var(--fa-line-strong);
-    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.34), 0 2px 10px rgba(0, 0, 0, 0.14);
+    box-shadow: none;
 }
 
 .fid-login-brand {
@@ -143,14 +138,14 @@ body.fastid-admin-login {
 .fid-login-brand img {
     width: 48px;
     height: 48px;
-    border-radius: 13px;
+    border-radius: 6px;
     object-fit: contain;
 }
 
 .fid-login-brand span {
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.16em;
+    letter-spacing: 0;
     color: var(--fa-muted);
 }
 
@@ -200,13 +195,13 @@ body.fastid-admin-login {
     border-right: 1px solid var(--fa-line) !important;
     color: var(--fa-text) !important;
     box-shadow: none !important;
-    width: 262px !important;
+    width: 232px !important;
     padding: 0 !important;
 }
 
 @media (min-width: 992px) {
     .navbar-vertical.navbar-expand-lg.fid-sidebar + .page-wrapper {
-        margin-left: 262px;
+        margin-left: 232px;
     }
 }
 
@@ -238,7 +233,7 @@ body.fastid-admin-login {
 .fid-brand-icon {
     width: 30px;
     height: 30px;
-    border-radius: 8px;
+    border-radius: 6px;
     object-fit: contain;
 }
 
@@ -249,20 +244,18 @@ body.fastid-admin-login {
 }
 
 .fid-brand-badge {
-    font-size: 9.5px;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.1em;
-    color: var(--fa-accent-text);
-    background: var(--fa-accent-soft);
-    border: 1px solid var(--fa-accent-border);
-    padding: 2px 7px;
-    border-radius: 999px;
+    letter-spacing: 0;
+    color: var(--fa-muted);
+    padding: 2px 0;
+    border-radius: 4px;
 }
 
 .fid-toggler {
     color: var(--fa-text);
     border: 1px solid var(--fa-line);
-    border-radius: 8px;
+    border-radius: 6px;
     padding: 6px 10px;
 }
 
@@ -298,7 +291,7 @@ body.fastid-admin-login {
     align-items: center;
     gap: 10px;
     padding: 8px 11px !important;
-    border-radius: 10px;
+    border-radius: 6px;
     font-size: 13px;
     font-weight: 500;
     color: var(--fa-text-2) !important;
@@ -312,9 +305,9 @@ body.fastid-admin-login {
 }
 
 .fid-sidebar .nav-link.active {
-    background: var(--fa-accent-soft) !important;
-    color: var(--fa-accent-text) !important;
-    box-shadow: inset 0 0 0 1px var(--fa-accent-border);
+    background: var(--fa-surface-3) !important;
+    color: var(--fa-text) !important;
+    box-shadow: none;
 }
 
 .fid-sidebar .nav-link-icon {
@@ -336,10 +329,10 @@ body.fastid-admin-login {
 }
 
 .fid-sidebar .nav-item.dropdown > .nav-link.dropdown-toggle {
-    font-size: 10.5px;
+    font-size: 12px;
     font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.09em;
+    text-transform: none;
+    letter-spacing: 0;
     color: var(--fa-muted) !important;
     padding: 6px 11px !important;
     background: transparent !important;
@@ -390,9 +383,7 @@ body.fastid-admin-login {
     gap: 16px;
     flex-wrap: wrap;
     padding: 14px 28px;
-    background: color-mix(in srgb, var(--fa-bg) 86%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    background: var(--fa-bg);
     border-bottom: 1px solid var(--fa-line);
 }
 
@@ -444,7 +435,6 @@ body.fastid-admin-login {
 
 .fid-container .card {
     min-width: 0;
-    overflow: hidden;
 }
 
 /* ==========================================================================
@@ -452,7 +442,7 @@ body.fastid-admin-login {
    ========================================================================== */
 
 body.fastid-admin .btn {
-    border-radius: 10px;
+    border-radius: 6px;
     font-size: 13px;
     font-weight: 500;
     border-color: var(--fa-line-strong);
@@ -484,8 +474,8 @@ body.fastid-admin .fid-btn-accent:hover {
 }
 
 body.fastid-admin .btn-danger {
-    background: var(--fa-danger) !important;
-    border-color: var(--fa-danger) !important;
+    background: #b91c1c !important;
+    border-color: #b91c1c !important;
     color: #ffffff !important;
 }
 
@@ -510,8 +500,8 @@ body.fastid-admin .btn-danger {
 }
 
 .fid-btn-danger-soft:hover {
-    background: var(--fa-danger) !important;
-    border-color: var(--fa-danger) !important;
+    background: #b91c1c !important;
+    border-color: #b91c1c !important;
     color: #ffffff !important;
 }
 
@@ -519,7 +509,7 @@ body.fastid-admin .btn-danger {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    border-radius: 999px !important;
+    border-radius: 4px !important;
     padding: 5px 12px !important;
     font-size: 12px !important;
     background: var(--fa-surface) !important;
@@ -537,10 +527,10 @@ body.fastid-admin .btn-danger {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
-    padding: 3px 9px;
-    border-radius: 999px;
+    padding: 2px 6px;
+    border-radius: 4px;
     background: var(--fa-surface-2);
     border: 1px solid var(--fa-line);
     color: var(--fa-muted);
@@ -566,7 +556,7 @@ body.fastid-admin .btn-danger {
 body.fastid-admin .card {
     background: var(--fa-surface);
     border: 1px solid var(--fa-line);
-    border-radius: 16px;
+    border-radius: 6px;
     box-shadow: var(--fa-shadow);
     color: var(--fa-text);
 }
@@ -601,9 +591,9 @@ body.fastid-admin .table {
 body.fastid-admin .table thead th {
     background: var(--fa-surface-2);
     color: var(--fa-muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: 0;
     border-bottom: 1px solid var(--fa-line);
     padding-top: 11px;
     padding-bottom: 11px;
@@ -625,9 +615,10 @@ body.fastid-admin .form-select,
 body.fastid-admin textarea.form-control {
     background-color: var(--fa-surface-2);
     border: 1px solid var(--fa-line-strong);
-    border-radius: 10px;
+    border-radius: 6px;
     color: var(--fa-text);
-    font-size: 13.5px;
+    font-size: 14px;
+    box-shadow: none;
     padding: 9px 12px;
 }
 
@@ -640,7 +631,7 @@ body.fastid-admin .form-select:focus {
 }
 
 body.fastid-admin .form-label {
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--fa-text-2);
 }
@@ -667,7 +658,7 @@ body.fastid-admin .page-link {
     background: var(--fa-surface-2);
     border-color: var(--fa-line);
     color: var(--fa-text-2);
-    border-radius: 8px;
+    border-radius: 6px;
 }
 
 body.fastid-admin .page-item.active .page-link {
@@ -679,14 +670,14 @@ body.fastid-admin .page-item.active .page-link {
 body.fastid-admin .dropdown-menu {
     background: var(--fa-surface);
     border: 1px solid var(--fa-line-strong);
-    border-radius: 12px;
+    border-radius: 6px;
     box-shadow: var(--fa-shadow);
     padding: 6px;
 }
 
 body.fastid-admin .dropdown-item {
     color: var(--fa-text-2);
-    border-radius: 8px;
+    border-radius: 6px;
     font-size: 13px;
 }
 
@@ -698,7 +689,7 @@ body.fastid-admin .dropdown-item:hover {
 body.fastid-admin .modal-content {
     background: var(--fa-surface);
     border: 1px solid var(--fa-line-strong);
-    border-radius: 16px;
+    border-radius: 6px;
     color: var(--fa-text);
 }
 
@@ -712,7 +703,7 @@ body.fastid-admin .select2-container--default .select2-selection--single,
 body.fastid-admin .select2-container--default .select2-selection--multiple {
     background: var(--fa-surface-2);
     border: 1px solid var(--fa-line-strong);
-    border-radius: 10px;
+    border-radius: 6px;
     min-height: 38px;
     color: var(--fa-text);
 }
@@ -759,15 +750,6 @@ body.fastid-admin .select2-results__option--highlighted {
    Dashboard & User Tools Components
    ========================================================================== */
 
-.fid-kicker {
-    display: inline-block;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.1em;
-    color: var(--fa-muted);
-    margin-bottom: 3px;
-}
-
 .fid-card-header {
     display: flex;
     align-items: center;
@@ -782,13 +764,19 @@ body.fastid-admin .select2-results__option--highlighted {
     gap: 12px;
     flex-wrap: wrap;
     padding: 12px 16px;
-    margin-bottom: 18px;
-    border-radius: 14px;
+    margin-bottom: 20px;
+    border-radius: 8px;
     background: var(--fa-surface);
-    border: 1px solid var(--fa-accent-border);
+    border: 1px solid var(--fa-line);
 }
 
-.fid-session-banner-info,
+.fid-session-banner-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
 .fid-session-banner-actions {
     display: flex;
     align-items: center;
@@ -808,132 +796,161 @@ body.fastid-admin .select2-results__option--highlighted {
 .fid-stat-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-    margin-bottom: 18px;
+    gap: 16px;
+    margin-bottom: 16px;
 }
 
 .fid-stat-card {
-    display: grid;
-    gap: 8px;
-    padding: 18px;
-    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 18px 20px;
+    border-radius: 8px;
     background: var(--fa-surface);
     border: 1px solid var(--fa-line);
     color: var(--fa-text) !important;
     text-decoration: none !important;
-    transition: border-color 0.15s ease, transform 0.15s ease;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .fid-stat-card:hover {
-    border-color: var(--fa-accent-border);
-    transform: translateY(-2px);
+    border-color: var(--fa-line-strong);
+    background: var(--fa-surface);
+    text-decoration: none !important;
 }
 
 .fid-stat-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
 }
 
 .fid-stat-label {
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.09em;
-    color: var(--fa-muted);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--fa-text-2);
 }
 
 .fid-stat-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--fa-surface-2);
+    color: var(--fa-muted);
     display: grid;
     place-items: center;
-    background: var(--fa-accent-soft);
+    font-size: 12px;
+    flex-shrink: 0;
+    transition: color 0.14s ease, background-color 0.14s ease;
+}
+
+.fid-stat-card:hover .fid-stat-icon {
     color: var(--fa-accent-text);
-    font-size: 13px;
+    background: var(--fa-accent-soft);
 }
 
 .fid-stat-value {
     font-size: 28px;
     font-weight: 600;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
+    color: var(--fa-text);
 }
 
 .fid-stat-value small {
-    font-size: 15px;
-    font-weight: 400;
+    font-size: 16px;
     color: var(--fa-muted);
+    font-weight: 400;
 }
 
 .fid-stat-meta {
     display: flex;
-    align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
-    font-size: 12px;
+    gap: 4px 6px;
     color: var(--fa-muted);
+    font-size: 12px;
+    line-height: 1.45;
 }
 
 .fid-tool-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+    gap: 12px;
+    margin-bottom: 20px;
 }
 
 .fid-tool-card {
     display: flex;
-    align-items: flex-start;
-    gap: 14px;
-    padding: 18px;
-    border-radius: 16px;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 16px;
+    border-radius: 8px;
     background: var(--fa-surface);
     border: 1px solid var(--fa-line);
     color: var(--fa-text) !important;
     text-decoration: none !important;
-    transition: border-color 0.15s ease, transform 0.15s ease;
+    transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .fid-tool-card:hover {
-    border-color: var(--fa-accent-border);
-    transform: translateY(-2px);
+    border-color: var(--fa-line-strong);
+    background: var(--fa-surface-2);
+    text-decoration: none !important;
 }
 
 .fid-tool-icon {
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: var(--fa-surface-2);
+    color: var(--fa-text-2);
     display: grid;
     place-items: center;
+    font-size: 13px;
     flex-shrink: 0;
+}
+
+.fid-tool-card:hover .fid-tool-icon {
     background: var(--fa-accent-soft);
-    border: 1px solid var(--fa-accent-border);
     color: var(--fa-accent-text);
-    font-size: 15px;
 }
 
 .fid-tool-copy {
-    flex: 1;
     min-width: 0;
+    flex: 1 1 auto;
 }
 
 .fid-tool-copy h3 {
-    margin: 0 0 4px;
-    font-size: 15px;
-    font-weight: 600;
-}
-
-.fid-tool-copy p {
     margin: 0;
-    font-size: 12.5px;
-    color: var(--fa-muted);
-    line-height: 1.5;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--fa-text);
 }
 
 .fid-tool-arrow {
+    font-size: 12px;
     color: var(--fa-muted);
-    margin-top: 2px;
+    transition: transform 0.14s ease, color 0.14s ease;
+}
+
+.fid-tool-card:hover .fid-tool-arrow {
+    color: var(--fa-text);
+    transform: translateX(2px);
+}
+
+@media (max-width: 1199px) {
+    .fid-stat-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    .fid-tool-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
 }
 
 .fid-user-cell {
@@ -945,13 +962,13 @@ body.fastid-admin .select2-results__option--highlighted {
 .fid-avatar {
     width: 34px;
     height: 34px;
-    border-radius: 10px;
+    border-radius: 6px;
     display: grid;
     place-items: center;
     flex-shrink: 0;
     background: var(--fa-surface-2);
     border: 1px solid var(--fa-line-strong);
-    color: var(--fa-accent-text);
+    color: var(--fa-text-2);
     font-size: 13px;
     font-weight: 600;
 }
@@ -959,7 +976,7 @@ body.fastid-admin .select2-results__option--highlighted {
 .fid-avatar-lg {
     width: 46px;
     height: 46px;
-    border-radius: 13px;
+    border-radius: 6px;
     font-size: 18px;
 }
 
@@ -970,7 +987,7 @@ body.fastid-admin .select2-results__option--highlighted {
 
 .fid-user-id {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--fa-muted);
 }
 
@@ -984,51 +1001,18 @@ body.fastid-admin .select2-results__option--highlighted {
     margin-bottom: 18px;
 }
 
-.fid-pill-tabs {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px;
-    border-radius: 999px;
-    background: var(--fa-surface);
-    border: 1px solid var(--fa-line);
-}
-
-.fid-pill-tab {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    height: 34px;
-    padding: 0 14px;
-    border-radius: 999px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--fa-muted) !important;
-    text-decoration: none !important;
-    transition: background-color 0.14s ease, color 0.14s ease;
-}
-
-.fid-pill-tab:hover {
-    background: var(--fa-surface-2);
-    color: var(--fa-text) !important;
-}
-
-.fid-pill-tab.is-active {
-    background: var(--fa-surface-3);
-    color: var(--fa-text) !important;
-    box-shadow: inset 0 0 0 1px var(--fa-line-strong);
-}
-
-.fid-pill-tab.is-active i {
-    color: var(--fa-accent-text);
-}
+.fid-pill-tabs { display: flex; flex-wrap: wrap; gap: 0 24px; border-bottom: 1px solid var(--fa-line); }
+.fid-pill-tab { display: inline-flex; align-items: center; min-height: 44px; padding: 10px 0; border-bottom: 2px solid transparent; font-size: 13px; font-weight: 500; color: var(--fa-muted) !important; text-decoration: none !important; }
+.fid-pill-tab:hover { color: var(--fa-text) !important; border-color: var(--fa-line-strong); }
+.fid-pill-tab.is-active { color: var(--fa-text) !important; border-color: var(--fa-text); }
+.fid-pill-tab i { display: none; }
 
 .fid-active-session-chip {
     display: inline-flex;
     align-items: center;
     gap: 8px;
     padding: 6px 12px;
-    border-radius: 999px;
+    border-radius: 4px;
     background: var(--fa-accent-soft);
     border: 1px solid var(--fa-accent-border);
     color: var(--fa-accent-text);
@@ -1048,7 +1032,7 @@ body.fastid-admin .select2-results__option--highlighted {
 }
 
 .fid-panel-accent {
-    border-color: var(--fa-accent-border) !important;
+    border-color: var(--fa-line) !important;
 }
 
 .fid-form-grid-2 {
@@ -1073,7 +1057,7 @@ body.fastid-admin .select2-results__option--highlighted {
     background: none;
     border: 0;
     padding: 0;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 500;
     color: var(--fa-accent-text);
     cursor: pointer;
@@ -1099,7 +1083,7 @@ body.fastid-admin .select2-results__option--highlighted {
     width: 30px;
     height: 30px;
     border: 0;
-    border-radius: 7px;
+    border-radius: 6px;
     background: transparent;
     color: var(--fa-muted);
     display: grid;
@@ -1124,7 +1108,7 @@ body.fastid-admin .select2-results__option--highlighted {
     justify-content: space-between;
     gap: 10px;
     padding: 12px;
-    border-radius: 12px;
+    border-radius: 6px;
     background: var(--fa-surface-2);
     border: 1px solid var(--fa-line);
     cursor: pointer;
@@ -1139,13 +1123,13 @@ body.fastid-admin .select2-results__option--highlighted {
 
 .fid-switch-card strong {
     display: block;
-    font-size: 12.5px;
+    font-size: 13px;
     color: var(--fa-text);
 }
 
 .fid-switch-card small {
     display: block;
-    font-size: 11px;
+    font-size: 12px;
     color: var(--fa-muted);
     margin-top: 2px;
 }
@@ -1161,7 +1145,7 @@ body.fastid-admin .select2-results__option--highlighted {
     align-items: center;
     gap: 7px;
     padding: 6px 12px;
-    border-radius: 9px;
+    border-radius: 6px;
     background: var(--fa-surface-2);
     border: 1px solid var(--fa-line);
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -1190,7 +1174,7 @@ body.fastid-admin .select2-results__option--highlighted {
     border: 1px solid var(--fa-line);
     background: var(--fa-surface-2);
     color: var(--fa-muted);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 500;
     cursor: pointer;
 }
@@ -1203,7 +1187,7 @@ body.fastid-admin .select2-results__option--highlighted {
 .fid-code-block {
     margin: 0;
     padding: 12px 14px;
-    border-radius: 11px;
+    border-radius: 6px;
     background: var(--fa-code-bg);
     border: 1px solid var(--fa-line);
     color: var(--fa-text-2);
@@ -1217,11 +1201,11 @@ body.fastid-admin .select2-results__option--highlighted {
 
 .fid-token-raw {
     max-height: 140px;
-    color: var(--fa-accent-text);
+    color: var(--fa-text-2);
 }
 
 .fid-code-inline {
-    font-size: 11px;
+    font-size: 12px;
     color: var(--fa-muted);
     background: var(--fa-surface-2);
     border: 1px solid var(--fa-line);
@@ -1230,7 +1214,7 @@ body.fastid-admin .select2-results__option--highlighted {
 }
 
 .fid-drawer {
-    border-radius: 11px;
+    border-radius: 6px;
     background: var(--fa-surface-2);
     border: 1px solid var(--fa-line);
     padding: 10px 12px;
@@ -1238,7 +1222,7 @@ body.fastid-admin .select2-results__option--highlighted {
 
 .fid-drawer summary {
     cursor: pointer;
-    font-size: 12.5px;
+    font-size: 13px;
     font-weight: 500;
     color: var(--fa-text-2);
 }
@@ -1259,7 +1243,7 @@ body.fastid-admin .select2-results__option--highlighted {
     align-items: center;
     gap: 10px;
     padding: 12px 15px;
-    border-radius: 12px;
+    border-radius: 6px;
     font-size: 13px;
     border: 1px solid var(--fa-line);
     background: var(--fa-surface-2);
@@ -1317,10 +1301,10 @@ body.fastid-admin .select2-results__option--highlighted {
 }
 
 .lang-switch { position: relative; font-size: 12px; }
-.lang-switch summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 8px; color: var(--fid-muted, #8b949e); }
+.lang-switch summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; color: var(--fa-muted); }
 .lang-switch summary::-webkit-details-marker { display: none; }
-.lang-switch summary:hover, .lang-switch[open] summary { color: var(--fid-accent, #3fb950); }
-.lang-switch-menu { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); min-width: 120px; padding: 6px; border-radius: 10px; background: var(--fid-surface, #161b22); border: 1px solid var(--fid-line, #30363d); box-shadow: 0 8px 24px rgba(0,0,0,.25); z-index: 50; display: flex; flex-direction: column; }
+.lang-switch summary:hover, .lang-switch[open] summary { color: var(--fa-text); }
+.lang-switch-menu { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); min-width: 120px; padding: 6px; border-radius: 6px; background: var(--fa-surface); border: 1px solid var(--fa-line-strong); box-shadow: none; z-index: 50; display: flex; flex-direction: column; }
 .lang-switch-menu a { padding: 6px 10px; border-radius: 6px; color: inherit; text-decoration: none; white-space: nowrap; }
 .lang-switch-menu a:hover { background: rgba(127,127,127,.15); }
 
@@ -1353,7 +1337,7 @@ body.fastid-admin .select2-results__option--highlighted {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 10px;
+    border-radius: 6px;
     background: var(--fa-surface-2);
     border: 1px solid var(--fa-line-strong);
     color: var(--fa-muted);
@@ -1376,7 +1360,7 @@ body.fastid-admin .select2-results__option--highlighted {
     align-items: center;
     gap: 6px;
     padding: 5px 11px;
-    border-radius: 8px;
+    border-radius: 6px;
     font-size: 12px;
     font-weight: 500;
     background: var(--fa-surface-2);
@@ -1389,6 +1373,82 @@ body.fastid-admin .select2-results__option--highlighted {
     border-color: var(--fa-accent-border);
     color: var(--fa-accent-text);
 }
+
+/* Workspace primitives and responsive table controls. */
+body.fastid-admin { --tblr-border-radius: 6px; --tblr-border-radius-lg: 6px; }
+body.fastid-admin a { color: var(--fa-text-2); text-underline-offset: 3px; }
+body.fastid-admin a:focus-visible, body.fastid-admin button:focus-visible,
+body.fastid-admin input:focus-visible, body.fastid-admin summary:focus-visible {
+    outline: 2px solid var(--fa-text-2); outline-offset: 3px;
+}
+body.fastid-admin ::selection { background: var(--fa-accent-soft); color: var(--fa-text); }
+body.fastid-admin * { scrollbar-color: var(--fa-line-strong) var(--fa-bg); }
+body.fastid-admin input, body.fastid-admin textarea { caret-color: var(--fa-text); }
+body.fastid-admin .text-muted, body.fastid-admin small { color: var(--fa-muted) !important; }
+body.fastid-admin small, body.fastid-admin .small { font-size: 12px; }
+body.fastid-admin .table thead th { font-size: 13px; text-transform: none; letter-spacing: 0; }
+body.fastid-admin .table td { font-size: 13px; font-variant-numeric: tabular-nums; }
+body.fastid-admin .form-label { font-size: 13px; }
+body.fastid-admin .card { box-shadow: none; }
+body.fastid-admin .card-header { flex-wrap: wrap; gap: 12px; }
+body.fastid-admin .card-footer { flex-wrap: wrap; }
+body.fastid-admin .form-control::placeholder { color: var(--fa-muted); opacity: 1; }
+body.fastid-admin .btn:disabled, body.fastid-admin .btn.disabled { opacity: .55; cursor: not-allowed; }
+body.fastid-admin .select2-container { max-width: 100%; }
+body.fastid-admin .select2-search__field { background: var(--fa-surface); color: var(--fa-text); }
+body.fastid-admin .select2-container--default .select2-selection--multiple .select2-selection__choice { background: var(--fa-surface-3); border-color: var(--fa-line-strong); color: var(--fa-text); }
+.fid-tools-grid { grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr); gap: 40px; }
+body.fastid-admin .fid-tools-grid > .card, body.fastid-admin .fid-side-stack > .card { background: transparent; border: 0; border-radius: 0; }
+.fid-tools-grid .card-header, .fid-tools-grid .card-body { padding-left: 0; padding-right: 0; }
+body.fastid-admin .fid-side-stack > .card + .card { border-top: 1px solid var(--fa-line); padding-top: 16px; }
+.fid-switch-grid { grid-template-columns: 1fr; gap: 0; }
+.fid-switch-card { padding: 12px 0; border: 0; border-bottom: 1px solid var(--fa-line); background: transparent; border-radius: 0; }
+.fid-switch-card strong { font-size: 13px; font-weight: 500; }
+.fid-switch-card small { font-size: 12px; }
+.fid-drawer { border: 0; border-bottom: 1px solid var(--fa-line); border-radius: 0; padding: 12px 0; background: transparent; }
+.fid-login-brand { flex-direction: row; justify-content: flex-start; margin-bottom: 28px; }
+.fid-login-brand img { width: 32px; height: 32px; }
+.fid-login-brand span { font-size: 14px; letter-spacing: 0; font-weight: 600; color: var(--fa-text); }
+.fid-login-title, .fid-login-sub { text-align: left; }
+.fid-login-title { font-size: 24px; line-height: 1.3; }
+.fid-login-sub { line-height: 1.6; margin-top: 8px; }
+.fid-login-wrap { align-content: center; gap: 20px; }
+.fid-login-footer { flex-wrap: wrap; line-height: 1.6; }
+.fid-login-footer i, .fid-alert-info i { color: var(--fa-muted); }
+.fid-list-layout { display: flex; align-items: flex-start; gap: 24px; }
+.fid-list-main { flex: 1 1 0; min-width: 0; }
+.fid-list-filters { flex: 0 0 240px; min-width: 0; }
+.fid-list-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.fid-list-search { flex: 1 1 300px; max-width: 440px; min-width: 0; }
+.fid-list-container { padding: 0; }
+.fid-detail-table td:last-child { white-space: normal; overflow-wrap: anywhere; min-width: 180px; }
+@media (max-width: 1199px) {
+    .fid-list-layout { flex-direction: column; }
+    .fid-list-main, .fid-list-filters { width: 100%; flex: auto; }
+    .fid-container #filter-sidebar { width: 100%; }
+}
+@media (max-width: 991px) {
+    .fid-sidebar { width: 100% !important; }
+    .fid-sidebar-inner { height: auto; }
+    .fid-sidebar-footer { display: flex; flex-wrap: wrap; align-items: center; }
+    .fid-sidebar-footer .btn { width: auto !important; }
+    .fid-tools-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .fid-side-stack { border-top: 1px solid var(--fa-line); padding-top: 12px; }
+}
+@media (max-width: 720px) {
+    .fid-stat-grid { grid-template-columns: minmax(0, 1fr); }
+    .fid-login-card { padding: 28px 20px; }
+    .fid-topbar-title .page-title { font-size: 22px; }
+    .fid-label-row { flex-wrap: wrap; }
+    .fid-ttl-presets { flex-wrap: wrap; }
+    body.fastid-admin .card-header, body.fastid-admin .card-body, body.fastid-admin .card-footer { padding-left: 14px; padding-right: 14px; }
+    .fid-tools-grid .card-header, .fid-tools-grid .card-body { padding-left: 0; padding-right: 0; }
+    .fid-list-search { flex-basis: 100%; width: 100%; }
+    .fid-container .pagination { flex-wrap: wrap; margin-left: 0 !important; }
+    .fid-list-main .card-header > .ms-auto { margin-left: 0 !important; }
+    .fid-list-main .card-header .ms-3 { margin-left: 0 !important; margin-right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { body.fastid-admin *, body.fastid-admin *::before, body.fastid-admin *::after { transition: none !important; animation: none !important; } }
 
 /* ==========================================================================
    Visual Template Editor (Email & Telegram)

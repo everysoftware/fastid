@@ -55,7 +55,7 @@
       <div class="fid-topbar-title">
         {% block content_header %}
         <div class="fid-header-stack">
-          <h2 class="page-title">{{ _(title) if title else (_(model_view.name_plural) if model_view is defined else admin.title) }}</h2>
+          <h1 class="page-title">{{ _(title) if title else (_(model_view.name_plural) if model_view is defined else admin.title) }}</h1>
           {% if subtitle %}
           <div class="page-pretitle">{{ _(subtitle) }}</div>
           {% elif model_view is defined and model_view.category %}
@@ -64,28 +64,7 @@
         </div>
         {% endblock %}
       </div>
-      <div class="fid-topbar-actions">
-        {% if request.url.path == url_for('admin:view-app_tools').path %}
-        {% for value, icon, label in [('register', 'fa-cube', 'Register App'), ('token', 'fa-key', 'Generate App Token'), ('rotate', 'fa-arrows-rotate', 'Rotate Client Secret')] %}
-        <a href="{{ url_for('admin:view-app_tools') }}?tab={{ value }}{% if selected_app %}&app_id={{ selected_app.id }}{% endif %}" class="btn btn-sm fid-pill-btn">
-          <i class="fa-solid {{ icon }}"></i><span>{{ _(label) }}</span>
-        </a>
-        {% endfor %}
-        {% else %}
-        <a href="{{ url_for('admin:view-user_tools') }}?tab=register" class="btn btn-sm fid-pill-btn">
-          <i class="fa-solid fa-user-plus"></i>
-          <span>{{ _("Register User") }}</span>
-        </a>
-        <a href="{{ url_for('admin:view-user_tools') }}?tab=token" class="btn btn-sm fid-pill-btn">
-          <i class="fa-solid fa-key"></i>
-          <span>{{ _("Issue Token") }}</span>
-        </a>
-        <a href="{{ url_for('admin:view-user_tools') }}?tab=impersonate" class="btn btn-sm fid-pill-btn">
-          <i class="fa-solid fa-user-secret"></i>
-          <span>{{ _("Impersonate") }}</span>
-        </a>
-        {% endif %}
-      </div>
+
     </div>
 
     <div class="page-body flex-grow-1 fid-body">

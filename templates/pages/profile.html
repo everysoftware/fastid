@@ -7,7 +7,7 @@
 <main class="account-shell account-layout">
     <nav class="account-tabs" aria-label="{{ _('Account pages') }}"><a href="/profile" aria-current="page">{{ icon("user") }} {{ _("Profile") }}</a><a href="/settings">{{ icon("settings") }} {{ _("Settings") }}</a></nav>
     <div class="account-content">
-    <div class="account-page-heading"><h1><span class="account-title-icon">{{ icon("user", 23) }}</span>{{ _("Your profile") }}</h1><p>{{ _("Your photo and the name people see.") }}</p></div>
+    <div class="account-page-heading"><h1>{{ _("Your profile") }}</h1><p>{{ _("Your photo and the name people see.") }}</p></div>
     <section class="card account-panel">
         <div class="profile-identity">{{ avatar(user, true) }}<div><h2>{{ user.display_name }}</h2><p class="text-muted">{{ user.email or _('FastID account') }}</p></div></div>
         <form id="avatarForm" class="avatar-upload">
