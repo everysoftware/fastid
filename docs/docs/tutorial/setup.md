@@ -20,10 +20,9 @@ The installer downloads `compose.yaml`, environment examples, key initialization
 | Account pages | `http://localhost:8012` |
 | Administration | `http://localhost:8012/admin/` |
 | Swagger UI | `http://localhost:8012/api/v1/docs` |
-| Mailpit inbox | `http://localhost:8025` |
 | Optional playground | `http://localhost:8742` |
 
-Use the admin credentials from `.env`. An admin login is separate from a user's FastID account. SMTP goes to Mailpit by default; configure a real provider before sending email to users. Ports bind to loopback by default; place your HTTPS reverse proxy in front of FastID and set `FASTID_PUBLIC_URL` to its canonical address.
+Use the admin credentials from `.env`. An admin login is separate from a user's FastID account. SMTP is optional and disabled by default (`FASTID_SMTP_ENABLED=false`) in the release Compose stack; configure an SMTP provider in `.env` or the admin panel to send email to users. Ports bind to loopback by default; place your HTTPS reverse proxy in front of FastID and set `FASTID_PUBLIC_URL` to its canonical address.
 
 PostgreSQL and Redis use persistent named volumes. Keys are mounted from `certs/`; back them up and keep them stable across restarts. Stop services with `docker compose down`; adding `-v` deletes database volumes. Container startup applies database migrations before serving requests.
 
@@ -58,7 +57,7 @@ sh packaging/generate-keys.sh
 docker compose -f compose.yml -f compose-dev.yml up -d --build --wait
 ```
 
-The development override builds this checkout and mounts code, templates and static assets. It publishes PostgreSQL on `localhost:5412` and Redis on `localhost:6312`. Use the release bundle for installations that must run published images.
+The development override builds this checkout and mounts code, templates and static assets. It publishes PostgreSQL on `localhost:5412`, Redis on `localhost:6312`, and adds Mailpit (`http://localhost:8025`) with SMTP enabled for local email testing. Use the release bundle for installations that must run published images.
 
 ## Run Python from source
 

@@ -94,15 +94,26 @@ def get_telegram_widget(server_url: ServerURLDep, provider: TelegramProviderDep)
 TelegramWidgetDep = Annotated[TelegramLoginWidget, Depends(get_telegram_widget)]
 
 
-def get_bot() -> Bot:
+def create_telegram_bot() -> Bot | None:
+    """Create a configured Telegram Bot, or return None when notifications are disabled."""
+    if not runtime_settings.get_bool("integrations.telegram_notification_enabled"):
+        return None
+    token = runtime_settings.get_str("integrations.telegram_bot_token").strip()
+    if not token:
+        return None
     return Bot(
-        runtime_settings.get_str("integrations.telegram_bot_token"),
+        token,
         default=DefaultBotProperties(parse_mode="Markdown"),
     )
 
 
-def get_telegram_nc(bot: Annotated[Bot, Depends(get_bot)]) -> TelegramNotificationClient:
-    return TelegramNotificationClient(bot)
+def get_bot() -> Bot | None:
+    """Return an optional pre-built Bot; production builds it lazily when sending."""
+    return None
+
+
+def get_telegram_nc(bot: Annotated[Bot | None, Depends(get_bot)]) -> TelegramNotificationClient:
+    return TelegramNotificationClient(bot, bot_factory=create_telegram_bot)
 
 
 TelegramNotificationsDep = Annotated[TelegramNotificationClient, Depends(get_telegram_nc)]

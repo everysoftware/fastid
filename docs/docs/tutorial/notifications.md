@@ -20,7 +20,7 @@ FASTID_BRANDING_NOTIFY_FROM=Your identity service
 
 `FASTID_SMTP_FROM_EMAIL` defaults to the SMTP username; the branding setting supplies the sender display name. `FASTID_SMTP_SSL` selects implicit SSL. The configuration does not expose a STARTTLS option.
 
-The local Compose stack enables SMTP and points it at Mailpit on port 1025. With the development override, open `http://localhost:8025` to read messages, including verification codes. Mailpit is a local capture service, not external email delivery.
+SMTP is optional and disabled by default (`FASTID_SMTP_ENABLED=false`) in the default Compose stack, so FastID starts and serves authentication without any SMTP dependency. For local development, `compose-dev.yml` adds Mailpit on port 1025 and enables SMTP; open `http://localhost:8025` to read captured messages, including verification codes. Mailpit is a local capture service, not external email delivery.
 
 ## Telegram delivery
 
