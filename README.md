@@ -33,9 +33,9 @@ curl -fsSL https://github.com/everysoftware/fastid/releases/latest/download/inst
 docker compose pull && docker compose up -d --wait
 ```
 
-To install a specific version or prerelease, pass the tag to the installer (for example `... | sh -s -- v1.0.0`). The installer checks release asset checksums, creates `.env` and signing keys, and preserves existing credentials on upgrades. Each release Compose file pins FastID and playground images by immutable digest. Review `.env` before starting: set the public URL and administrator email; use an SMTP provider for real email delivery.
+To install a specific version or prerelease, pass the tag to the installer (for example `... | sh -s -- v1.0.0`). The installer checks release asset checksums, creates `.env` and signing keys, and preserves existing credentials on upgrades. Each release Compose file pins FastID and playground images by immutable digest. Review `.env` before starting: set the public URL and administrator email. SMTP is optional and disabled by default (`FASTID_SMTP_ENABLED=false`); configure an SMTP provider if you want email notifications and email OTP delivery.
 
-Open [FastID](http://localhost:8012), the [admin panel](http://localhost:8012/admin/) and [API reference](http://localhost:8012/api/v1/docs). Administrator credentials are in `.env`; local email appears in [Mailpit](http://localhost:8025). The container applies database migrations on startup. PostgreSQL and Redis use persistent volumes.
+Open [FastID](http://localhost:8012), the [admin panel](http://localhost:8012/admin/) and [API reference](http://localhost:8012/api/v1/docs). Administrator credentials are in `.env`. The container applies database migrations on startup. PostgreSQL and Redis use persistent volumes.
 
 To upgrade, back up PostgreSQL and signing keys, rerun the installer in the same directory, then run `docker compose pull && docker compose up -d --wait`. See the [setup guide](https://fastid.tizerva.com/tutorial/setup/) for the optional playground, source development and storage details.
 

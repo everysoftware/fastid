@@ -1,4 +1,5 @@
 import secrets
+import smtplib
 
 from fastid.auth.exceptions import EmailNotFoundError
 from fastid.auth.models import User
@@ -8,6 +9,7 @@ from fastid.auth.server import ServerURLDep
 from fastid.cache.dependencies import CacheDep
 from fastid.cache.exceptions import KeyNotFoundError
 from fastid.core.base import UseCase
+from fastid.core.dependencies import log_provider
 from fastid.database.dependencies import UOWRawDep, transactional
 from fastid.database.exceptions import NoResultFoundError
 from fastid.database.uow import SQLAlchemyUOW
@@ -18,6 +20,7 @@ from fastid.notify.exceptions import (
     MethodDisabledError,
     NoEmailError,
     NoTelegramIDError,
+    NotificationDisabledError,
     TemplateNotFoundError,
     WrongCodeError,
 )
@@ -34,6 +37,8 @@ from fastid.security.crypto import generate_otp
 from fastid.security.jwt import jwt_backend
 from fastid.security.schemas import JWTPayload
 from fastid.settings.utils import runtime_settings
+
+logger = log_provider.logger(__name__)
 
 
 class NotificationUseCases(UseCase):
@@ -52,7 +57,8 @@ class NotificationUseCases(UseCase):
         self.server_url = server_url
 
     async def push_email(self, user: User, dto: PushNotificationRequest, contact: Contact | None = None) -> None:
-        if not runtime_settings.get_bool("email.smtp_enabled"):
+        if not runtime_settings.is_smtp_enabled():
+            logger.info("Skipping email notification (%s): SMTP is disabled or host is not configured", dto.template)
             raise MethodDisabledError
         if contact is None:
             try:
@@ -114,7 +120,10 @@ class NotificationUseCases(UseCase):
 
     async def push(self, user: User, dto: PushNotificationRequest, contact: Contact | None = None) -> None:
         if contact is None:
-            contact = user.find_priority_contact()
+            try:
+                contact = user.find_priority_contact()
+            except ValueError as e:
+                raise NotificationDisabledError from e
         match contact.type:
             case ContactType.email:
                 return await self.push_email(user, dto, contact)
@@ -123,12 +132,45 @@ class NotificationUseCases(UseCase):
             case _:  # pragma: nocover
                 raise InvalidContactTypeError
 
+    async def push_optional(self, user: User, dto: PushNotificationRequest) -> None:
+        """Send a best-effort notification when at least one user delivery channel is enabled."""
+        if not (user.is_email_available() or user.is_telegram_available()):
+            logger.debug("Skipping %s notification for user %s: no enabled delivery channel", dto.template, user.id)
+            return
+        try:
+            await self.push(user, dto)
+        except (MethodDisabledError, NotificationDisabledError):
+            logger.debug("Skipping %s notification for user %s: delivery channel disabled", dto.template, user.id)
+        except (OSError, smtplib.SMTPException):
+            logger.warning(
+                "Failed to deliver optional %s notification for user %s", dto.template, user.id, exc_info=True
+            )
+
+    def ensure_otp_available(self, user: User | None, dto: SendOTPRequest) -> None:
+        """Validate that an enabled notification channel can deliver the requested OTP."""
+        if dto.action == UserAction.change_email and dto.email:
+            if not runtime_settings.is_smtp_enabled():
+                raise MethodDisabledError
+            return
+        if not runtime_settings.is_smtp_enabled() and not runtime_settings.get_bool(
+            "integrations.telegram_notification_enabled"
+        ):
+            raise NotificationDisabledError
+        if user is not None:
+            try:
+                user.find_contact_for_otp(dto)
+            except ValueError as e:
+                raise NotificationDisabledError from e
+
     async def push_otp(self, user: User | None, dto: SendOTPRequest) -> None:
         if dto.action == UserAction.recover_password:
             assert dto.email is not None
             user = await self._get_user_by_email(dto.email)
         assert user is not None
-        contact = user.find_contact_for_otp(dto)
+        try:
+            contact = user.find_contact_for_otp(dto)
+        except ValueError as e:
+            raise NotificationDisabledError from e
         code = await self._generate_otp(user)
         request = PushNotificationRequest(template="code", context={"code": code})
         await self.push(user, request, contact)

@@ -5,7 +5,9 @@ from starlette.responses import JSONResponse
 
 from fastid.auth.dependencies import UserDep, UserOrNoneDep, vt_transport
 from fastid.notify.dependencies import NotifyDep
+from fastid.notify.exceptions import MethodDisabledError
 from fastid.notify.schemas import PushNotificationRequest, SendOTPRequest, VerifyOTPRequest
+from fastid.settings.utils import runtime_settings
 
 router = APIRouter(tags=["Notifications"])
 
@@ -17,6 +19,8 @@ async def send_email(
     dto: PushNotificationRequest,
     background: BackgroundTasks,
 ) -> None:
+    if not runtime_settings.is_smtp_enabled():
+        raise MethodDisabledError
     background.add_task(notify_service.push_email, user, dto)
 
 
@@ -37,6 +41,7 @@ async def send_otp(
     dto: Annotated[SendOTPRequest, Depends()],
     background: BackgroundTasks,
 ) -> None:
+    notify_service.ensure_otp_available(user, dto)
     background.add_task(notify_service.push_otp, user, dto)
 
 

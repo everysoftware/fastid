@@ -123,7 +123,7 @@ class User(VersionedEntity):
         self.is_verified = True
 
     def is_email_available(self) -> bool:
-        return self.email is not None and runtime_settings.get_bool("email.smtp_enabled")
+        return self.email is not None and runtime_settings.is_smtp_enabled()
 
     def is_telegram_available(self) -> bool:
         return self.telegram_id is not None and runtime_settings.get_bool("integrations.telegram_notification_enabled")

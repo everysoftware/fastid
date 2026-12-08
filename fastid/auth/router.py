@@ -76,7 +76,7 @@ async def register(
 ) -> Any:
     user = await service.register(dto)
     notification = PushNotificationRequest(template="welcome")
-    background.add_task(notify.push, user, notification)  # pragma: nocover
+    background.add_task(notify.push_optional, user, notification)  # pragma: nocover
     webhook = SendWebhookRequest(
         type=WebhookType.user_registration, payload=UserDTO.model_validate(user).model_dump(mode="json")
     )

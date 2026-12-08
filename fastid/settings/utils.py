@@ -360,6 +360,10 @@ class RuntimeSettingsStore:
     def get_smtp_from(self) -> str:
         return f"{self.get_notify_from()} <{self.get_smtp_from_email()}>"
 
+    def is_smtp_enabled(self) -> bool:
+        """Return whether SMTP delivery is enabled and has a configured host."""
+        return self.get_bool("email.smtp_enabled") and bool(self.get_str("email.smtp_host").strip())
+
     def get_auth_policy(self) -> AuthPolicyDTO:
         return AuthPolicyDTO(
             allow_registration=self.get_bool("auth.allow_registration"),
