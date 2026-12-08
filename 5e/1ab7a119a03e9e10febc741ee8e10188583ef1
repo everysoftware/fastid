@@ -1,0 +1,30 @@
+fastid/oauth/avatar_service.py
+  h_529fe6ff27bd38 1-140
+fastid/oauth/constants.py
+  h_529fe6ff27bd38 11-14
+fastid/oauth/dependencies.py
+  h_529fe6ff27bd38 3,7-10,14-38
+fastid/oauth/use_cases.py
+  h_529fe6ff27bd38 14,37,42,66,87,139-145
+fastid/oauth/utils.py
+  h_529fe6ff27bd38 2,13,101-165
+fastid/profile/avatars.py
+  h_529fe6ff27bd38 17,34-35,50-58,64
+tests/api/conftest.py
+  h_529fe6ff27bd38 20,56-74
+tests/api/oauth/test_oauth_avatar_import.py
+  h_529fe6ff27bd38 1-317
+tests/unit/test_oauth_avatar_import.py
+  h_529fe6ff27bd38 1-323
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "5e1ab7a119a03e9e10febc741ee8e10188583ef1",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
