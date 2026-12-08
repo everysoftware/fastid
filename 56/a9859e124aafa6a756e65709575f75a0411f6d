@@ -1,0 +1,39 @@
+README.md
+  h_529fe6ff27bd38 9,40,70,74,113
+.github/workflows/docs.yml
+  h_529fe6ff27bd38 49,57
+docs/overrides/home.ru.html
+  h_529fe6ff27bd38 11,25
+docs/overrides/home.html
+  s_77711947093e38::t_d20163247e47b6 11
+  h_529fe6ff27bd38 25
+docs/mkdocs.yml
+  h_529fe6ff27bd38 3,152
+CITATION.cff
+  h_529fe6ff27bd38 15
+docs/mkdocs.ru.yml
+  h_529fe6ff27bd38 3
+docs/docs/CNAME
+  h_529fe6ff27bd38 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "56a9859e124aafa6a756e65709575f75a0411f6d",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  },
+  "sessions": {
+    "s_77711947093e38": {
+      "agent_id": {
+        "tool": "github-copilot-jetbrains",
+        "id": "1796721892828",
+        "model": "unknown"
+      },
+      "human_author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
