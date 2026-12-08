@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.3.0](https://github.com/everysoftware/fastid/compare/v1.2.0...v1.3.0) (2026-12-08)
+
+
+### Features
+
+* **admin:** add runtime system settings, auth stages, and page backgrounds ([#66](https://github.com/everysoftware/fastid/issues/66)) ([a354020](https://github.com/everysoftware/fastid/commit/a354020c9aa44e2876a85883734aa8ff4964dff1))
+
+
+### Bug Fixes
+
+* **admin:** redirect /admin without trailing slash to /admin/ ([#64](https://github.com/everysoftware/fastid/issues/64)) ([98f2b73](https://github.com/everysoftware/fastid/commit/98f2b7396983fa346f044b49cf00005d96893e69))
+* update URLs to reflect new domain for FastID service ([#67](https://github.com/everysoftware/fastid/issues/67)) ([917a5d4](https://github.com/everysoftware/fastid/commit/917a5d4c7507897d60c6644dc75c80fb622fdc02))
+
 ## [1.2.0](https://github.com/everysoftware/fastid/compare/v1.1.0...v1.2.0) (2026-12-08)
 
 
