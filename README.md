@@ -6,7 +6,7 @@
 
 FastID is a self-hosted authentication service built with FastAPI, SQLAlchemy, PostgreSQL and Redis. Give your applications an OAuth login flow and your users a dedicated place to manage their identity.
 
-[Try FastID](https://fastid-demo.evsoft.dev) · [OAuth demo](https://fastid-playground.evsoft.dev) · [Documentation](https://fastid.evsoft.dev/) · [Source](https://github.com/everysoftware/fastid)
+[Try FastID](https://getfastid.tizerva.com) · [OAuth demo](https://playfastid.tizerva.com) · [Documentation](https://fastid.tizerva.com/) · [Source](https://github.com/everysoftware/fastid)
 
 ![FastID sign in](docs/docs/img/screenshots/login.png)
 
@@ -37,7 +37,7 @@ To install a specific version or prerelease, pass the tag to the installer (for 
 
 Open [FastID](http://localhost:8012), the [admin panel](http://localhost:8012/admin/) and [API reference](http://localhost:8012/api/v1/docs). Administrator credentials are in `.env`; local email appears in [Mailpit](http://localhost:8025). The container applies database migrations on startup. PostgreSQL and Redis use persistent volumes.
 
-To upgrade, back up PostgreSQL and signing keys, rerun the installer in the same directory, then run `docker compose pull && docker compose up -d --wait`. See the [setup guide](https://fastid.evsoft.dev/tutorial/setup/) for the optional playground, source development and storage details.
+To upgrade, back up PostgreSQL and signing keys, rerun the installer in the same directory, then run `docker compose pull && docker compose up -d --wait`. See the [setup guide](https://fastid.tizerva.com/tutorial/setup/) for the optional playground, source development and storage details.
 
 ## Connect an application
 
@@ -67,11 +67,11 @@ Configure providers and application identity in the admin panel. Change notifica
 
 FastID serves its own `/terms` and `/privacy` pages separately from each client's documents. They are marked as drafts by default: configure the operator, contact and policy content for your installation before publishing them.
 
-Learn more: [account management](https://fastid.evsoft.dev/tutorial/accounts/) · [OAuth integration](https://fastid.evsoft.dev/tutorial/oauth/) · [configuration](https://fastid.evsoft.dev/tutorial/configuration/) · [security boundaries](https://fastid.evsoft.dev/tutorial/security/).
+Learn more: [account management](https://fastid.tizerva.com/tutorial/accounts/) · [OAuth integration](https://fastid.tizerva.com/tutorial/oauth/) · [configuration](https://fastid.tizerva.com/tutorial/configuration/) · [security boundaries](https://fastid.tizerva.com/tutorial/security/).
 
 ## Performance
 
-Published [M2M token measurements](https://fastid.evsoft.dev/performance/) include source data, trial counts and limitations. In the December 4, 2026 local ARM64 study, FastID recorded 3,803 successful token requests/s at a one-CPU IAM quota (one included trial), and 10,706 at four CPUs (median of two trials). These fixed-concurrency HS256 `client_credentials` observations do not measure interactive login or maximum capacity. The [full comparison](https://fastid.evsoft.dev/performance/) includes Keycloak, Authentik's observed failure condition, native token-policy differences and reproducible evidence.
+Published [M2M token measurements](https://fastid.tizerva.com/performance/) include source data, trial counts and limitations. In the December 4, 2026 local ARM64 study, FastID recorded 3,803 successful token requests/s at a one-CPU IAM quota (one included trial), and 10,706 at four CPUs (median of two trials). These fixed-concurrency HS256 `client_credentials` observations do not measure interactive login or maximum capacity. The [full comparison](https://fastid.tizerva.com/performance/) includes Keycloak, Authentik's observed failure condition, native token-policy differences and reproducible evidence.
 
 ## Development
 
@@ -110,7 +110,7 @@ FASTID_TEST_DB_URL=postgresql+asyncpg://fastid:<POSTGRES_PASSWORD>@localhost:541
 FASTID_TEST_REDIS_URL=redis://:<REDIS_PASSWORD>@localhost:6312/0
 ```
 
-See the [setup guide](https://fastid.evsoft.dev/tutorial/setup/#run-python-from-source) for running migrations and `uvicorn` outside Compose.
+See the [setup guide](https://fastid.tizerva.com/tutorial/setup/#run-python-from-source) for running migrations and `uvicorn` outside Compose.
 
 ### 3. Run checks and tests
 

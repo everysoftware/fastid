@@ -1,6 +1,6 @@
 INHERIT: mkdocs.yml
 site_description: Собственный сервис аутентификации, OAuth и управления аккаунтами
-site_url: https://fastid.evsoft.dev/ru/
+site_url: https://fastid.tizerva.com/ru/
 docs_dir: translations/ru
 site_dir: site/ru
 theme:

@@ -1,6 +1,6 @@
 site_name: FastID
 site_description: Self-hosted authentication, OAuth login and account management
-site_url: https://fastid.evsoft.dev/
+site_url: https://fastid.tizerva.com/
 
 repo_name: everysoftware/fastid
 repo_url: https://github.com/everysoftware/fastid
@@ -149,4 +149,4 @@ extra:
     - icon: fontawesome/brands/github-alt
       link: https://github.com/everysoftware/fastid
     - icon: fontawesome/solid/globe
-      link: https://boosty.to/everysoftware
+      link: https://taplink.cc/evsoft
