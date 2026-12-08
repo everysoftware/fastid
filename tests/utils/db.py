@@ -1,6 +1,7 @@
 import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from functools import lru_cache
 from pathlib import Path
 
 import sqlalchemy as sa
@@ -127,12 +128,31 @@ async def drop_database_async(_url: str | URL) -> None:
 # DELETE FROM is the fastest
 # https://www.lob.com/blog/truncate-vs-delete-efficiently-clearing-data-from-a-postgres-table
 # BUT DELETE FROM query does not reset any AUTO_INCREMENT counter
+@lru_cache(maxsize=4)
+def _build_delete_all_sql(engine: AsyncEngine) -> str:
+    preparer = engine.dialect.identifier_preparer
+    # Clean tables in reverse topological order so dependent tables go first.
+    statements = "; ".join(
+        f"DELETE FROM {preparer.format_table(table)}"  # noqa: S608
+        for table in reversed(BaseOrm.metadata.sorted_tables)
+    )
+    if not statements:
+        return ""
+    return f"DO $$ BEGIN {statements}; END $$;"
+
+
 async def delete_all(engine: AsyncEngine) -> None:
-    async with engine.connect() as conn:
+    if engine.dialect.name == "postgresql":
+        sql = _build_delete_all_sql(engine)
+        if not sql:
+            return
+        async with engine.begin() as conn:
+            await conn.exec_driver_sql(sql)
+        return
+
+    async with engine.begin() as conn:
         for table in reversed(BaseOrm.metadata.sorted_tables):
-            # Clean tables in such order that tables which depend on another go first
             await conn.execute(table.delete())
-        await conn.commit()
 
 
 def get_test_db_url(source_db_url: str) -> str:

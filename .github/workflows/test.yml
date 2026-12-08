@@ -42,42 +42,78 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  build:
+  checks:
+    name: Static checks
     runs-on: ubuntu-latest
-
-    strategy:
-      matrix:
-        database-name:
-          - ci
-        database-user:
-          - postgres
-        database-password:
-          - postgres
-        database-host:
-          - localhost
-        database-port:
-          - 5412
-        redis-username:
-          - default
-        redis-password:
-          - password
-        redis-host:
-          - localhost
-        redis-port:
-          - 6312
-
-    env:
-      POSTGRES_USER: ${{ matrix.database-user }}
-      POSTGRES_PASSWORD: ${{ matrix.database-password }}
-      POSTGRES_DB: ${{ matrix.database-name }}
-      REDIS_PASSWORD: ${{ matrix.redis-password }}
 
     steps:
       - uses: actions/checkout@v4
       - name: Install Python
         uses: actions/setup-python@v5
         with:
-          python-version: 3.12
+          python-version: "3.12"
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.13.6"
+          enable-cache: true
+
+      - name: Cache pre-commit and static analysis caches
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pre-commit
+            .mypy_cache
+            .ruff_cache
+          key: checks-${{ runner.os }}-py312-${{ hashFiles('.pre-commit-config.yaml', 'uv.lock', 'pyproject.toml') }}
+          restore-keys: |
+            checks-${{ runner.os }}-py312-${{ hashFiles('.pre-commit-config.yaml') }}-
+            checks-${{ runner.os }}-py312-
+
+      - name: Install dependencies
+        run: |
+          uv sync --locked
+
+      - name: Run checks
+        run: |
+          uv run --locked make check-all
+
+  tests:
+    name: Test suite
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres  # pragma: allowlist secret
+          POSTGRES_DB: ci
+        ports:
+          - 5412:5432
+        options: >-
+          --tmpfs /var/lib/postgresql/data:rw
+          --health-cmd "pg_isready -U postgres -d ci"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6312:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - uses: astral-sh/setup-uv@v10.4.2
         with:
@@ -88,31 +124,21 @@ jobs:
         run: |
           uv sync --locked
 
-      - name: Run checks
-        run: |
-          uv run --locked make check-all
-
       - name: Setup test environment
         run: |
           touch .env
-          docker compose -f compose.yml -f compose-dev.yml down -v --remove-orphans
-          docker compose -f compose.yml -f compose-dev.yml up postgres redis -d --wait --remove-orphans
-          uv run --locked make certs
+          make certs
 
       - name: Run tests
         run: |
           uv run --locked make testcov
         env:
-          FASTID_TEST_DB_URL: postgresql+asyncpg://${{ matrix.database-user }}:${{ matrix.database-password }}@${{ matrix.database-host }}:${{ matrix.database-port }}/${{ matrix.database-name }}
-          FASTID_TEST_REDIS_URL: redis://${{ matrix.redis-username }}:${{ matrix.redis-password }}@${{ matrix.redis-host }}:${{ matrix.redis-port }}
+          FASTID_TEST_DB_URL: postgresql+asyncpg://postgres:postgres@localhost:5412/ci  # pragma: allowlist secret
+          FASTID_TEST_REDIS_URL: redis://localhost:6312
           FASTID_SMTP_ENABLED: 1
           FASTID_TELEGRAM_NOTIFICATION_ENABLED: 1
           FASTID_TELEGRAM_BOT_TOKEN: 123456:BOT_SECRET
           FASTID_WEBHOOK_PAGE_EXPIRES_IN_SECONDS: 0
-
-      - name: Teardown test environment
-        run: |
-          docker compose -f compose.yml -f compose-dev.yml down -v --remove-orphans
 
       - name: Store coverage files
         uses: actions/upload-artifact@v4

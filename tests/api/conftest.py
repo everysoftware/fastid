@@ -1,22 +1,28 @@
+from collections.abc import AsyncIterator
+from functools import lru_cache
 from typing import cast
 
+import httpx
 import pytest
 from httpx import AsyncClient
 from redis.asyncio import Redis
-from sqlalchemy.ext.asyncio import AsyncEngine
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from starlette import status
 
 from fastid.apps.schemas import AppDTO
 from fastid.auth.schemas import TokenResponse, UserDTO
 from fastid.cache.storage import CacheStorage
 from fastid.core.dependencies import log_provider
-from fastid.core.lifespan import LifespanTasks
 from fastid.database.uow import SQLAlchemyUOW
+from fastid.notify.models import EmailTemplate, TelegramTemplate
 from fastid.notify.schemas import UserAction
+from fastid.notify.utils import collect_email_templates, collect_telegram_templates
+from fastid.oauth.models import OAUTH_PROVIDER_NAMES, OAuthProvider
 from fastid.security.crypto import generate_otp
 from fastid.webhooks.models import Webhook
+from fastid.webhooks.senders import dependencies as webhook_sender_deps
 from tests import mocks
-from tests.dependencies import get_test_cache, get_test_uow
+from tests.dependencies import get_test_uow
 from tests.utils.auth import authorize_password_grant, register_user
 from tests.utils.db import delete_all
 from tests.utils.webhooks import create_webhook
@@ -24,9 +30,53 @@ from tests.utils.webhooks import create_webhook
 logger = log_provider.logger(__name__)
 
 
+def _mock_webhook_handler(request: httpx.Request) -> httpx.Response:
+    if request.url.scheme not in {"http", "https"}:
+        msg = f"Unsupported protocol: {request.url.scheme!r}"
+        raise httpx.UnsupportedProtocol(msg)
+    return httpx.Response(status.HTTP_200_OK, json={"ok": True})
+
+
+@pytest.fixture(scope="session")
+async def _mock_webhook_http_client() -> AsyncIterator[httpx.AsyncClient]:
+    transport = httpx.MockTransport(_mock_webhook_handler)
+    async with httpx.AsyncClient(transport=transport) as http_client:
+        yield http_client
+
+
 @pytest.fixture(autouse=True)
-async def _reset_db(engine: AsyncEngine) -> None:
+def _mock_webhook_transport(
+    monkeypatch: pytest.MonkeyPatch,
+    _mock_webhook_http_client: httpx.AsyncClient,
+) -> None:
+    monkeypatch.setattr(webhook_sender_deps, "client", _mock_webhook_http_client)
+
+
+@lru_cache(maxsize=1)
+def _seed_template_specs() -> tuple[list[tuple[str, str, str]], list[tuple[str, str]]]:
+    email_specs = [(t.slug, t.subject, t.source) for t in collect_email_templates()]
+    telegram_specs = [(t.slug, t.source) for t in collect_telegram_templates()]
+    return email_specs, telegram_specs
+
+
+@pytest.fixture(autouse=True)
+async def _reset_db(engine: AsyncEngine) -> AsyncIterator[None]:
+    yield
     await delete_all(engine)
+
+
+@pytest.fixture
+async def session(
+    session_factory: async_sessionmaker[AsyncSession],
+) -> AsyncIterator[AsyncSession]:
+    async with session_factory() as session:
+        yield session
+
+
+@pytest.fixture
+async def uow(uow_raw: SQLAlchemyUOW) -> AsyncIterator[SQLAlchemyUOW]:
+    async with uow_raw:
+        yield uow_raw
 
 
 @pytest.fixture(autouse=True)
@@ -35,11 +85,19 @@ async def _reset_redis(redis_client: Redis) -> None:
 
 
 @pytest.fixture(autouse=True)
-async def _start_app() -> None:
-    tasks = LifespanTasks(uow_factory=get_test_uow, cache_factory=get_test_cache)
-    async with tasks:
-        await tasks.create_templates()
-        await tasks.create_oauth_providers()
+async def _start_app(_reset_db: None) -> None:
+    email_specs, telegram_specs = _seed_template_specs()
+    async with get_test_uow() as uow:
+        uow.session.add_all(
+            [
+                *(EmailTemplate(slug=slug, subject=subject, source=source) for slug, subject, source in email_specs),
+                *(TelegramTemplate(slug=slug, source=source) for slug, source in telegram_specs),
+                *(
+                    OAuthProvider(name=name, enabled=False, client_id="", client_secret="")
+                    for name in OAUTH_PROVIDER_NAMES
+                ),
+            ]
+        )
 
 
 @pytest.fixture

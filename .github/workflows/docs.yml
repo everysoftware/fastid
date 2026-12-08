@@ -47,8 +47,13 @@ jobs:
         working-directory: ./docs
         run: |
           test "$(cat docs/CNAME)" = fastid.evsoft.dev
-          uv run --locked --only-group docs mkdocs build --strict -f mkdocs.yml --site-dir site
-          uv run --locked --only-group docs mkdocs build --strict -f mkdocs.ru.yml --site-dir site/ru
+          uv run --locked --only-group docs mkdocs build --strict -f mkdocs.yml --site-dir site &
+          en_pid=$!
+          uv run --locked --only-group docs mkdocs build --strict -f mkdocs.ru.yml --site-dir site-ru &
+          ru_pid=$!
+          wait "$en_pid"
+          wait "$ru_pid"
+          mv site-ru site/ru
           test "$(cat site/CNAME)" = fastid.evsoft.dev
           test -f site/ru/index.html
       - name: Publish documentation to GitHub Pages

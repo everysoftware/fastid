@@ -1,7 +1,25 @@
 import pytest
 
+from fastid.auth.schemas import DiscoveryDocument
 from fastid.database.schemas import LimitOffset, Sorting
 from fastid.database.uow import SQLAlchemyUOW
+from fastid.integrations.google.oauth import GoogleSSO
+
+GOOGLE_DISCOVERY = DiscoveryDocument(
+    issuer="https://accounts.google.com",
+    authorization_endpoint="https://accounts.google.com/o/oauth2/v2/auth",
+    token_endpoint="https://oauth2.googleapis.com/token",  # noqa: S106
+    userinfo_endpoint="https://openidconnect.googleapis.com/v1/userinfo",
+    jwks_uri="https://www.googleapis.com/oauth2/v3/certs",
+)
+
+
+@pytest.fixture(autouse=True)
+def _mock_google_discovery(monkeypatch: pytest.MonkeyPatch) -> None:
+    async def _discover(self: GoogleSSO) -> DiscoveryDocument:
+        return GOOGLE_DISCOVERY
+
+    monkeypatch.setattr(GoogleSSO, "discover", _discover)
 
 
 @pytest.fixture(autouse=True)
