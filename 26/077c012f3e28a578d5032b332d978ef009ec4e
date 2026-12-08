@@ -1,0 +1,34 @@
+.gitignore
+  h_529fe6ff27bd38 166-167
+docs/docs/assets/stylesheets/custom.css
+  h_529fe6ff27bd38 118-158
+docs/overrides/home.html
+  h_529fe6ff27bd38 41-81
+docs/overrides/home.ru.html
+  h_529fe6ff27bd38 41-81
+examples/demo/static/playground.svg
+  h_529fe6ff27bd38 2-4
+examples/demo/templates/index.html
+  h_529fe6ff27bd38 8,18,594
+fastid/core/config.py
+  h_529fe6ff27bd38 54
+static/apps/playground.svg
+  h_529fe6ff27bd38 2-4
+static/assets/admin-favicon.svg
+  h_529fe6ff27bd38 1-12
+static/css/admin.css
+  h_529fe6ff27bd38 767-768,770-777,798-800,804-841,843-892,895-936,939-942,944-954
+templates/sqladmin/index.html
+  h_529fe6ff27bd38 27,41-42,52-53,64,75,83,91
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "26077c012f3e28a578d5032b332d978ef009ec4e",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
