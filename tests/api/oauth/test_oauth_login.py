@@ -21,17 +21,16 @@ async def test_oauth_login(client: AsyncClient, user_token: TokenResponse, provi
     assert response.status_code == status.HTTP_307_TEMPORARY_REDIRECT
     location = response.headers["location"]
     params = parse_qs(urlsplit(location).query)
+    assert params["redirect_uri"] == [f"http://testserver/api/v1/oauth/callback/{provider}"]
+    state_cookie = response.cookies.get(oauth_state_transport.name)
+    assert state_cookie is not None
+    assert params["state"] == [state_cookie]
+    set_cookie = response.headers.get("set-cookie", "")
+    assert "HttpOnly" in set_cookie
+    assert "SameSite=lax" in set_cookie
     if provider == "telegram":
-        assert params["origin"] == ["http://testserver/api/v1/oauth/redirect/telegram"]
-        assert oauth_state_transport.name not in response.cookies
-    else:
-        assert params["redirect_uri"] == [f"http://testserver/api/v1/oauth/callback/{provider}"]
-        state_cookie = response.cookies.get(oauth_state_transport.name)
-        assert state_cookie is not None
-        assert params["state"] == [state_cookie]
-        set_cookie = response.headers.get("set-cookie", "")
-        assert "HttpOnly" in set_cookie
-        assert "SameSite=lax" in set_cookie
+        assert "code_challenge" in params
+        assert params["code_challenge_method"] == ["S256"]
 
 
 async def test_oauth_login_enforces_state_even_when_provider_use_state_false(

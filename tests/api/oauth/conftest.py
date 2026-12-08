@@ -31,7 +31,5 @@ async def _enable_oauth_providers(_start_app: None, uow: SQLAlchemyUOW) -> None:
     for provider in providers.items:
         provider.enabled = True
         provider.client_id = f"{provider.name}-client-id"
-        provider.client_secret = (
-            "123456789:test-telegram-client-secret" if provider.name == "telegram" else f"{provider.name}-client-secret"
-        )
+        provider.client_secret = f"{provider.name}-client-secret"
     await uow.commit()

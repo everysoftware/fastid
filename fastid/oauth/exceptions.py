@@ -43,3 +43,9 @@ class OAuthAccountLinkingRequiredError(ClientError):
     message = "An account with this email already exists. Sign in and connect your OAuth provider in settings."
     error_code = "oauth_account_linking_required"
     status_code = status.HTTP_409_CONFLICT
+
+
+class OAuthCallbackError(ClientError):
+    message = "OAuth authentication failed"
+    error_code = "oauth_callback_error"
+    status_code = status.HTTP_400_BAD_REQUEST
