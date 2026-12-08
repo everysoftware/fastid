@@ -44,7 +44,7 @@
             </div>
             <div class="card-body border-bottom py-3">
               <div class="fid-list-toolbar">
-                <div class="dropdown col-4">
+                <div class="dropdown fid-list-actions-wrap">
                   <button {% if not model_view.can_delete and not model_view._custom_actions_in_list %} disabled {% endif %}
                     class="btn btn-light dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown"
                     aria-haspopup="true" aria-expanded="false">
@@ -122,25 +122,27 @@
                       <input class="form-check-input m-0 align-middle select-box" type="checkbox" aria-label="{{ _('Select item') }}">
                     </td>
                     <td class="text-end">
-                      {% if model_view.can_view_details %}
-                      <a href="{{ model_view._build_url_for('admin:details', request, row) }}" data-bs-toggle="tooltip"
-                        data-bs-placement="top" title="{{ _('View') }}">
-                        <span class="me-1"><i class="fa-solid fa-eye"></i></span>
-                      </a>
-                      {% endif %}
-                      {% if model_view.can_edit %}
-                      <a href="{{ model_view._build_url_for('admin:edit', request, row) }}" data-bs-toggle="tooltip"
-                        data-bs-placement="top" title="{{ _('Edit') }}">
-                        <span class="me-1"><i class="fa-solid fa-pen-to-square"></i></span>
-                      </a>
-                      {% endif %}
-                      {% if model_view.can_delete %}
-                      <a href="#" data-name="{{ model_view.name }}" data-pk="{{ get_object_identifier(row) }}"
-                        data-url="{{ model_view._url_for_delete(request, row) }}" data-bs-toggle="modal"
-                        data-bs-target="#modal-delete" title="{{ _('Delete') }}">
-                        <span class="me-1"><i class="fa-solid fa-trash"></i></span>
-                      </a>
-                      {% endif %}
+                      <div class="fid-row-actions">
+                        {% if model_view.can_view_details %}
+                        <a href="{{ model_view._build_url_for('admin:details', request, row) }}" class="fid-row-action" data-bs-toggle="tooltip"
+                          data-bs-placement="top" title="{{ _('View') }}" aria-label="{{ _('View') }}">
+                          <i class="fa-solid fa-eye" aria-hidden="true"></i>
+                        </a>
+                        {% endif %}
+                        {% if model_view.can_edit %}
+                        <a href="{{ model_view._build_url_for('admin:edit', request, row) }}" class="fid-row-action" data-bs-toggle="tooltip"
+                          data-bs-placement="top" title="{{ _('Edit') }}" aria-label="{{ _('Edit') }}">
+                          <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>
+                        </a>
+                        {% endif %}
+                        {% if model_view.can_delete %}
+                        <a href="#" class="fid-row-action is-danger" data-name="{{ model_view.name }}" data-pk="{{ get_object_identifier(row) }}"
+                          data-url="{{ model_view._url_for_delete(request, row) }}" data-bs-toggle="modal"
+                          data-bs-target="#modal-delete" title="{{ _('Delete') }}" aria-label="{{ _('Delete') }}">
+                          <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                        </a>
+                        {% endif %}
+                      </div>
                     </td>
                     {% for name in model_view._list_prop_names %}
                     {% set value, formatted_value = model_view.get_list_value(row, name) %}
@@ -167,8 +169,8 @@
                 </tbody>
               </table>
             </div>
-            <div class="card-footer d-flex justify-content-between align-items-center gap-2">
-              <p class="m-0 text-muted">{{ _("Showing %(start)s to %(end)s of %(total)s items", start=((pagination.page - 1) * pagination.page_size) + 1, end=min(pagination.page * pagination.page_size, pagination.count), total=pagination.count) }}
+            <div class="card-footer fid-list-footer d-flex justify-content-between align-items-center gap-2">
+              <p class="m-0 text-muted fid-list-count">{{ _("Showing %(start)s to %(end)s of %(total)s items", start=((pagination.page - 1) * pagination.page_size) + 1, end=min(pagination.page * pagination.page_size, pagination.count), total=pagination.count) }}
               </p>
               <ul class="pagination m-0 ms-auto">
                 <li class="page-item {% if not pagination.has_previous %}disabled{% endif %}">
@@ -196,7 +198,7 @@
                     </a>
                 </li>
               </ul>
-              <div class="dropdown text-muted">
+              <div class="dropdown text-muted fid-page-size-wrap">
                 {{ _("Show") }}
                 <a href="#" class="btn btn-sm btn-light dropdown-toggle" data-toggle="dropdown" aria-haspopup="true"
                   aria-expanded="false">

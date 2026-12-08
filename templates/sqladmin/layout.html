@@ -2,7 +2,7 @@
 {% from 'sqladmin/_macros.html' import display_menu %}
 {% block body %}
 <div class="wrapper fid-wrapper">
-  <aside class="navbar navbar-expand-lg navbar-vertical fid-sidebar">
+  <aside class="navbar navbar-expand-lg navbar-vertical fid-sidebar" id="fid-admin-sidebar" aria-label="{{ _('Admin panel') }}">
     <div class="container-fluid fid-sidebar-inner">
       <div class="fid-sidebar-header">
         <a class="fid-brand" href="{{ url_for('admin:index') }}">
@@ -12,10 +12,9 @@
           <span class="fid-brand-text">{{ admin.title.replace(' Admin', '') }}</span>
           <span class="fid-brand-badge">{{ _("ADMIN") }}</span>
         </a>
-        <button class="navbar-toggler fid-toggler" type="button" data-bs-toggle="collapse"
-          data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
-          aria-expanded="false" aria-label="{{ _('Toggle navigation') }}">
-          <i class="fa-solid fa-bars"></i>
+        <button class="fid-drawer-close d-lg-none" type="button" data-admin-drawer-close
+          aria-label="{{ _('Close') }}">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
         </button>
       </div>
 
@@ -49,20 +48,30 @@
       </div>
     </div>
   </aside>
+  <div class="fid-drawer-backdrop" data-admin-drawer-close aria-hidden="true"></div>
 
   <div class="page-wrapper fid-main">
     <div class="fid-topbar d-print-none">
-      <div class="fid-topbar-title">
-        {% block content_header %}
-        <div class="fid-header-stack">
-          <h1 class="page-title">{{ _(title) if title else (_(model_view.name_plural) if model_view is defined else admin.title) }}</h1>
-          {% if subtitle %}
-          <div class="page-pretitle">{{ _(subtitle) }}</div>
-          {% elif model_view is defined and model_view.category %}
-          <div class="page-pretitle">{{ _(model_view.category) }} · {{ _(model_view.name) }}</div>
-          {% endif %}
+      <div class="fid-topbar-leading">
+        <button class="fid-mobile-nav-toggle d-lg-none" type="button"
+          data-admin-drawer-toggle
+          aria-controls="fid-admin-sidebar"
+          aria-expanded="false"
+          aria-label="{{ _('Toggle navigation') }}">
+          <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+        <div class="fid-topbar-title">
+          {% block content_header %}
+          <div class="fid-header-stack">
+            <h1 class="page-title">{{ _(title) if title else (_(model_view.name_plural) if model_view is defined else admin.title) }}</h1>
+            {% if subtitle %}
+            <div class="page-pretitle">{{ _(subtitle) }}</div>
+            {% elif model_view is defined and model_view.category %}
+            <div class="page-pretitle">{{ _(model_view.category) }} · {{ _(model_view.name) }}</div>
+            {% endif %}
+          </div>
+          {% endblock %}
         </div>
-        {% endblock %}
       </div>
 
     </div>

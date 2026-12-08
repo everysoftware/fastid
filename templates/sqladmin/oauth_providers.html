@@ -115,6 +115,7 @@
               <button type="button"
                       class="btn btn-sm fid-pill-btn"
                       data-toggle-drawer="builtin-drawer-{{ p.name }}"
+                      aria-controls="builtin-drawer-{{ p.name }}"
                       aria-expanded="{{ 'true' if p.is_open else 'false' }}">
                 <i class="fa-solid fa-sliders me-1" aria-hidden="true"></i>{{ _("Configure") }}
               </button>
@@ -149,7 +150,8 @@
                            placeholder="{{ _('•••••••• (configured — leave blank to keep)') if p.has_secret else _('Enter client secret') }}">
                     <button type="button"
                             class="fid-password-toggle"
-                            data-toggle-password="builtin-secret-{{ p.name }}"  <!-- pragma: allowlist secret -->
+                            data-toggle-password="builtin-secret-{{ p.name }}" {# pragma: allowlist secret #}
+                            aria-pressed="false"
                             aria-label="{{ _('Show or hide secret') }}">
                       <i class="fa-regular fa-eye" aria-hidden="true"></i>
                     </button>
@@ -169,7 +171,7 @@
                   </label>
                 </div>
 
-                <div class="d-flex gap-2">
+                <div class="d-flex gap-2 flex-wrap fid-drawer-actions">
                   <button type="submit" class="btn btn-sm btn-primary">
                     <i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>{{ _("Save") }}
                   </button>
@@ -273,7 +275,8 @@
                          placeholder="{{ _('•••••••• (configured — leave blank to keep)') if (custom_form_mode == 'edit' and editing_has_secret) else _('Optional for public PKCE clients') }}">
                   <button type="button"
                           class="fid-password-toggle"
-                          data-toggle-password="custom-client-secret"  <!-- pragma: allowlist secret -->
+                          data-toggle-password="custom-client-secret" {# pragma: allowlist secret #}
+                          aria-pressed="false"
                           aria-label="{{ _('Show or hide secret') }}">
                     <i class="fa-regular fa-eye" aria-hidden="true"></i>
                   </button>
@@ -405,7 +408,7 @@
               </div>
             </div>
 
-            <div class="d-flex gap-2 mt-4">
+            <div class="d-flex gap-2 flex-wrap mt-4 fid-drawer-actions">
               <button type="submit" class="btn btn-primary" id="custom-submit-btn">
                 <i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>
                 <span id="custom-submit-label">

@@ -3,15 +3,7 @@
 {% block body_class %}scenic-page{% endblock %}
 {% block title %}{{ _("Sign in") }} | {{ get_branding_title() }} {% endblock %}
 
-{% block style %}
-    .divider:after,
-    .divider:before {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: #eee;
-    }
-{% endblock %}
+{% block style %}{% endblock %}
 {% block scripts %}
     <script type="module" src="/static/js/auth.js?v={{ asset_v }}"></script>
 {% endblock %}
@@ -112,7 +104,9 @@
                                    href="{{ provider.authorization_url }}" role="button"
                                    aria-label="{{ provider.display_name }}" title="{{ provider.display_name }}">
                                     {% if provider.icon_url %}
-                                    <img src="{{ provider.icon_url }}" alt="" class="fid-provider-icon-img" referrerpolicy="no-referrer">
+                                    <img src="{{ provider.icon_url }}" alt="" class="fid-provider-icon-img" referrerpolicy="no-referrer"
+                                         onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+                                    <span class="fid-provider-monogram" aria-hidden="true" hidden>{{ provider.display_name[:1]|upper }}</span>
                                     {% else %}
                                     <span class="fid-provider-monogram" aria-hidden="true">{{ provider.display_name[:1]|upper }}</span>
                                     {% endif %}

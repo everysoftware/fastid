@@ -12,13 +12,13 @@
                         <div class="auth-emblem">
                             <img src="{{ favicon_url }}" alt="">
                         </div>
-                        <p class="offline-badge">
+                        <h1 class="mb-3">{{ _("You are offline") }}</h1>
+                        <p class="text-muted mb-3">
+                            {{ _("We couldn't reach %(title)s. Check your network connection and try again.", title=brand_title) }}
+                        </p>
+                        <p class="offline-badge" role="status">
                             {{ icon("wifi-off", 15) }}
                             <span>{{ _("No internet connection") }}</span>
-                        </p>
-                        <h1 class="mb-3">{{ _("You are offline") }}</h1>
-                        <p class="text-muted mb-4">
-                            {{ _("We couldn't reach %(title)s. Check your network connection and try again.", title=brand_title) }}
                         </p>
                         <button id="offlineRetryBtn" type="button" class="btn btn-primary btn-lg btn-block mb-3">
                             {{ _("Try again") }}
