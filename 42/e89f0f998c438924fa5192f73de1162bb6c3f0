@@ -1,0 +1,96 @@
+.github/workflows/deploy-dev.yml
+  h_529fe6ff27bd38 1-96
+.github/workflows/docs.yml
+  h_529fe6ff27bd38 5,10
+.github/workflows/test.yml
+  h_529fe6ff27bd38 7,20,38
+.gitignore
+  h_529fe6ff27bd38 166-167
+docs/docs/assets/stylesheets/custom.css
+  h_529fe6ff27bd38 2-16,18-19,22-38,40-55,57-77,83,86-88,90-111,113-160,162,164,166-167,169-175,178-195,197
+docs/overrides/home.html
+  h_529fe6ff27bd38 6-7,11,14-15,23,25-27,33,39-79,82-83,87,91
+docs/overrides/home.ru.html
+  h_529fe6ff27bd38 6-7,11,14-15,23,25-27,33,39-79,82-83,87,91
+examples/demo/i18n.py
+  h_529fe6ff27bd38 40-42,81,84,117,121,130
+examples/demo/static/demo.css
+  h_529fe6ff27bd38 3,5-19,25-41,45,50,57,60-63,66,71,79,82,84,86,89-91,98,101,104-107,109,111,118,123-125,135,138-142,147-149,151-152,158,162-163,165-166,168,172-175,179,181,184-186,188-191,194-197,199,202-207,209-210,213,217-220,222,225,227,233-234,237-238,247,255,259,263-264,267,270-272,278-279,282-284,288-289,291,297-299,307,310,313-320,323,325-326,328,332,334,339,343,351,353,359-360,363,366-367,370-374,377,380,387-388,390,394-395,398-399,410,419-423,425-430,432-434,436,438-442,446-447,450-451,455-457,459,461,464-465,472,479-480,493-498,505-506,509,514-516,520,523,529,532,534-535,542,545-548,551,553-559,564-566,568,572-573,575-577,579,583-584,586,588,591,593,600,608-609,611-613,619,621-625,630-631,634,637,642-644,647-648,653,657-659,662,673,675,678-679,682,687-688,694-697,702-704,708,711,715,719,722-723,731-732,737,740,742-747,750-751,754,758,760,762-763,766,769-770,774,778-779,784,787,789,793,799-800,803-805,808-809,812,814,818,824,832-834,837,841,843,847,850-853,856,858,865-866,875-876,879,890,894,898-900,906,908,911,916,919,924,927,934-935,939,942-946,948,950-967,969,971-1007,1010,1014,1016-1018,1020-1024,1027-1028,1031,1033,1036-1038,1041-1042,1045,1049-1051,1054,1056,1058,1060-1067,1070-1076,1079-1082,1086-1096,1099-1100,1102-1103,1105-1115,1118,1123,1125-1128
+examples/demo/static/playground.svg
+  h_529fe6ff27bd38 2-4
+examples/demo/templates/index.html
+  h_529fe6ff27bd38 8,11,18,51-55,68,148,151,153,194,223,369,394,441,451,483-590,594
+fastid/core/config.py
+  h_529fe6ff27bd38 54
+fastid/locales/en.json
+  h_529fe6ff27bd38 5,20
+fastid/locales/ru.json
+  h_529fe6ff27bd38 83,241
+static/apps/playground.svg
+  h_529fe6ff27bd38 2-4
+static/assets/admin-favicon.svg
+  h_529fe6ff27bd38 1-12
+static/css/admin.css
+  h_529fe6ff27bd38 9,24,51,55-56,66,105,110,124,127,141,146,148,198,204,236,247,249-252,258,294,308-310,332,334-335,386,445,477-478,503-504,512,530,532-533,559,594,596,618,620-621,634,661,673,680,692,706,767-768,770-777,799-800,804-809,814,818-820,827,831-833,837-841,844-849,851,857-858,860,864,866,872,874-875,881-882,887-890,895,899-901,905-909,912,914-916,923,928-930,934,936-953,965,971,979,990,1004-1008,1015,1035,1060,1086,1111,1126,1132,1148,1177,1190,1204,1208,1217,1225,1246,1304,1306-1307,1340,1363,1377-1452
+static/css/fastid.css
+  h_529fe6ff27bd38 2-8,10-18,23-24,26-44,49,52-57,59-91,94-102,104-106,108-119,121-122,124,126,130,132,135-141,143-155,157-166,168,170-175,177,179-181,184-190,196-218,220-231,233-241,243,247-250,252-254,256-258,262,264-305
+templates/pages/authorize.html
+  h_529fe6ff27bd38 33,35,38,42,47
+templates/pages/base.html
+  h_529fe6ff27bd38 17,24,26
+templates/pages/change-email.html
+  h_529fe6ff27bd38 19,23,26
+templates/pages/change-password.html
+  h_529fe6ff27bd38 30,34,36
+templates/pages/consent.html
+  h_529fe6ff27bd38 28-33
+templates/pages/delete-account.html
+  h_529fe6ff27bd38 19,23,25
+templates/pages/legal-base.html
+  h_529fe6ff27bd38 8
+templates/pages/profile.html
+  h_529fe6ff27bd38 10
+templates/pages/register.html
+  h_529fe6ff27bd38 33-34,37,42,47,53
+templates/pages/restore-account.html
+  h_529fe6ff27bd38 20,23,25,36
+templates/pages/settings.html
+  h_529fe6ff27bd38 8-11,18
+templates/pages/verify-action.html
+  h_529fe6ff27bd38 20,24,26
+templates/sqladmin/app_tools.html
+  h_529fe6ff27bd38 58,146
+templates/sqladmin/base.html
+  h_529fe6ff27bd38 11,16
+templates/sqladmin/details.html
+  h_529fe6ff27bd38 14
+templates/sqladmin/index.html
+  h_529fe6ff27bd38 26-27,41-42,52-53,63-64,75,83,91,141,153
+templates/sqladmin/layout.html
+  h_529fe6ff27bd38 58,67
+templates/sqladmin/list.html
+  h_529fe6ff27bd38 3,6-7,46,77,83,217
+templates/sqladmin/login.html
+  h_529fe6ff27bd38 10
+templates/sqladmin/modals/delete.html
+  h_529fe6ff27bd38 1
+templates/sqladmin/modals/details_action_confirmation.html
+  h_529fe6ff27bd38 1,19
+templates/sqladmin/modals/list_action_confirmation.html
+  h_529fe6ff27bd38 1,19
+templates/sqladmin/user_tools.html
+  h_529fe6ff27bd38 55,404
+tests/examples/test_demo.py
+  h_529fe6ff27bd38 270-271,277-278
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "42e89f0f998c438924fa5192f73de1162bb6c3f0",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
