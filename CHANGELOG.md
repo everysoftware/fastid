@@ -1,5 +1,28 @@
 # Changelog
 
+## [1.4.0](https://github.com/everysoftware/fastid/compare/v1.3.0...v1.4.0) (2026-12-09)
+
+
+### Features
+
+* **auth:** add RBAC roles, custom permissions, extended Requires, and token introspection ([#85](https://github.com/everysoftware/fastid/issues/85)) ([3570d97](https://github.com/everysoftware/fastid/commit/3570d97202dd52a578b137a1ced1ad1232ea785c))
+* **frontend:** add Progressive Web App (PWA) support ([#71](https://github.com/everysoftware/fastid/issues/71)) ([25bf9d1](https://github.com/everysoftware/fastid/commit/25bf9d1a982fe5666ed1a6bf88cc21d5776b0eb3))
+* **frontend:** add public /home page and expand privacy policy for OAuth verification ([#90](https://github.com/everysoftware/fastid/issues/90)) ([cde96d9](https://github.com/everysoftware/fastid/commit/cde96d9194cda1d3d59dfb986c539f2bd66b5786))
+* **oauth:** add custom OAuth2/OIDC providers and admin providers panel ([#73](https://github.com/everysoftware/fastid/issues/73)) ([9d468c2](https://github.com/everysoftware/fastid/commit/9d468c2a8e0dabc8013683c50b048da628bf8895))
+* **oauth:** automatically import user avatars from OAuth providers ([#74](https://github.com/everysoftware/fastid/issues/74)) ([8a08353](https://github.com/everysoftware/fastid/commit/8a083537a8430f6be92dff3601feda685b3b91e0))
+* **oauth:** migrate Telegram login from widget to OIDC ([#72](https://github.com/everysoftware/fastid/issues/72)) ([46c72b9](https://github.com/everysoftware/fastid/commit/46c72b9af51da116a39e500dd9b36234ba880035))
+* **oauth:** unify built-in/custom providers, clean up Telegram OIDC, add Pydantic claims & field mapping ([#82](https://github.com/everysoftware/fastid/issues/82)) ([3db296d](https://github.com/everysoftware/fastid/commit/3db296d28b8a44d9063851873ecacdc75a8d3e10))
+* **security:** add Redis-backed rate limiting for critical auth and OTP endpoints ([#84](https://github.com/everysoftware/fastid/issues/84)) ([55fe94d](https://github.com/everysoftware/fastid/commit/55fe94ddf03ff8804c84f711034380a34ebdb8a3))
+* **settings:** expose remaining runtime ENV settings (including FASTID_PUBLIC_URL) in admin ([#83](https://github.com/everysoftware/fastid/issues/83)) ([5cc663c](https://github.com/everysoftware/fastid/commit/5cc663cefc32554c9259582cf9d9f08c638f2437))
+* **ui:** adapt admin panel for mobile and complete impeccable UI polish ([#76](https://github.com/everysoftware/fastid/issues/76)) ([ae91ff1](https://github.com/everysoftware/fastid/commit/ae91ff1ddccc29cc4b357245595d9c3227b79236))
+
+
+### Bug Fixes
+
+* **i18n:** add missing Russian translations for RBAC, system settings, and OAuth mappings ([#88](https://github.com/everysoftware/fastid/issues/88)) ([022be0c](https://github.com/everysoftware/fastid/commit/022be0c7c45961a85f8d3d1447f1e575609c7f51))
+* render legal mailto link safely and make SMTP optional ([#68](https://github.com/everysoftware/fastid/issues/68)) ([f6df2f0](https://github.com/everysoftware/fastid/commit/f6df2f0f01b4771530f513d47512ae8abd01a98e))
+* **security:** resolve OAuth, OTP, OIDC, admin default, and CodeQL alerts ([#70](https://github.com/everysoftware/fastid/issues/70)) ([fcb8681](https://github.com/everysoftware/fastid/commit/fcb8681dc123f6b84fabce748df54c0740dafd7d))
+
 ## [1.3.0](https://github.com/everysoftware/fastid/compare/v1.2.0...v1.3.0) (2026-12-08)
 
 
