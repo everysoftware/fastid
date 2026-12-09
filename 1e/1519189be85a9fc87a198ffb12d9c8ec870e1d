@@ -1,0 +1,22 @@
+fastid/auth/client_resolver.py
+  h_529fe6ff27bd38 15,103
+fastid/auth/server.py
+  h_529fe6ff27bd38 8,15-17,20
+fastid/security/webhooks.py
+  h_529fe6ff27bd38 19-24,31,35-37,47,51,66-68
+fastid/settings/constants.py
+  h_529fe6ff27bd38 156-161,339-363,376-387,400-421,647-658,694-737
+tests/unit/test_runtime_env_settings.py
+  h_529fe6ff27bd38 1-84
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1e1519189be85a9fc87a198ffb12d9c8ec870e1d",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
