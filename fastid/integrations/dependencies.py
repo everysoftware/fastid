@@ -28,50 +28,32 @@ async def get_oauth_provider(uow: UOWDep, name: str) -> OAuthProvider:
     return await uow.oauth_providers.find(OAuthProviderNameSpecification(name))
 
 
-def get_google_sso(redirect_uri: str, provider: OAuthProvider) -> GoogleSSO:
+BUILTIN_CLIENT_CLASSES: dict[str, type[OAuth2Client]] = {
+    "google": GoogleSSO,
+    "yandex": YandexSSO,
+    "vk": VKSSO,
+    "telegram": TelegramSSO,
+}
+
+
+def build_oauth_client(redirect_uri: str, provider: OAuthProvider) -> OAuth2Client:
+    """Build an OAuth2/OIDC client from an OAuthProvider DB record (built-in or custom)."""
     if not provider.enabled:
         raise OAuthProviderDisabledError
-    return GoogleSSO(
-        provider.client_id,
-        provider.client_secret,
-        redirect_uri,
-    )
+    scopes = [scope for scope in (provider.scopes or "").split() if scope] or None
 
+    builtin_cls = BUILTIN_CLIENT_CLASSES.get(provider.name)
+    if builtin_cls is not None and not provider.is_custom:
+        return builtin_cls(
+            provider.client_id,
+            provider.client_secret,
+            redirect_uri,
+            scope=scopes,
+            use_pkce=provider.use_pkce if provider.scopes is not None else None,
+            token_mapping=provider.token_mapping,
+            userinfo_mapping=provider.userinfo_mapping,
+        )
 
-def get_yandex_sso(redirect_uri: str, provider: OAuthProvider) -> YandexSSO:
-    if not provider.enabled:
-        raise OAuthProviderDisabledError
-    return YandexSSO(
-        provider.client_id,
-        provider.client_secret,
-        redirect_uri,
-    )
-
-
-def get_vk_sso(redirect_uri: str, provider: OAuthProvider) -> VKSSO:
-    if not provider.enabled:
-        raise OAuthProviderDisabledError
-    return VKSSO(
-        provider.client_id,
-        provider.client_secret,
-        redirect_uri,
-    )
-
-
-def get_telegram_sso(redirect_uri: str, provider: OAuthProvider) -> TelegramSSO:
-    if not provider.enabled:
-        raise OAuthProviderDisabledError
-    return TelegramSSO(
-        provider.client_id,
-        provider.client_secret,
-        redirect_uri,
-    )
-
-
-def get_custom_oidc_sso(redirect_uri: str, provider: OAuthProvider) -> GenericOIDCClient:
-    if not provider.enabled:
-        raise OAuthProviderDisabledError
-    scopes = [scope for scope in (provider.scopes or DEFAULT_CUSTOM_SCOPES).split() if scope]
     return GenericOIDCClient(
         name=provider.name,
         title=provider.display_name or provider.name,
@@ -83,18 +65,19 @@ def get_custom_oidc_sso(redirect_uri: str, provider: OAuthProvider) -> GenericOI
         token_url=provider.token_url,
         userinfo_url=provider.userinfo_url,
         jwks_uri=provider.jwks_uri,
-        scope=scopes,
+        scope=scopes or DEFAULT_CUSTOM_SCOPES.split(),
         use_pkce=provider.use_pkce,
+        token_mapping=provider.token_mapping,
+        userinfo_mapping=provider.userinfo_mapping,
     )
 
 
 def _make_provider_factory(
-    factory: Callable[[str, OAuthProvider], OAuth2Client],
     redirect_uri: str,
     provider: OAuthProvider,
 ) -> Callable[[], OAuth2Client]:
     def _build() -> OAuth2Client:
-        return factory(redirect_uri, provider)
+        return build_oauth_client(redirect_uri, provider)
 
     return _build
 
@@ -103,24 +86,8 @@ async def get_registry(server_url: ServerURLDep, uow: UOWDep) -> OAuth2Registry:
     registry = OAuth2Registry()
     callback_url = f"{server_url}{join_url_path(core_settings.api_path, 'oauth/callback')}"
     providers = await uow.oauth_providers.list_all()
-    by_name = {provider.name: provider for provider in providers}
-
-    builtin_factories: dict[str, Callable[[str, OAuthProvider], OAuth2Client]] = {
-        "google": get_google_sso,
-        "yandex": get_yandex_sso,
-        "vk": get_vk_sso,
-        "telegram": get_telegram_sso,
-    }
-    for name, factory in builtin_factories.items():
-        provider = by_name.get(name)
-        if provider is not None:
-            registry.provider(name)(_make_provider_factory(factory, f"{callback_url}/{name}", provider))
-
     for provider in providers:
-        if provider.is_custom and provider.name not in builtin_factories:
-            registry.provider(provider.name)(
-                _make_provider_factory(get_custom_oidc_sso, f"{callback_url}/{provider.name}", provider)
-            )
+        registry.provider(provider.name)(_make_provider_factory(f"{callback_url}/{provider.name}", provider))
     return registry
 
 

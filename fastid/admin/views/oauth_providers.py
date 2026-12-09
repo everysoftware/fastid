@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from typing import TYPE_CHECKING, Any, cast
 
 from sqladmin import BaseView as SQLAdminBaseView
@@ -32,6 +33,13 @@ from fastid.oauth.exceptions import (
 )
 from fastid.oauth.provider_service import OAuthProviderService
 from fastid.oauth.schemas import BuiltinOAuthProviderUpdate, CustomOAuthProviderPayload, OAuthProviderDTO
+from fastid.oauth.utils import parse_mapping_json
+
+
+def _format_mapping_json(mapping: dict[str, str] | None) -> str:
+    if not mapping:
+        return ""
+    return json.dumps(mapping, indent=2)
 
 
 def _default_custom_form() -> dict[str, Any]:
@@ -49,6 +57,8 @@ def _default_custom_form() -> dict[str, Any]:
         "use_pkce": True,
         "icon_url": "",
         "button_color": DEFAULT_CUSTOM_BUTTON_COLOR,
+        "token_mapping_json": "",
+        "userinfo_mapping_json": "",
         "enabled": True,
     }
 
@@ -68,6 +78,8 @@ def _form_from_provider(provider: OAuthProviderDTO) -> dict[str, Any]:
         "use_pkce": provider.use_pkce,
         "icon_url": provider.icon_url or "",
         "button_color": provider.button_color or DEFAULT_CUSTOM_BUTTON_COLOR,
+        "token_mapping_json": _format_mapping_json(provider.token_mapping),
+        "userinfo_mapping_json": _format_mapping_json(provider.userinfo_mapping),
         "enabled": provider.enabled,
     }
 
@@ -87,8 +99,21 @@ def _extract_custom_form(form: FormData) -> dict[str, Any]:
         "use_pkce": form.get("use_pkce") in {"1", "on", "true"},
         "icon_url": str(form.get("icon_url") or "").strip(),
         "button_color": str(form.get("button_color") or "").strip() or DEFAULT_CUSTOM_BUTTON_COLOR,
+        "token_mapping_json": str(form.get("token_mapping_json") or "").strip(),
+        "userinfo_mapping_json": str(form.get("userinfo_mapping_json") or "").strip(),
         "enabled": form.get("enabled") in {"1", "on", "true"},
     }
+
+
+def _build_custom_payload(values: dict[str, Any]) -> CustomOAuthProviderPayload:
+    payload_data = {k: v for k, v in values.items() if k not in {"token_mapping_json", "userinfo_mapping_json"}}
+    payload_data["token_mapping"] = parse_mapping_json(
+        values.get("token_mapping_json"), field_label="Token mapping JSON"
+    )
+    payload_data["userinfo_mapping"] = parse_mapping_json(
+        values.get("userinfo_mapping_json"), field_label="Userinfo mapping JSON"
+    )
+    return CustomOAuthProviderPayload(**payload_data)
 
 
 def _status_meta(provider: OAuthProviderDTO) -> tuple[str, str]:
@@ -173,6 +198,8 @@ class OAuthProvidersView(SQLAdminBaseView):
                     "use_pkce": provider.use_pkce,
                     "icon_url": provider.icon_url or "",
                     "button_color": provider.button_color or DEFAULT_CUSTOM_BUTTON_COLOR,
+                    "token_mapping_json": _format_mapping_json(provider.token_mapping),
+                    "userinfo_mapping_json": _format_mapping_json(provider.userinfo_mapping),
                     "protocol": "OIDC Discovery" if provider.issuer_url else "Custom OAuth2",
                     "endpoint_summary": provider.issuer_url or provider.authorization_url or "",
                     "status_label": status_label,
@@ -318,8 +345,8 @@ class OAuthProvidersView(SQLAdminBaseView):
 
     async def _handle_create_custom(self, request: Request, form: FormData) -> Response:
         values = _extract_custom_form(form)
-        payload = CustomOAuthProviderPayload(**values)
         try:
+            payload = _build_custom_payload(values)
             created = await self._service().create_custom(payload)
         except (OAuthProviderValidationError, OAuthProviderAlreadyExistsError) as exc:
             return await self._render(
@@ -340,11 +367,11 @@ class OAuthProvidersView(SQLAdminBaseView):
         slug = str(form.get("original_name") or form.get("name") or "").strip()
         values = _extract_custom_form(form)
         values["name"] = slug
-        payload = CustomOAuthProviderPayload(**values)
         editing_has_secret = False
         try:
             existing = await self._service().get_by_name(slug)
             editing_has_secret = existing.has_secret
+            payload = _build_custom_payload(values)
             updated = await self._service().update_custom(slug, payload)
         except (OAuthProviderNotFoundError, OAuthProviderValidationError) as exc:
             return await self._render(

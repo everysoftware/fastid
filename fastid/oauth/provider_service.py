@@ -16,7 +16,7 @@ if TYPE_CHECKING:
 
 from fastid.database.exceptions import NoResultFoundError
 from fastid.database.schemas import Sorting
-from fastid.oauth.constants import OAUTH_PROVIDER_NAMES
+from fastid.oauth.constants import BUILTIN_PROVIDER_PRESETS, OAUTH_PROVIDER_NAMES
 from fastid.oauth.exceptions import (
     OAuthProviderAlreadyExistsError,
     OAuthProviderNotFoundError,
@@ -138,15 +138,28 @@ class OAuthProviderService:
     async def _ensure_builtin_providers(uow: SQLAlchemyUOW, rows: list[OAuthProvider]) -> list[OAuthProvider]:
         by_name = {row.name: row for row in rows}
         builtins: list[OAuthProvider] = []
-        created_missing = False
+        dirty = False
         for name in OAUTH_PROVIDER_NAMES:
+            preset = BUILTIN_PROVIDER_PRESETS.get(name, {})
             provider = by_name.get(name)
             if provider is None:
-                provider = OAuthProvider(name=name, enabled=False, client_id="", client_secret="", is_custom=False)
+                provider = OAuthProvider(
+                    name=name,
+                    enabled=False,
+                    client_id="",
+                    client_secret="",
+                    is_custom=False,
+                    **preset,
+                )
                 await uow.oauth_providers.add(provider)
-                created_missing = True
+                dirty = True
+            else:
+                for attr, default_value in preset.items():
+                    if getattr(provider, attr) is None:
+                        setattr(provider, attr, default_value)
+                        dirty = True
             builtins.append(provider)
-        if created_missing:
+        if dirty:
             await uow.flush()
         return builtins
 
@@ -168,3 +181,5 @@ class OAuthProviderService:
         provider.use_pkce = data.use_pkce
         provider.icon_url = validated.icon_url
         provider.button_color = validated.button_color
+        provider.token_mapping = validated.token_mapping
+        provider.userinfo_mapping = validated.userinfo_mapping

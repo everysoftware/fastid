@@ -339,6 +339,35 @@
                 </details>
               </div>
 
+              <div class="col-12">
+                {% set has_field_mappings = custom_form.token_mapping_json or custom_form.userinfo_mapping_json %}
+                <details class="fid-drawer" id="custom-field-mappings"{% if has_field_mappings %} open{% endif %}>
+                  <summary>{{ _("Custom Field Mapping (optional JSON dot-paths)") }}</summary>
+                  <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                      <label class="form-label" for="custom-token-mapping">{{ _("Token Response Mapping") }}</label>
+                      <textarea class="form-control font-monospace"
+                                id="custom-token-mapping"
+                                name="token_mapping_json"
+                                rows="3"
+                                spellcheck="false"
+                                placeholder='{"access_token": "data.access_token"}'>{{ custom_form.token_mapping_json }}</textarea>
+                      <small class="text-muted">{{ _("Maps nested token response fields (dot-path) onto standard OAuth2 keys.") }}</small>
+                    </div>
+                    <div class="col-md-6">
+                      <label class="form-label" for="custom-userinfo-mapping">{{ _("Userinfo Claims Mapping") }}</label>
+                      <textarea class="form-control font-monospace"
+                                id="custom-userinfo-mapping"
+                                name="userinfo_mapping_json"
+                                rows="3"
+                                spellcheck="false"
+                                placeholder='{"sub": "user.id", "email": "contact.email"}'>{{ custom_form.userinfo_mapping_json }}</textarea>
+                      <small class="text-muted">{{ _("Maps nested userinfo fields onto OpenID claims (sub, email, given_name, picture, etc.).") }}</small>
+                    </div>
+                  </div>
+                </details>
+              </div>
+
               <div class="col-md-6">
                 <label class="form-label" for="custom-scopes">{{ _("Scopes") }}</label>
                 <input type="text"
@@ -587,6 +616,9 @@ document.addEventListener("DOMContentLoaded", function () {
   var pkceInput = document.getElementById("custom-use-pkce");
   var enabledInput = document.getElementById("custom-enabled");
   var manualDetails = document.getElementById("custom-manual-endpoints");
+  var mappingDetails = document.getElementById("custom-field-mappings");
+  var tokenMappingInput = document.getElementById("custom-token-mapping");
+  var userinfoMappingInput = document.getElementById("custom-userinfo-mapping");
   var submitLabel = document.getElementById("custom-submit-label");
 
   var autoSlug = actionInput && actionInput.value === "create_custom" && (!slugInput || !slugInput.value.trim());
@@ -637,7 +669,10 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       pkceInput.checked = true;
       enabledInput.checked = true;
+      if (tokenMappingInput) tokenMappingInput.value = "";
+      if (userinfoMappingInput) userinfoMappingInput.value = "";
       if (manualDetails) manualDetails.open = false;
+      if (mappingDetails) mappingDetails.open = false;
       autoSlug = true;
       openCustomPanel();
       displayNameInput.focus();
@@ -675,10 +710,15 @@ document.addEventListener("DOMContentLoaded", function () {
       }
       pkceInput.checked = Boolean(data.use_pkce);
       enabledInput.checked = Boolean(data.enabled);
+      if (tokenMappingInput) tokenMappingInput.value = data.token_mapping_json || "";
+      if (userinfoMappingInput) userinfoMappingInput.value = data.userinfo_mapping_json || "";
       if (manualDetails) {
         manualDetails.open = Boolean(
           data.authorization_url || data.token_url || data.userinfo_url || data.jwks_uri
         );
+      }
+      if (mappingDetails) {
+        mappingDetails.open = Boolean(data.token_mapping_json || data.userinfo_mapping_json);
       }
       autoSlug = false;
       openCustomPanel();

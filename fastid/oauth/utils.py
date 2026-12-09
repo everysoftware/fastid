@@ -1,8 +1,11 @@
 import ipaddress
+import json
 from typing import TYPE_CHECKING
 from urllib.parse import urlsplit, urlunsplit
 
 from fastid.oauth.constants import (
+    ALLOWED_TOKEN_MAPPING_KEYS,
+    ALLOWED_USERINFO_MAPPING_KEYS,
     CUSTOM_PROVIDER_SLUG_RE,
     DEFAULT_CUSTOM_BUTTON_COLOR,
     DEFAULT_CUSTOM_SCOPES,
@@ -196,7 +199,45 @@ def provider_to_dto(provider: "OAuthProvider") -> OAuthProviderDTO:
         use_pkce=provider.use_pkce,
         icon_url=provider.icon_url,
         button_color=provider.button_color,
+        token_mapping=provider.token_mapping,
+        userinfo_mapping=provider.userinfo_mapping,
     )
+
+
+def validate_field_mapping(
+    raw: dict[str, str] | None,
+    *,
+    allowed_keys: frozenset[str],
+    field_label: str,
+) -> dict[str, str] | None:
+    if not raw:
+        return None
+    cleaned: dict[str, str] = {}
+    for target, source in raw.items():
+        key = str(target).strip()
+        path = str(source).strip()
+        if not key or not path:
+            continue
+        if key not in allowed_keys:
+            msg = f"{field_label}: unsupported target field '{key}'."
+            raise OAuthProviderValidationError(msg)
+        cleaned[key] = path
+    return cleaned or None
+
+
+def parse_mapping_json(raw: str | None, *, field_label: str) -> dict[str, str] | None:
+    text = (raw or "").strip()
+    if not text:
+        return None
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError as e:
+        msg = f'{field_label}: must be a valid JSON object (e.g. {{"email": "user.email"}}).'
+        raise OAuthProviderValidationError(msg) from e
+    if not isinstance(parsed, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in parsed.items()):
+        msg = f"{field_label}: must be a JSON object mapping string keys to dot-path strings."
+        raise OAuthProviderValidationError(msg)
+    return parsed
 
 
 def validate_custom_provider_fields(data: CustomOAuthProviderPayload) -> ValidatedCustomProviderFields:
@@ -226,6 +267,16 @@ def validate_custom_provider_fields(data: CustomOAuthProviderPayload) -> Validat
     icon_url = validate_provider_url(data.icon_url, field_label="Icon URL", allow_relative=True)
     button_color = validate_button_color(data.button_color) or DEFAULT_CUSTOM_BUTTON_COLOR
     scopes = normalize_scopes(data.scopes)
+    token_mapping = validate_field_mapping(
+        data.token_mapping,
+        allowed_keys=ALLOWED_TOKEN_MAPPING_KEYS,
+        field_label="Token mapping",
+    )
+    userinfo_mapping = validate_field_mapping(
+        data.userinfo_mapping,
+        allowed_keys=ALLOWED_USERINFO_MAPPING_KEYS,
+        field_label="Userinfo mapping",
+    )
 
     return ValidatedCustomProviderFields(
         display_name=display_name,
@@ -238,4 +289,6 @@ def validate_custom_provider_fields(data: CustomOAuthProviderPayload) -> Validat
         scopes=scopes,
         icon_url=icon_url,
         button_color=button_color,
+        token_mapping=token_mapping,
+        userinfo_mapping=userinfo_mapping,
     )

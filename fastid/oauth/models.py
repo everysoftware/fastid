@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Self
 from uuid import UUID  # noqa: TCH003
 
-from sqlalchemy import ForeignKey
+from sqlalchemy import JSON, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from fastid.database.base import VersionedEntity
@@ -67,3 +67,5 @@ class OAuthProvider(VersionedEntity):
     use_pkce: Mapped[bool] = mapped_column(default=True)
     icon_url: Mapped[str | None] = mapped_column(default=None)
     button_color: Mapped[str | None] = mapped_column(default=None)
+    token_mapping: Mapped[dict[str, str] | None] = mapped_column(JSON, default=None)
+    userinfo_mapping: Mapped[dict[str, str] | None] = mapped_column(JSON, default=None)

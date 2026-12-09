@@ -89,6 +89,8 @@ class OAuthProviderDTO(EntityDTO):
     use_pkce: bool = True
     icon_url: str | None = None
     button_color: str | None = None
+    token_mapping: dict[str, str] | None = None
+    userinfo_mapping: dict[str, str] | None = None
 
 
 class BuiltinOAuthProviderUpdate(BaseModel):
@@ -112,6 +114,8 @@ class CustomOAuthProviderPayload(BaseModel):
     use_pkce: bool = True
     icon_url: str | None = None
     button_color: str | None = None
+    token_mapping: dict[str, str] | None = None
+    userinfo_mapping: dict[str, str] | None = None
 
 
 class ValidatedCustomProviderFields(BaseModel):
@@ -125,3 +129,5 @@ class ValidatedCustomProviderFields(BaseModel):
     scopes: str
     icon_url: str | None
     button_color: str
+    token_mapping: dict[str, str] | None = None
+    userinfo_mapping: dict[str, str] | None = None
