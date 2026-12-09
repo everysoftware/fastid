@@ -21,6 +21,12 @@ Register the callback URI for your actual public FastID URL:
 
 Use your HTTPS public origin instead of localhost for a remote installation. Custom API mounts change the callback path. Keep `FASTID_PUBLIC_URL`, provider registration and proxy configuration consistent. Enabled providers automatically appear on `/login`, `/register`, and `/settings`.
 
+For **Google OAuth Branding Verification**, configure the following public URLs in Google Cloud Console (and set `FASTID_LEGAL_IS_DRAFT=false` with your operator name and contact email):
+
+- **Application home page:** `{public_url}/home` (public page explaining the service without redirecting to `/login`, while `/` keeps redirecting browsers to `/login`)
+- **Privacy policy link:** `{public_url}/privacy` (includes Google User Data & Limited Use disclosures)
+- **Terms of service link:** `{public_url}/terms`
+
 ## Custom OAuth2 / OIDC providers
 
 Click **Add Custom Provider** in **Admin → Settings → OAuth Providers** to connect any standards-compliant OAuth 2.0 or OpenID Connect provider:

@@ -63,3 +63,31 @@ async def test_registration_links_fastid_policies(frontend_client: AsyncClient) 
     assert 'href="/terms"' in response.text
     assert 'href="/privacy"' in response.text
     assert 'id="form1Example3" required' in response.text
+
+
+async def test_root_keeps_login_redirect_and_home_is_public(frontend_client: AsyncClient) -> None:
+    root = await frontend_client.get("/", follow_redirects=False)
+    assert root.status_code in {status.HTTP_302_FOUND, status.HTTP_307_TEMPORARY_REDIRECT}
+    assert root.headers["location"] == "/login"
+
+    home = await frontend_client.get("/home")
+    assert home.status_code == status.HTTP_200_OK
+    assert 'href="/login"' in home.text
+    assert 'href="/privacy"' in home.text
+    assert 'href="/terms"' in home.text
+    assert "Google API Services User Data Policy" in home.text
+
+    home_ru = await frontend_client.get("/home?lang=ru")
+    assert home_ru.status_code == status.HTTP_200_OK
+    assert "Назначение сервиса" in home_ru.text
+
+
+async def test_privacy_policy_details_google_limited_use(frontend_client: AsyncClient) -> None:
+    en = await frontend_client.get("/privacy?lang=en")
+    assert en.status_code == status.HTTP_200_OK
+    assert "Google API Services User Data Policy" in en.text
+    assert "Limited Use" in en.text
+
+    ru = await frontend_client.get("/privacy?lang=ru")
+    assert ru.status_code == status.HTTP_200_OK
+    assert "Limited Use" in ru.text

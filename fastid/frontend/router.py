@@ -74,6 +74,11 @@ async def index() -> Response:
     return RedirectResponse(url="/login")
 
 
+@router.get("/home")
+async def home(request: Request) -> Response:
+    return templates.TemplateResponse(request, "home.html", {"legal": runtime_settings.get_legal_context()})
+
+
 @router.get("/assets/backgrounds/{slug}")
 async def get_background_asset(
     slug: str,

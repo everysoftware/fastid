@@ -25,4 +25,4 @@
 
 ## Discovery и политики
 
-Метаданные OIDC и открытые RSA-ключи доступны на `/.well-known/openid-configuration` и `/.well-known/jwks.json`. Публичные `/terms` и `/privacy` описывают сам FastID; политики клиента настраиваются отдельно в записи приложения. См. [оформление](customization.md).
+Метаданные OIDC и открытые RSA-ключи доступны на `/.well-known/openid-configuration` и `/.well-known/jwks.json`. Публичные `/home`, `/terms` и `/privacy` описывают сам FastID (включая публичную домашнюю страницу без входа для верификации OAuth/Google); политики клиента настраиваются отдельно в записи приложения. См. [оформление](customization.md).

@@ -79,7 +79,7 @@
 
 {% block main %}{% endblock %}
 
-<footer class="fastid-footer" aria-label="{{ _('FastID policies') }}"><span>{{ brand_title }}</span><nav><a href="/terms">{{ _("Terms") }}</a><a href="/privacy">{{ _("Privacy") }}</a></nav><details class="lang-switch"><summary aria-label="{{ _('Language') }}"><i class="fa-solid fa-globe" aria-hidden="true"></i> {{ {'en': 'English', 'ru': 'Русский'}[get_locale()] }}</summary><div class="lang-switch-menu">{% for code, label in [('en', 'English'), ('ru', 'Русский')] if code != get_locale() %}<a href="{{ request.url.include_query_params(lang=code) }}" hreflang="{{ code }}" lang="{{ code }}">{{ label }}</a>{% endfor %}</div></details></footer>
+<footer class="fastid-footer" aria-label="{{ _('FastID policies') }}"><span>{{ brand_title }}</span><nav><a href="/home">{{ _("About") }}</a><a href="/terms">{{ _("Terms") }}</a><a href="/privacy">{{ _("Privacy") }}</a></nav><details class="lang-switch"><summary aria-label="{{ _('Language') }}"><i class="fa-solid fa-globe" aria-hidden="true"></i> {{ {'en': 'English', 'ru': 'Русский'}[get_locale()] }}</summary><div class="lang-switch-menu">{% for code, label in [('en', 'English'), ('ru', 'Русский')] if code != get_locale() %}<a href="{{ request.url.include_query_params(lang=code) }}" hreflang="{{ code }}" lang="{{ code }}">{{ label }}</a>{% endfor %}</div></details></footer>
 
 <script
         src="https://cdnjs.cloudflare.com/ajax/libs/mdb-ui-kit/8.0.0/mdb.umd.min.js"

@@ -3,7 +3,7 @@
 {% block body_class %}{% if not request.state.user %}scenic-page{% endif %}{% endblock %}
 {% block main %}
 <main class="legal-shell">
-    <nav class="account-tabs" aria-label="{{ _('FastID policies') }}"><a href="/terms" {% if request.url.path.endswith('/terms') %}aria-current="page"{% endif %}>{{ icon('id') }} {{ _("Terms") }}</a><a href="/privacy" {% if request.url.path.endswith('/privacy') %}aria-current="page"{% endif %}>{{ icon('shield') }} {{ _("Privacy") }}</a></nav>
+    <nav class="account-tabs" aria-label="{{ _('FastID policies') }}"><a href="/home" {% if request.url.path.endswith('/home') %}aria-current="page"{% endif %}>{{ icon('id') }} {{ _("About") }}</a><a href="/terms" {% if request.url.path.endswith('/terms') %}aria-current="page"{% endif %}>{{ icon('id') }} {{ _("Terms") }}</a><a href="/privacy" {% if request.url.path.endswith('/privacy') %}aria-current="page"{% endif %}>{{ icon('shield') }} {{ _("Privacy") }}</a></nav>
     <article class="card legal-document">
         <header><h1>{% block legal_title %}{% endblock %}</h1><p class="legal-updated">{{ _("Last updated:") }} {{ legal.updated_on }}</p></header>
         {% if legal.is_draft %}{% set contact_link %}<a href="mailto:{{ legal.contact_email }}">{{ legal.contact_email }}</a>{% endset %}<aside class="legal-draft"><strong>{{ _("Draft for this deployment") }}</strong><p>{{ _('The operator\'s retention periods, hosting locations and applicable legal details still need to be completed. Contact %(email)s with questions before relying on this draft.', email=contact_link)|safe }}</p></aside>{% endif %}
