@@ -32,6 +32,7 @@ Click **Add Custom Provider** in **Admin → Settings → OAuth Providers** to c
    - **Manual Endpoints**: Expand **Manual OAuth2 / OIDC Endpoints** to set **Authorization URL**, **Token URL**, **Userinfo URL**, and/or **JWKS URI** directly (or override specific discovery endpoints). When **Userinfo URL** is omitted, FastID verifies the returned `id_token` against **JWKS URI**.
    - All provider URLs must use `https://` (`http://` is only permitted for `localhost` / `127.0.0.1` in local development).
 4. **Scopes, PKCE & Appearance**: Configure space-separated **Scopes** (default `openid email profile`), toggle **PKCE (`S256`)**, and optionally set an **Icon URL** and **Button Color** for the sign-in button.
+5. **Custom Field Mapping (Optional)**: Expand **Custom Field Mapping (Advanced)** to override how FastID extracts fields from non-standard token or userinfo JSON payloads using dot-notation paths (for example, `{"id": "user.uid", "email": "contact.email", "first_name": "profile.givenName"}`). Supported **Token Mapping** keys are `access_token`, `id_token`, `token_type`, and `expires_in`; supported **Userinfo Mapping** keys are `id`, `email`, `first_name`, `last_name`, `display_name`, and `picture`. Leave empty to use standard OIDC claim resolution.
 
 ## Telegram login
 

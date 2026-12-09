@@ -2,6 +2,8 @@
 
 FastID reads `.env`, then `.env.local`, together with environment variables. Environment variables take precedence; `.env.local` overrides `.env`. Run the process from the repository root when using relative paths. Most service settings have a `FASTID_` prefix; nested groups use the additional prefix shown below. JSON is used for list or mapping values.
 
+Runtime operational settings — including `FASTID_PUBLIC_URL`, `FASTID_BEHIND_PROXY`, authentication policies, rate limits, branding, legal details, SMTP/Telegram notification delivery, and webhook delivery options — can also be viewed and overridden live in **Admin → Settings → System Settings** (`/admin/system-settings`) without restarting the server. Bootstrap settings (database/Redis URLs, JWT keys, route mount paths, admin credentials, and CORS) remain environment-only.
+
 ## Core and secrets
 
 | Variable | Default | Purpose |
@@ -58,6 +60,19 @@ Password hashing uses Argon2 by default with bcrypt compatibility. Settings incl
 Database pools cap each worker at its share of the connection budget. The container entrypoint passes the resolved Gunicorn worker count to this calculation. Keep headroom for migrations and other database users. Redis pools are per process; there is no corresponding combined Redis connection budget. `FASTID_REDIS_SOCKET_KEEPALIVE` and `FASTID_REDIS_RETRY_ON_TIMEOUT` default to `true`.
 
 The base Compose file accepts `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, optional `POSTGRES_USER`/`POSTGRES_DB` (both `fastid`) and optional URL overrides. It builds internal service URLs automatically.
+
+## Rate limiting
+
+All rate-limit settings can be set via environment variables or tuned live in **Admin → Settings → System Settings**.
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `FASTID_RATE_LIMIT_ENABLED` | `true` (`false` in `test`) | Enable Redis-backed rate limiting on auth and OTP endpoints |
+| `FASTID_RATE_LIMIT_WINDOW_SECONDS` | `60` | Sliding window duration in seconds (`10`–`3600`) |
+| `FASTID_RATE_LIMIT_REGISTER_MAX` | `5` | Max registration attempts per IP or email per window |
+| `FASTID_RATE_LIMIT_LOGIN_MAX` | `10` | Max password, passkey, or MFA login attempts per IP or account per window |
+| `FASTID_RATE_LIMIT_OTP_MAX` | `5` | Max OTP send or verification attempts per IP or contact per window |
+| `FASTID_RATE_LIMIT_TOKEN_MAX` | `30` | Max OAuth `/api/v1/token` requests per IP per window |
 
 ## Other settings
 

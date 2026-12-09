@@ -32,6 +32,7 @@ FastID включает встроенные интеграции с **Google**,
    - **Ручные эндпоинты**: раскройте **Manual OAuth2 / OIDC Endpoints**, чтобы явно задать **Authorization URL**, **Token URL**, **Userinfo URL** и/или **JWKS URI** (или переопределить отдельные адреса discovery). Если **Userinfo URL** не задан, FastID проверяет подпись `id_token` через **JWKS URI**.
    - Все URL провайдера обязаны использовать `https://` (`http://` разрешён только для `localhost` / `127.0.0.1` при локальной разработке).
 4. **Scopes, PKCE и внешний вид**: задайте **Scopes** через пробел (по умолчанию `openid email profile`), включите **PKCE (`S256`)** и при желании укажите **Icon URL** и **Button Color** для кнопки входа.
+5. **Пользовательский маппинг полей (необязательно)**: раскройте **Custom Field Mapping (Advanced)**, чтобы переопределить извлечение полей из нестандартных JSON-ответов токенов или userinfo через пути с точками (например, `{"id": "user.uid", "email": "contact.email", "first_name": "profile.givenName"}`). Поддерживаемые ключи **Token Mapping**: `access_token`, `id_token`, `token_type`, `expires_in`; поддерживаемые ключи **Userinfo Mapping**: `id`, `email`, `first_name`, `last_name`, `display_name`, `picture`. Оставьте пустым для стандартного разбора OIDC claims.
 
 ## Вход через Telegram
 

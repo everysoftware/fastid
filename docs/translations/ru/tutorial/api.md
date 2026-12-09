@@ -6,11 +6,13 @@
 
 | Раздел | Пути по умолчанию и назначение |
 | --- | --- |
-| Аутентификация | `/api/v1/register`, `/login`, `/token`, `/userinfo`, `/logout` |
+| Аутентификация | `/api/v1/register`, `/login`, `/login/mfa`, `/token`, `/introspect`, `/userinfo`, `/logout` |
+| MFA и Passkeys | `/api/v1/mfa/totp/*`, `/api/v1/mfa/passkeys/*` |
 | Профиль | `/api/v1/users/me/profile`, `/users/me/email`, `/users/me/password`, `/users/me` |
 | Аватар | `/api/v1/users/me/avatar` |
 | Подтверждение | `/api/v1/otp/send`, `/otp/verify` |
 | Вход/подключение провайдера | `/api/v1/oauth/login/{provider}`, `/oauth/callback/{provider}`, `/oauth/revoke/{provider}` |
+| RBAC | Привилегированные `/api/v1/rbac/roles`, `/rbac/permissions`, `/rbac/users/{user_id}/*` |
 | Управление | Привилегированные маршруты `/api/v1/apps` и `/users/`, перечисленные в Swagger |
 
 Пути после первого в каждой строке используют общий префикс `/api/v1`. Отправка уведомлений: `/api/v1/email/send` и `/api/v1/telegram/send`. Схемы событий вебхуков отображаются в OpenAPI как исходящие webhooks; настройка вебхуков выполняется в панели, а не через CRUD API вебхуков. Браузерные страницы `/profile`, `/settings` и `/authorize` отделены от JSON API. Делегированные токены приложений могут читать userinfo с фильтрацией по scopes, но не использовать собственные API управления аккаунтом.

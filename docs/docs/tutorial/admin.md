@@ -6,13 +6,15 @@ Open `/admin/` and use `FASTID_ADMIN_EMAIL` and `FASTID_ADMIN_PASSWORD`. This is
 
 ## Entities
 
-**Users** exposes identity fields, active/verified/superuser flags and timestamps. Its password field hashes a supplied password; leaving it blank while editing preserves the current hash. Raw password hashes, avatar image bytes, TOTP secrets and passkey credentials are excluded from the user details form; operators can use **Reset 2FA** and **Reset Passkeys** actions to clear a user's MFA credentials if access is lost. **OAuth Accounts** shows linked provider identities. **Notifications** shows stored notification records and templates used.
+**Users** exposes identity fields, active/verified/superuser flags and timestamps. Its password field hashes a supplied password; leaving it blank while editing preserves the current hash. Raw password hashes, avatar image bytes, TOTP secrets and passkey credentials are excluded from the user details form; operators can use **Reset 2FA** and **Reset Passkeys** actions to clear a user's MFA credentials if access is lost. **Roles** and **Permissions** manage global and per-application RBAC roles, permission slugs, role-permission links, and direct user assignments (also manageable via `/api/v1/rbac/*`). **OAuth Accounts** shows linked provider identities. **Notifications** shows stored notification records and templates used.
 
 ## Applications and settings
 
 **Apps** manages name, slug, client credentials, active status, exact redirect URIs and [consent branding](customization.md). On creation, the slug follows the application name automatically, including Cyrillic transliteration and accent normalization. Editing the slug stops automatic updates; clearing it enables them again. Existing nonempty slugs remain unchanged when renaming an application. Add each exact callback URL in its own row with **Add redirect URI**, and use the remove button to delete a row. Updating or deleting an application through the admin panel invalidates its client cache.
 
-**OAuth Providers** configures Google, Yandex, VK and Telegram credentials and enabled status. Providers are seeded disabled and edited in place. Credentials are database configuration, not provider environment variables.
+**OAuth Providers** configures built-in providers (Google, Yandex, VK, Telegram) and custom OAuth 2.0 / OIDC providers, including OIDC discovery, manual endpoints, PKCE, appearance, and optional JSON dot-path field mappings (`token_mapping` / `userinfo_mapping`). Built-in providers are seeded disabled and edited in place. Credentials are database configuration, not provider environment variables.
+
+**System Settings** (`/admin/system-settings`) lets operators inspect and override runtime configuration live — including public URL (`FASTID_PUBLIC_URL`), proxy mode (`FASTID_BEHIND_PROXY`), auth and MFA policies, Redis rate limiting, branding, legal pages, notification channels, and webhook signing/delivery parameters — with one-click reset to environment defaults.
 
 **Email Templates** and **Telegram Templates** store editable message templates. **Webhooks** configures event destinations and secrets; **Webhook Events** is a read-only record of request bodies, responses and status codes. See [notifications](notifications.md) and [webhooks](webhooks.md).
 

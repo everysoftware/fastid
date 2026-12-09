@@ -2,7 +2,7 @@
 
 ## Sign in and manage an account
 
-Use email/password registration and login, or enable Google, Yandex, VK and Telegram. The account menu separates **Profile** (name and photo) from **Settings** (email, password, connected services and deletion). Recovery and sensitive changes use verification codes delivered through configured channels.
+Use email/password registration and login, TOTP authenticator MFA and WebAuthn passkeys, or enable built-in Google, Yandex, VK, Telegram and custom OAuth 2.0 / OIDC providers. The account menu separates **Profile** (name and photo) from **Settings** (email, password, 2FA, passkeys, connected services and deletion). Recovery and sensitive changes use verification codes delivered through configured channels.
 
 ![Profile](img/screenshots/profile.png)
 ![Settings](img/screenshots/settings.png)
@@ -19,7 +19,7 @@ The [interactive demo](tutorial/get_started.md) shows the whole round trip, gran
 
 ## Administer the service
 
-Manage users, connected accounts, OAuth applications and providers. Edit email and Telegram templates, configure signed account-event webhooks, inspect delivery records and view model version history. User Tools supports account creation, token generation and browser impersonation.
+Manage users, RBAC roles and custom permissions, connected accounts, OAuth applications, built-in and custom identity providers, and live runtime system settings. Edit email and Telegram templates, configure signed account-event webhooks, inspect delivery records and view model version history. User Tools supports account creation, token generation and browser impersonation.
 
 ![Admin workspace](img/screenshots/admin.png)
 
