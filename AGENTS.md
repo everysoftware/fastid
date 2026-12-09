@@ -13,7 +13,7 @@
 
 ## Архитектура FastID и FastAPI Best Practices
 
-Основано на [zhanymkanov/fastapi-best-practices](https://github.com/zhanymkanov/fastapi-best-practices/blob/master/AGENTS.md) и доменной архитектуре FastID.
+Основано на [zhanymkanov/fastapi-best-practices](https://github.com/zhanymkanov/fastapi-best-practices/blob/master/AGENTS.md), [Kludex/fastapi-tips](https://github.com/Kludex/fastapi-tips) и доменной архитектуре FastID.
 
 ### Доменная структура модулей
 
@@ -33,20 +33,29 @@ fastid/{domain}/
 └── utils.py         # Вспомогательные функции домена
 ```
 
-### Жёсткие правила разделения слоёв
+### Жёсткие правила разделения слоёв и структуры модулей
 
-- **В файле сервиса (`*_service.py` / `use_cases.py`) хранится только сам класс сервиса/use-case.** Не помещать туда Pydantic DTO (они принадлежат `schemas.py`), глобальные константы (они принадлежат `constants.py` или `config.py`), зависимости `Annotated[..., Depends()]` (они принадлежат `dependencies.py`) и вспомогательные функции (они принадлежат `utils.py`).
+- **Одна ответственность на файл (primary vs helpers):** каждый основной модуль домена (сервисы `*_service.py` / `use_cases.py`, роутеры `router.py`, HTTP-клиенты, репозитории `repositories.py`, схемы `schemas.py`) должен содержать только свою основную сущность (классы бизнес-логики, обработчики маршрутов, классы клиентов, репозитории/спецификации, Pydantic DTO). Запрещено смешивать в одном файле основные классы/эндпоинты со вспомогательными функциями (например, парсингом заголовков, форматированием, валидаторами, хелперами) — выносить их в `utils.py` или выделенный модуль примитивов. Глобальные константы принадлежат `constants.py` / `config.py`, зависимости `Annotated[..., Depends()]` — `dependencies.py`.
+- **Публичный API всегда сверху (`public-first`):** в каждом модуле и классе публичные классы, функции и методы располагаются в начале файла/класса, а защищённые/приватные (`_method`, `_helper`) — ниже. Разработчик, открывая файл, должен сразу видеть публичный интерфейс модуля.
+- **Тонкие эндпоинты и протокольно-независимые сервисы:**
+  - Тела эндпоинтов в `router.py` должны быть максимально лаконичными: принять валидированный ввод через зависимости/схемы, вызвать use-case и вернуть ответ. Повторяющуюся транспортную логику выносить в интерфейсные примитивы, зависимости и хелперы (`dependencies.py`, `utils.py`, `transport.py`).
+  - Сервисы и use-case должны оставаться независимыми от HTTP-протокола насколько возможно: не парсить в них сырые HTTP-заголовки, не выставлять cookies и не конструировать HTTP-ответы/редиректы внутри бизнес-логики.
 - **Общение с базой данных — только через репозитории (`repositories.py`) и `SQLAlchemyUOW`.** Запрещено вызывать сырые методы SQLAlchemy (`uow.session.scalar`, `uow.session.execute`, `uow.session.add`, `uow.session.delete`, `uow.session.get` и т.д.) напрямую в сервисах, use-case или роутерах. Любые новые сущности обязаны иметь собственный репозиторий в `repositories.py` (наследник `SQLAlchemyRepository`) и свойство в `SQLAlchemyUOW` (`fastid/database/uow.py`).
 - **Specification-first фильтрация:** при любой фильтрации всегда отдавать приоритет созданию отдельной `Specification` (наследник `ClauseSpecification` в `repositories.py`) и вызову методов `SQLAlchemyRepository` (`find`, `find_or_none`, `list_all`, `get_many`, `count`, `exists`, `delete_many`, `update_many`) вместо ручной генерации ORM query-builder запросов. Комбинировать спецификации через операторы `&`, `|`, `~`.
 - **Кросс-доменные импорты** — всегда явные, без `import *`.
 - **SQL-first, Pydantic-second:** фильтрация, подсчёт (`count`), сортировка и соединения выполняются в SQL через методы репозиториев и спецификации, а Pydantic используется для валидации входов/выходов, не для трансформации коллекций в Python.
 
-### FastAPI, Pydantic, Async, БД и тесты
+### FastAPI, Pydantic, Async, БД и тесты (вкл. FastAPI Tips)
 
-- **Async vs Sync маршруты:** для `await`-I/O использовать `async def`; блокирующий I/O или тяжёлый CPU-код (например, хэширование паролей) никогда не выполнять напрямую в event loop — выносить через `anyio.to_thread.run_sync` / `run_in_threadpool`.
+- **Uvicorn performance (`uvloop` + `httptools`):** в продакшен-зависимостях использовать `uvloop` (с маркером `sys_platform != 'win32'`) и `httptools` для максимальной производительности event loop и HTTP-парсера.
+- **Async vs Sync маршруты и зависимости:** отдавать приоритет `async def` как для маршрутов, так и для лёгких FastAPI-зависимостей — обычные `def` маршруты и `def` зависимости выполняются в thread pool (`run_in_threadpool` / `anyio.to_thread.run_sync`, по умолчанию всего 40 потоков), что создаёт накладные расходы и риск исчерпания пула. При необходимости размер пула настраивается в `lifespan` через `anyio.to_thread.current_default_thread_limiter().total_tokens`. Блокирующий I/O и тяжёлый CPU-код (например, хэширование паролей) никогда не выполнять в event loop — явно выносить через `anyio.to_thread.run_sync`.
+- **Pure ASGI Middleware вместо `BaseHTTPMiddleware`:** для нового middleware предпочитать Pure ASGI middleware вместо `BaseHTTPMiddleware` и `@app.middleware("http")`, чтобы избегать накладных расходов и проблем со стримингом/контекстом.
+- **Lifespan State вместо `app.state`:** объекты жизненного цикла (HTTP-клиенты, пулы и т.п.) предпочтительно передавать через ASGI Lifespan State (`yield {"client": ...}` с доступом через `request.state`) вместо мутации `app.state`.
+- **WebSockets:** использовать `async for data in websocket.iter_text()` (или `iter_bytes`/`iter_json`) вместо `while True`, а при необходимости освобождения ресурсов корректно обрабатывать `WebSocketDisconnect`.
+- **Отладка блокировок event loop:** использовать `PYTHONASYNCIODEBUG=1` при локальном профилировании для выявления корутин, блокирующих event loop дольше 100 мс.
 - **Зависимости:** использовать современный синтаксис `Annotated[T, Depends(...)]` вместо `param = Depends(...)`; валидировать сущности внутри зависимостей и переиспользовать их цепочками.
 - **Pydantic v2:** использовать встроенные валидаторы (`Field`, `StrEnum`, `EmailStr`, `AnyUrl`), `@field_serializer` вместо устаревшего `json_encoders`, и `pydantic-settings` с доменными `BaseSettings`. Не совмещать противоречивые `Field(ge=..., default=None)`.
 - **JWT:** использовать `PyJWT` (не `python-jose`).
 - **SQLAlchemy 2.0 async и Alembic:** единое именование (`lower_case_snake`, суффикс `_at` для `datetime`, согласованные имена FK и индексов по `POSTGRES_INDEXES_NAMING_CONVENTION`). Миграции должны быть статическими, обратимыми (`upgrade` / `downgrade`) и проходить `tests/db/test_up_to_date.py`.
 - **BackgroundTasks:** использовать только для коротких (<1 с) fire-and-forget задач внутри процесса (отправка писем, вебхуков), не требующих гарантированных ретраев.
-- **Тесты:** использовать `httpx.AsyncClient` с `ASGITransport` и `app.dependency_overrides` вместо monkeypatch внутренних деталей.
+- **Тесты:** использовать `httpx.AsyncClient` с `ASGITransport` (и `asgi-lifespan` / `LifespanManager` при необходимости событий `lifespan`) вместо синхронного `TestClient`, и `app.dependency_overrides` вместо monkeypatch внутренних деталей. Для новых асинхронных тестов учитывать возможность `pytest.mark.anyio` (с фикстурой `anyio_backend = "asyncio"`), сохраняя единообразие с существующей конфигурацией pytest проекта.
