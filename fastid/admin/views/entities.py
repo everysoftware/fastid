@@ -248,6 +248,14 @@ class RoleAdmin(BaseView, model=Role):
 
     column_list = [Role.id, Role.slug, Role.name, Role.app_id, Role.created_at]
     column_filters = [OperationColumnFilter(Role.slug), OperationColumnFilter(Role.app_id)]
+    column_labels = {
+        Role.slug: "Slug",
+        Role.name: "Name",
+        Role.description: "Description",
+        Role.app_id: "App ID",
+        Role.created_at: "Created",
+        Role.updated_at: "Updated",
+    }
 
 
 class PermissionAdmin(BaseView, model=Permission):
@@ -258,3 +266,11 @@ class PermissionAdmin(BaseView, model=Permission):
 
     column_list = [Permission.id, Permission.code, Permission.name, Permission.app_id, Permission.created_at]
     column_filters = [OperationColumnFilter(Permission.code), OperationColumnFilter(Permission.app_id)]
+    column_labels = {
+        Permission.code: "Code",
+        Permission.name: "Name",
+        Permission.description: "Description",
+        Permission.app_id: "App ID",
+        Permission.created_at: "Created",
+        Permission.updated_at: "Updated",
+    }
