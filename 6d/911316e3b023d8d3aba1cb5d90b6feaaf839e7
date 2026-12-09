@@ -1,0 +1,16 @@
+fastid/security/rate_limit.py
+  h_529fe6ff27bd38 90
+tests/api/auth/test_rate_limiting.py
+  h_529fe6ff27bd38 1-2,15,24-35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6d911316e3b023d8d3aba1cb5d90b6feaaf839e7",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
