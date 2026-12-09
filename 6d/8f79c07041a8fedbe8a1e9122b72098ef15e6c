@@ -1,0 +1,46 @@
+fastid/admin/views/oauth_providers.py
+  h_529fe6ff27bd38 3,36-42,60-61,81-82,102-103,108-118,201-202,349,374
+fastid/integrations/base/oauth.py
+  h_529fe6ff27bd38 24-29,46-48,56-57,96-97
+fastid/integrations/base/oidc.py
+  h_529fe6ff27bd38 4,11-15,19,99-154
+fastid/integrations/custom/oauth.py
+  h_529fe6ff27bd38 4,9,12-13,20,41-42,44-48,98-99,134-137,151-152,154-155
+fastid/integrations/dependencies.py
+  h_529fe6ff27bd38 31-36,39-40,43-55,68,70-71,80,90
+fastid/integrations/google/oauth.py
+  h_529fe6ff27bd38 4,8-9,18-21
+fastid/integrations/schemas.py
+  h_529fe6ff27bd38 1-2,5-6,9,20-87
+fastid/integrations/telegram/oauth.py
+  h_529fe6ff27bd38 3
+fastid/integrations/utils.py
+  h_529fe6ff27bd38 1-8,13-15,19,21-61
+fastid/oauth/constants.py
+  h_529fe6ff27bd38 15-73
+fastid/oauth/models.py
+  h_529fe6ff27bd38 6,70-71
+fastid/oauth/provider_service.py
+  h_529fe6ff27bd38 19,141,143,146-153,155-160,162,184-185
+fastid/oauth/schemas.py
+  h_529fe6ff27bd38 92-93,117-118,132-133
+fastid/oauth/utils.py
+  h_529fe6ff27bd38 2,7-8,202-203,207-242,270-279,292-293
+migrations/versions/2026_12_09_1800-e5f6a7b8c905_add_oauth_provider_mappings.py
+  h_529fe6ff27bd38 1-33
+templates/sqladmin/oauth_providers.html
+  h_529fe6ff27bd38 342-370,619-621,672-673,675,713-714,720-722
+tests/unit/test_oauth_field_mapping.py
+  h_529fe6ff27bd38 1-88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6d8f79c07041a8fedbe8a1e9122b72098ef15e6c",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
