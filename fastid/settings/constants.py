@@ -153,6 +153,12 @@ SETTING_GROUP_META: Final[tuple[tuple[SettingGroup, str, str, str], ...]] = (
     ),
 )
 
+WEBHOOK_SIGNATURE_ALGORITHM_OPTIONS: Final[tuple[SettingOption, ...]] = (
+    SettingOption(value="sha256", label="HMAC-SHA256"),
+    SettingOption(value="sha512", label="HMAC-SHA512"),
+    SettingOption(value="sha1", label="HMAC-SHA1 (legacy)"),
+)
+
 LOCALE_OPTIONS: Final[tuple[SettingOption, ...]] = (
     SettingOption(value="en", label="English (en)"),
     SettingOption(value="ru", label="Русский (ru)"),
@@ -330,6 +336,31 @@ SETTING_DEFINITIONS: Final[tuple[SettingDefinition, ...]] = (
         default=core_settings.default_locale if core_settings.default_locale in {"en", "ru"} else "en",
         options=LOCALE_OPTIONS,
     ),
+    SettingDefinition(
+        key="core.public_url",
+        env_var="FASTID_PUBLIC_URL",
+        group=SettingGroup.auth,
+        section="Server & Proxy",
+        label="Public URL",
+        description=(
+            "Canonical external HTTP(S) base URL of this FastID instance (e.g. https://id.example.com). "
+            "Used as OIDC issuer, OAuth callback base, and email links. Leave empty to infer from request headers."
+        ),
+        input_type=SettingInputType.url,
+        default=core_settings.public_url or "",
+        max_length=512,
+        placeholder="https://id.example.com",
+    ),
+    SettingDefinition(
+        key="core.behind_proxy",
+        env_var="FASTID_BEHIND_PROXY",
+        group=SettingGroup.auth,
+        section="Server & Proxy",
+        label="Trust reverse proxy headers",
+        description="Use X-Forwarded-Host and X-Forwarded-Proto when Public URL is empty.",
+        input_type=SettingInputType.boolean,
+        default=core_settings.behind_proxy,
+    ),
     # --- Group 2: Appearance & Branding ---
     SettingDefinition(
         key="branding.title",
@@ -343,6 +374,18 @@ SETTING_DEFINITIONS: Final[tuple[SettingDefinition, ...]] = (
         max_length=120,
     ),
     SettingDefinition(
+        key="branding.service_name",
+        env_var="FASTID_BRANDING_SERVICE_NAME",
+        group=SettingGroup.appearance,
+        section="Branding",
+        label="Service slug / identifier",
+        description="Short machine-readable service name used for metadata and identifiers.",
+        input_type=SettingInputType.string,
+        default=branding_settings.service_name,
+        max_length=64,
+        placeholder="fastid",
+    ),
+    SettingDefinition(
         key="branding.notify_from",
         env_var="FASTID_BRANDING_NOTIFY_FROM",
         group=SettingGroup.appearance,
@@ -353,6 +396,28 @@ SETTING_DEFINITIONS: Final[tuple[SettingDefinition, ...]] = (
         default=branding_settings.notify_from,
         max_length=120,
         placeholder="FastID",
+    ),
+    SettingDefinition(
+        key="branding.admin_logo_url",
+        env_var="FASTID_BRANDING_ADMIN_LOGO_URL",
+        group=SettingGroup.appearance,
+        section="Branding",
+        label="Admin logo URL",
+        description="Logo URL displayed in the admin panel sidebar.",
+        input_type=SettingInputType.string,
+        default=branding_settings.admin_logo_url,
+        max_length=512,
+    ),
+    SettingDefinition(
+        key="branding.admin_favicon_url",
+        env_var="FASTID_BRANDING_ADMIN_FAVICON_URL",
+        group=SettingGroup.appearance,
+        section="Branding",
+        label="Admin favicon URL",
+        description="Favicon URL used for admin panel browser tabs.",
+        input_type=SettingInputType.string,
+        default=branding_settings.admin_favicon_url,
+        max_length=512,
     ),
     SettingDefinition(
         key="appearance.accent_color",
@@ -579,6 +644,18 @@ SETTING_DEFINITIONS: Final[tuple[SettingDefinition, ...]] = (
         min_value=30,
         max_value=3600,
     ),
+    SettingDefinition(
+        key="auth.app_expires_in_seconds",
+        env_var="FASTID_APP_EXPIRES_IN_SECONDS",
+        group=SettingGroup.notifications_tokens,
+        section="Tokens & Verification Codes",
+        label="OAuth client cache TTL (seconds)",
+        description="Redis cache lifetime for OAuth application metadata snapshots (default: 60).",
+        input_type=SettingInputType.integer,
+        default=auth_settings.app_expires_in_seconds,
+        min_value=5,
+        max_value=86400,
+    ),
     # --- Group 4: Webhooks ---
     SettingDefinition(
         key="webhooks.timeout_seconds",
@@ -613,6 +690,50 @@ SETTING_DEFINITIONS: Final[tuple[SettingDefinition, ...]] = (
         description="Allow delivering webhooks to plain http:// endpoints (disable in production).",
         input_type=SettingInputType.boolean,
         default=False,
+    ),
+    SettingDefinition(
+        key="webhooks.signature_algorithm",
+        env_var="FASTID_WEBHOOK_SIGNATURE_ALGORITHM",
+        group=SettingGroup.webhooks,
+        section="Signatures & Caching",
+        label="Signature algorithm",
+        description="HMAC digest algorithm used to sign outgoing webhook payloads.",
+        input_type=SettingInputType.select,
+        default=str(webhook_settings.signature_algorithm),
+        options=WEBHOOK_SIGNATURE_ALGORITHM_OPTIONS,
+    ),
+    SettingDefinition(
+        key="webhooks.signature_header",
+        env_var="FASTID_WEBHOOK_SIGNATURE_HEADER",
+        group=SettingGroup.webhooks,
+        section="Signatures & Caching",
+        label="Signature header name",
+        description="HTTP header carrying the HMAC webhook signature.",
+        input_type=SettingInputType.string,
+        default=webhook_settings.signature_header,
+        max_length=128,
+    ),
+    SettingDefinition(
+        key="webhooks.timestamp_header",
+        env_var="FASTID_WEBHOOK_TIMESTAMP_HEADER",
+        group=SettingGroup.webhooks,
+        section="Signatures & Caching",
+        label="Timestamp header name",
+        description="HTTP header carrying the Unix timestamp of webhook delivery.",
+        input_type=SettingInputType.string,
+        default=webhook_settings.timestamp_header,
+        max_length=128,
+    ),
+    SettingDefinition(
+        key="webhooks.id_header",
+        env_var="FASTID_WEBHOOK_ID_HEADER",
+        group=SettingGroup.webhooks,
+        section="Signatures & Caching",
+        label="Webhook ID header name",
+        description="HTTP header carrying the unique webhook delivery identifier.",
+        input_type=SettingInputType.string,
+        default=webhook_settings.id_header,
+        max_length=128,
     ),
     SettingDefinition(
         key="webhooks.tolerance_seconds",

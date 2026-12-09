@@ -9,10 +9,10 @@ from redis.exceptions import TimeoutError as RedisTimeoutError
 from fastid.apps.exceptions import InvalidClientCredentialsError
 from fastid.apps.repositories import AppClientIDSpecification
 from fastid.apps.schemas import ClientSnapshot
-from fastid.auth.config import auth_settings
 from fastid.cache.exceptions import KeyNotFoundError, LockError, LockLostError
 from fastid.database.exceptions import NoResultFoundError
 from fastid.database.uow import SQLAlchemyUOW
+from fastid.settings.utils import runtime_settings
 
 if TYPE_CHECKING:
     from fastid.cache.locks import DistributedLock
@@ -100,7 +100,7 @@ class OAuthClientResolver:
             await self.cache.set(
                 cache_key,
                 snapshot.model_dump(mode="json"),
-                expire=auth_settings.app_expires_in_seconds,
+                expire=runtime_settings.get_int("auth.app_expires_in_seconds"),
                 lock=lock,
             )
         except LockLostError:
