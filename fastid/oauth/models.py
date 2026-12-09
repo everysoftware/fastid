@@ -13,7 +13,7 @@ __all__ = ["OAUTH_PROVIDER_NAMES", "OAuthAccount", "OAuthProvider"]
 
 if TYPE_CHECKING:
     from fastid.auth.models import User
-    from fastid.database.utils import UUIDv7
+    from fastid.database.utils import EntityID
     from fastid.oauth.schemas import OpenIDBearer
 
 
@@ -39,11 +39,13 @@ class OAuthAccount(VersionedEntity):
     user: Mapped[User] = relationship(back_populates="oauth_accounts")
 
     @classmethod
-    def from_open_id(cls, open_id: OpenIDBearer, user_id: UUIDv7) -> Self:
+    def from_open_id(cls, open_id: OpenIDBearer, user_id: EntityID) -> Self:
+        from fastid.database.utils import parse_id
+
         return cls(
             **open_id.model_dump(exclude={"id", "id_token", "token_type", "token_id", "email_verified"}),
             account_id=open_id.id,
-            user_id=user_id,
+            user_id=parse_id(user_id),
         )
 
 

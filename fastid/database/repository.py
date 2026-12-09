@@ -11,7 +11,7 @@ from fastid.database.base import Entity
 from fastid.database.exceptions import NoResultFoundError, NotSupportedPaginationError
 from fastid.database.schemas import LimitOffset, Page, Pagination, Sorting
 from fastid.database.specification import Specification
-from fastid.database.utils import UUIDv7
+from fastid.database.utils import EntityID, parse_id, parse_id_or_none
 
 T = TypeVar("T", bound=Entity)
 S = TypeVar("S", bound=Select[Any])
@@ -25,10 +25,10 @@ class IRepository(ABC, Generic[T]):
     async def add_all(self, models: Iterable[T]) -> list[T]: ...
 
     @abstractmethod
-    async def get(self, ident: UUIDv7) -> T: ...
+    async def get(self, ident: EntityID) -> T: ...
 
     @abstractmethod
-    async def get_or_none(self, ident: UUIDv7) -> T | None: ...
+    async def get_or_none(self, ident: EntityID) -> T | None: ...
 
     @abstractmethod
     async def find(self, criteria: Specification) -> T: ...
@@ -88,15 +88,22 @@ class SQLAlchemyRepository(IRepository[T], ABC):
         self.session.add_all(items)
         return items
 
-    async def get(self, ident: UUIDv7) -> T:
+    async def get(self, ident: EntityID) -> T:
         try:
-            model = await self.session.get_one(self.model_type, ident)
+            entity_id = parse_id(ident)
+        except (TypeError, ValueError) as e:
+            raise NoResultFoundError from e
+        try:
+            model = await self.session.get_one(self.model_type, entity_id)
         except NoResultFound as e:
             raise NoResultFoundError from e
         return cast(T, model)
 
-    async def get_or_none(self, ident: UUIDv7) -> T | None:
-        model = await self.session.get(self.model_type, ident)
+    async def get_or_none(self, ident: EntityID) -> T | None:
+        entity_id = parse_id_or_none(ident)
+        if entity_id is None:
+            return None
+        model = await self.session.get(self.model_type, entity_id)
         return cast(T | None, model)
 
     async def find(self, criteria: Specification) -> T:

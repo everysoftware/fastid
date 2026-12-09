@@ -3,13 +3,14 @@ from __future__ import annotations
 import datetime  # noqa: TCH003
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Generic, Literal, Self, TypeVar, cast
+from uuid import UUID  # noqa: TCH003
 
 from pydantic import ConfigDict, Field, computed_field
 
 from fastid.api.exceptions import ValidationError
 from fastid.core.schemas import BaseModel
 from fastid.database.base import Entity
-from fastid.database.utils import UUIDv7, naive_utc, uuid
+from fastid.database.utils import naive_utc, new_id
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -19,7 +20,7 @@ DTO_T = TypeVar("DTO_T", bound=BaseModel)
 
 
 class EntityDTO(BaseModel):
-    id: UUIDv7 = Field(default_factory=uuid)
+    id: UUID = Field(default_factory=new_id)
     created_at: datetime.datetime = Field(default_factory=naive_utc)
     updated_at: datetime.datetime = Field(default_factory=naive_utc)
 

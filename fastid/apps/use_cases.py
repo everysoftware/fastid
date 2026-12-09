@@ -5,7 +5,7 @@ from fastid.cache.dependencies import CacheDep
 from fastid.core.base import UseCase
 from fastid.database.dependencies import UOWDep
 from fastid.database.exceptions import NoResultFoundError
-from fastid.database.utils import UUIDv7
+from fastid.database.utils import EntityID
 
 
 class AppUseCases(UseCase):
@@ -19,7 +19,7 @@ class AppUseCases(UseCase):
         await self.uow.commit()
         return app
 
-    async def get(self, app_id: UUIDv7) -> App:
+    async def get(self, app_id: EntityID) -> App:
         try:
             return await self.uow.apps.get(app_id)
         except NoResultFoundError as e:

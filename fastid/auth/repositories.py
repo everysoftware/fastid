@@ -1,10 +1,9 @@
-from uuid import UUID
-
 from sqlalchemy import ColumnElement, and_, func
 
 from fastid.auth.models import User, UserPasskey, UserRecoveryCode, UserTOTP
 from fastid.database.repository import SQLAlchemyRepository
 from fastid.database.specification import ClauseSpecification
+from fastid.database.utils import EntityID, parse_id
 
 
 class UserRepository(SQLAlchemyRepository[User]):
@@ -32,16 +31,16 @@ class EmailUserSpecification(ClauseSpecification):
 
 
 class TOTPByUserSpecification(ClauseSpecification):
-    def __init__(self, user_id: UUID) -> None:
-        self.user_id = user_id
+    def __init__(self, user_id: EntityID) -> None:
+        self.user_id = parse_id(user_id)
 
     def to_clause(self) -> ColumnElement[bool]:
         return UserTOTP.user_id == self.user_id
 
 
 class RecoveryCodeByUserSpecification(ClauseSpecification):
-    def __init__(self, user_id: UUID) -> None:
-        self.user_id = user_id
+    def __init__(self, user_id: EntityID) -> None:
+        self.user_id = parse_id(user_id)
 
     def to_clause(self) -> ColumnElement[bool]:
         return UserRecoveryCode.user_id == self.user_id
@@ -61,16 +60,16 @@ class UnusedRecoveryCodeSpecification(ClauseSpecification):
 
 
 class PasskeyByUserSpecification(ClauseSpecification):
-    def __init__(self, user_id: UUID) -> None:
-        self.user_id = user_id
+    def __init__(self, user_id: EntityID) -> None:
+        self.user_id = parse_id(user_id)
 
     def to_clause(self) -> ColumnElement[bool]:
         return UserPasskey.user_id == self.user_id
 
 
 class PasskeyByIDSpecification(ClauseSpecification):
-    def __init__(self, passkey_id: UUID) -> None:
-        self.passkey_id = passkey_id
+    def __init__(self, passkey_id: EntityID) -> None:
+        self.passkey_id = parse_id(passkey_id)
 
     def to_clause(self) -> ColumnElement[bool]:
         return UserPasskey.id == self.passkey_id

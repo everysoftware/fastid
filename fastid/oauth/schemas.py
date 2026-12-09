@@ -1,11 +1,11 @@
 from collections.abc import MutableMapping, Sequence
+from uuid import UUID
 
 from pydantic import Field
 
 from fastid.auth.schemas import DiscoveryDocument, OpenID, ProviderMeta, TokenResponse
 from fastid.core.schemas import BaseModel
 from fastid.database.schemas import EntityDTO
-from fastid.database.utils import UUIDv7
 from fastid.oauth.constants import DEFAULT_CUSTOM_BUTTON_COLOR, DEFAULT_CUSTOM_SCOPES
 
 
@@ -32,7 +32,7 @@ class OAuthAccountBase(BaseModel):
 
 
 class OAuthAccountDTO(EntityDTO, OAuthAccountBase):
-    user_id: UUIDv7
+    user_id: UUID
 
 
 class InspectProviderResponse(BaseModel):
