@@ -7,7 +7,7 @@ from fastid.auth.dependencies import UserDep, UserOrNoneDep, vt_transport
 from fastid.notify.dependencies import NotifyDep
 from fastid.notify.exceptions import MethodDisabledError
 from fastid.notify.schemas import PushNotificationRequest, SendOTPRequest, VerifyOTPRequest
-from fastid.security.rate_limit import RateLimiterDep
+from fastid.security.dependencies import RateLimiterDep
 from fastid.settings.utils import runtime_settings
 
 router = APIRouter(tags=["Notifications"])
