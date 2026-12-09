@@ -1,7 +1,6 @@
 from fastid.auth.dependencies import UserDep
 from fastid.auth.exceptions import NoPermissionError
 from fastid.auth.models import User
-from fastid.security.jwt import jwt_backend
 
 
 class Requires:
@@ -15,7 +14,6 @@ class Requires:
         self.superuser = superuser
         self.email_verified = email_verified
         self.active = active
-        self.token_backend = jwt_backend
 
     async def __call__(
         self,

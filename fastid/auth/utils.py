@@ -1,7 +1,3 @@
-import base64
-import hashlib
-import re
-import secrets
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
@@ -10,8 +6,7 @@ from fastapi import Request
 from webauthn.helpers import base64url_to_bytes
 from webauthn.helpers.structs import AuthenticatorTransport, PublicKeyCredentialDescriptor
 
-from fastid.apps.exceptions import InvalidAuthorizationCodeError
-from fastid.auth.exceptions import InvalidConsentError, NoTokenProvidedError, PasskeyVerificationError
+from fastid.auth.exceptions import NoTokenProvidedError, PasskeyVerificationError
 from fastid.security.transport import Transport
 
 if TYPE_CHECKING:
@@ -82,25 +77,3 @@ def passkeys_to_descriptors(passkeys: list["UserPasskey"]) -> list[PublicKeyCred
         )
         for pk in passkeys
     ]
-
-
-def validate_pkce_challenge(code_challenge: str | None, code_challenge_method: str | None) -> None:
-    """Validate PKCE S256 challenge parameters on an authorization request."""
-    if code_challenge is not None:
-        if code_challenge_method != "S256" or not re.fullmatch(r"[A-Za-z0-9_-]{43}", code_challenge):
-            raise InvalidConsentError
-    elif code_challenge_method is not None:
-        raise InvalidConsentError
-
-
-def verify_pkce_verifier(challenge: str | None, code_verifier: str) -> None:
-    """Verify an authorization-code PKCE verifier against the stored S256 challenge."""
-    if not challenge:
-        if code_verifier:
-            raise InvalidAuthorizationCodeError
-        return
-    if not re.fullmatch(r"[A-Za-z0-9._~-]{43,128}", code_verifier):
-        raise InvalidAuthorizationCodeError
-    actual = base64.urlsafe_b64encode(hashlib.sha256(code_verifier.encode()).digest()).rstrip(b"=").decode()
-    if not secrets.compare_digest(challenge, actual):
-        raise InvalidAuthorizationCodeError

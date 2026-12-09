@@ -4,16 +4,15 @@ import json
 
 import pytest
 
-from fastid.apps.exceptions import InvalidAuthorizationCodeError
-from fastid.auth.exceptions import InvalidConsentError
 from fastid.auth.models import User
-from fastid.auth.utils import validate_pkce_challenge, verify_pkce_verifier
 from fastid.notify.exceptions import WrongCodeError
 from fastid.notify.schemas import UserAction
 from fastid.notify.utils import resolve_valid_verify_contacts, verify_stored_otp
 from fastid.oauth.exceptions import OAuthProviderValidationError
 from fastid.oauth.schemas import CustomOAuthProviderPayload
 from fastid.oauth.utils import validate_custom_provider_fields
+from fastid.security.exceptions import InvalidPKCEChallengeError, InvalidPKCEVerifierError
+from fastid.security.pkce import validate_pkce_challenge, verify_pkce_verifier
 from fastid.settings.schemas import SettingGroup
 from fastid.settings.utils import collect_group_setting_updates
 
@@ -39,7 +38,7 @@ def test_validate_pkce_challenge_accepts_valid_s256_and_none() -> None:
     ],
 )
 def test_validate_pkce_challenge_rejects_invalid_inputs(challenge: str | None, method: str | None) -> None:
-    with pytest.raises(InvalidConsentError):
+    with pytest.raises(InvalidPKCEChallengeError):
         validate_pkce_challenge(challenge, method)
 
 
@@ -50,11 +49,11 @@ def test_verify_pkce_verifier_succeeds_and_rejects_mismatches() -> None:
     verify_pkce_verifier(None, "")
     verify_pkce_verifier(challenge, verifier)
 
-    with pytest.raises(InvalidAuthorizationCodeError):
+    with pytest.raises(InvalidPKCEVerifierError):
         verify_pkce_verifier(None, verifier)
-    with pytest.raises(InvalidAuthorizationCodeError):
+    with pytest.raises(InvalidPKCEVerifierError):
         verify_pkce_verifier(challenge, "too-short")
-    with pytest.raises(InvalidAuthorizationCodeError):
+    with pytest.raises(InvalidPKCEVerifierError):
         verify_pkce_verifier(challenge, "b" * 43)
 
 

@@ -25,7 +25,6 @@ from fastid.oauth.repositories import (
 )
 from fastid.oauth.schemas import InspectProviderResponse, OpenIDBearer
 from fastid.security.jwt import jwt_backend
-from fastid.security.schemas import JWTPayload
 
 
 class OAuthUseCases(UseCase):
@@ -65,8 +64,8 @@ class OAuthUseCases(UseCase):
         user = await self.uow.users.get(account.user_id)
         await self._import_avatar_if_needed(user, open_id)
         await self.uow.commit()
-        token_data = jwt_backend.create("access", JWTPayload(sub=str(user.id)), issuer=self.server_url)
-        return TokenResponse(access_token=token_data[0])
+        issued = jwt_backend.issue_access_token(user.id, issuer=self.server_url)
+        return TokenResponse(access_token=issued.token, expires_in=issued.expires_in)
 
     async def connect(
         self,
