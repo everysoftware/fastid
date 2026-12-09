@@ -33,13 +33,6 @@ DOMAIN_DESCRIPTIONS: dict[str, str] = {
     "webhooks": "Управление вебхуками, подписание и фоновая доставка событий",
 }
 
-LEGACY_DEP_ALLOWLIST: frozenset[str] = frozenset(
-    {
-        "fastid/auth/server.py",
-        "fastid/oauth/metadata.py",
-    }
-)
-
 
 @dataclass
 class DomainInfo:
@@ -140,19 +133,32 @@ def render_markdown(domains: list[DomainInfo]) -> str:
 
 
 def check_srp(package_dir: Path = PACKAGE_DIR) -> list[str]:
-    """Verify via AST that exceptions live only in exceptions.py and *Dep aliases only in dependencies.py."""
+    """Verify via AST that exceptions, dependencies, and admin view helpers respect SRP."""
     violations: list[str] = []
     for py_file in sorted(package_dir.rglob("*.py")):
         rel = py_file.relative_to(ROOT).as_posix()
+        is_admin_view = rel.startswith("fastid/admin/views/") and py_file.name not in {
+            "__init__.py",
+            "base.py",
+            "utils.py",
+        }
         tree = ast.parse(py_file.read_text(encoding="utf-8"), filename=rel)
         for node in tree.body:
             if isinstance(node, ast.ClassDef) and node.name.endswith("Error") and py_file.name != "exceptions.py":
                 violations.append(f"{rel}:{node.lineno}: exception class '{node.name}' must live in exceptions.py")
-            if isinstance(node, ast.Assign) and py_file.name != "dependencies.py" and rel not in LEGACY_DEP_ALLOWLIST:
+            if isinstance(node, ast.Assign) and py_file.name != "dependencies.py":
                 violations.extend(
                     f"{rel}:{node.lineno}: FastAPI dependency '{target.id}' must live in dependencies.py"
                     for target in node.targets
                     if isinstance(target, ast.Name) and target.id.endswith("Dep")
+                )
+            if is_admin_view and isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+                violations.append(
+                    f"{rel}:{node.lineno}: helper function '{node.name}' in admin view must live in admin/utils.py"
+                )
+            if is_admin_view and isinstance(node, ast.ClassDef) and not node.name.endswith(("View", "Admin")):
+                violations.append(
+                    f"{rel}:{node.lineno}: non-view class '{node.name}' in admin view must live in admin/schemas.py"
                 )
     return violations
 

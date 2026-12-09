@@ -1,6 +1,5 @@
 import datetime
 import json
-import secrets
 from typing import Any
 from uuid import UUID
 
@@ -13,67 +12,28 @@ from sqlalchemy import select
 from starlette.requests import Request
 from starlette.responses import RedirectResponse, Response
 
+from fastid.admin.constants import (
+    ALLOWED_IMPERSONATE_TARGETS,
+    ALLOWED_SCOPES,
+    ALLOWED_TABS,
+    MAX_TTL_SECONDS,
+    MIN_TTL_SECONDS,
+)
+from fastid.admin.utils import (
+    get_admin_csrf,
+    is_valid_csrf,
+    resolve_current_browser_user,
+    serialize_claims,
+)
 from fastid.auth.dependencies import cookie_transport
 from fastid.auth.models import User
-from fastid.auth.server import get_server_url
 from fastid.core.config import core_settings
+from fastid.core.dependencies import get_server_url
 from fastid.core.i18n import translate
 from fastid.database.models import App
 from fastid.security.crypto import crypt_ctx
-from fastid.security.exceptions import JWTError
 from fastid.security.jwt import jwt_backend
 from fastid.security.schemas import JWTPayload
-
-ALLOWED_TABS = {"register", "token", "impersonate"}
-ALLOWED_SCOPES = ("openid", "email", "name", "offline_access", "admin")
-ALLOWED_IMPERSONATE_TARGETS = {"/profile", "/settings", "/"}
-MIN_TTL_SECONDS = 60
-MAX_TTL_SECONDS = 30 * 24 * 3600
-
-
-def get_admin_csrf(request: Request) -> str:
-    token = request.session.get("admin_csrf")
-    if not isinstance(token, str) or not token:
-        token = secrets.token_urlsafe(32)
-        request.session["admin_csrf"] = token
-    return token
-
-
-def is_valid_csrf(request: Request, submitted: str) -> bool:
-    expected = request.session.get("admin_csrf")
-    if not isinstance(expected, str) or not expected:
-        return False
-    return secrets.compare_digest(expected.encode(), submitted.encode())
-
-
-async def resolve_current_browser_user(request: Request, session_maker: Any) -> User | None:
-    token = cookie_transport.get_token(request)
-    if not token:
-        return None
-    server_url = await get_server_url(request, core_settings)
-    try:
-        payload = jwt_backend.validate("access", token, issuer=server_url)
-    except JWTError:
-        return None
-    if payload.oauth_client_id is not None or not payload.sub:
-        return None
-    try:
-        user_id = UUID(payload.sub)
-    except ValueError:
-        return None
-    async with session_maker() as session:
-        result = await session.execute(select(User).where(User.id == user_id))
-        return result.scalar_one_or_none()  # type: ignore[no-any-return]
-
-
-def _serialize_claims(claims: dict[str, Any]) -> str:
-    formatted: dict[str, Any] = {}
-    for key, value in claims.items():
-        if isinstance(value, datetime.datetime):
-            formatted[key] = int(value.timestamp())
-        else:
-            formatted[key] = value
-    return json.dumps(formatted, indent=2, ensure_ascii=False)
 
 
 class UserToolsView(SQLAdminBaseView):
@@ -436,7 +396,7 @@ class UserToolsView(SQLAdminBaseView):
                 "user": user,
                 "app": app_obj,
                 "scope": scope_str,
-                "claims_json": _serialize_claims(claims),
+                "claims_json": serialize_claims(claims),
                 "header_json": json.dumps(header, indent=2),
             },
             "",

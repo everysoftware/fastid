@@ -1,10 +1,7 @@
 import datetime
 import json
-import re
 import secrets
-import unicodedata
 from typing import Any
-from urllib.parse import urlsplit
 from uuid import UUID
 
 import jwt
@@ -17,99 +14,22 @@ from sqlalchemy.exc import IntegrityError
 from starlette.requests import Request
 from starlette.responses import Response
 
-from fastid.admin.views.tools import MAX_TTL_SECONDS, MIN_TTL_SECONDS, _serialize_claims, get_admin_csrf, is_valid_csrf
+from fastid.admin.constants import APP_TABS, MAX_TTL_SECONDS, MIN_TTL_SECONDS, REGISTER_FIELDS
+from fastid.admin.utils import (
+    generate_app_slug,
+    get_admin_csrf,
+    is_valid_csrf,
+    serialize_claims,
+    valid_redirect_uris,
+)
 from fastid.apps.schemas import AppCreate
-from fastid.auth.server import get_server_url
 from fastid.cache.dependencies import create_cache
 from fastid.core.config import core_settings
+from fastid.core.dependencies import get_server_url
 from fastid.core.i18n import translate
 from fastid.database.models import App
 from fastid.security.jwt import jwt_backend
 from fastid.security.schemas import JWTPayload
-
-APP_TABS = {"register", "token", "rotate"}
-REGISTER_FIELDS = (
-    "name",
-    "slug",
-    "redirect_uris",
-    "logo_url",
-    "description",
-    "homepage_url",
-    "privacy_policy_url",
-    "terms_of_service_url",
-)
-
-
-CYRILLIC_SLUG = str.maketrans(
-    dict(
-        zip(
-            "абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
-            (
-                "a",
-                "b",
-                "v",
-                "g",
-                "d",
-                "e",
-                "e",
-                "zh",
-                "z",
-                "i",
-                "y",
-                "k",
-                "l",
-                "m",
-                "n",
-                "o",
-                "p",
-                "r",
-                "s",
-                "t",
-                "u",
-                "f",
-                "kh",
-                "ts",
-                "ch",
-                "sh",
-                "shch",
-                "",
-                "y",
-                "",
-                "e",
-                "yu",
-                "ya",
-            ),
-            strict=True,
-        )
-    )
-)
-
-
-def _app_slug(name: str) -> str:
-    normalized = unicodedata.normalize("NFKD", name.lower().translate(CYRILLIC_SLUG))
-    ascii_name = normalized.encode("ascii", "ignore").decode()
-    return re.sub(r"[^a-z0-9]+", "-", ascii_name).strip("-") or "app"
-
-
-def _valid_redirects(value: str) -> bool:
-    for uri in value.split(";"):
-        if not uri or any(char.isspace() for char in uri):
-            return False
-        try:
-            parsed = urlsplit(uri)
-            if (
-                parsed.scheme not in {"http", "https"}
-                or not parsed.hostname
-                or parsed.username is not None
-                or parsed.password is not None
-            ):
-                return False
-            if parsed.fragment or "#" in uri or "\\" in uri:
-                return False
-            _ = parsed.port
-        except ValueError:
-            return False
-    return True
 
 
 class AppToolsView(SQLAdminBaseView):
@@ -167,7 +87,7 @@ class AppToolsView(SQLAdminBaseView):
                     )
                     values["is_active"] = form.get("is_active") == "on"
                     values["auto_slug"] = not values["slug"] or (
-                        form.get("auto_slug") == "on" and values["slug"] == _app_slug(values["name"])
+                        form.get("auto_slug") == "on" and values["slug"] == generate_app_slug(values["name"])
                     )
                     created_app, error = await self._register(values)
                     if created_app is not None:
@@ -222,8 +142,8 @@ class AppToolsView(SQLAdminBaseView):
         if not values["name"]:
             return None, translate("Application name is required.")
         if values["auto_slug"]:
-            values["slug"] = _app_slug(values["name"])
-        if values["redirect_uris"] and not _valid_redirects(values["redirect_uris"]):
+            values["slug"] = generate_app_slug(values["name"])
+        if values["redirect_uris"] and not valid_redirect_uris(values["redirect_uris"]):
             return None, translate("Enter absolute HTTP(S) redirect URIs without credentials or fragments.")
         try:
             dto = AppCreate.model_validate(
@@ -288,7 +208,7 @@ class AppToolsView(SQLAdminBaseView):
         expiration = claims.get("exp")
         return {
             "token": token,
-            "claims_json": _serialize_claims(claims),
+            "claims_json": serialize_claims(claims),
             "header_json": json.dumps(header, indent=2),
             "algorithm": header.get("alg"),
             "expires_at": expiration.strftime("%Y-%m-%d %H:%M:%S UTC")

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections import OrderedDict
 from typing import TYPE_CHECKING, Any, cast
 
 from sqladmin import BaseView as SQLAdminBaseView
@@ -13,7 +12,12 @@ if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
     from starlette.requests import Request
 
-from fastid.admin.views.tools import get_admin_csrf, is_valid_csrf
+from fastid.admin.utils import (
+    get_admin_csrf,
+    group_setting_sections,
+    is_valid_csrf,
+    parse_setting_group,
+)
 from fastid.core.i18n import translate
 from fastid.database.uow import SQLAlchemyUOW
 from fastid.settings.constants import (
@@ -23,30 +27,8 @@ from fastid.settings.constants import (
     SETTING_GROUP_META,
 )
 from fastid.settings.exceptions import BackgroundUploadError, SettingValidationError
-from fastid.settings.schemas import ResolvedSettingDTO, SettingGroup
+from fastid.settings.schemas import SettingGroup
 from fastid.settings.service import SystemSettingsService
-
-
-def _parse_group(raw: str | None) -> SettingGroup:
-    if raw:
-        try:
-            return SettingGroup(raw)
-        except ValueError:
-            pass
-    return SettingGroup.auth
-
-
-def _group_sections(
-    items: list[ResolvedSettingDTO],
-    *,
-    exclude_prefix: str | None = None,
-) -> list[tuple[str, list[ResolvedSettingDTO]]]:
-    sections: OrderedDict[str, list[ResolvedSettingDTO]] = OrderedDict()
-    for item in items:
-        if exclude_prefix and item.definition.key.startswith(exclude_prefix):
-            continue
-        sections.setdefault(item.definition.section, []).append(item)
-    return list(sections.items())
 
 
 class SystemSettingsView(SQLAdminBaseView):
@@ -73,7 +55,7 @@ class SystemSettingsView(SQLAdminBaseView):
 
         # On Appearance tab, background zone settings are rendered in the dedicated Backgrounds editor.
         exclude_bg = "appearance." if group == SettingGroup.appearance else None
-        sections = _group_sections(resolved)
+        sections = group_setting_sections(resolved)
         if exclude_bg is not None:
             sections = [(sec, [item for item in items if "_bg_" not in item.definition.key]) for sec, items in sections]
             sections = [(sec, items) for sec, items in sections if items]
@@ -158,13 +140,13 @@ class SystemSettingsView(SQLAdminBaseView):
     @expose("/system-settings", methods=["GET", "POST"])
     @login_required
     async def system_settings_page(self, request: Request) -> Response:
-        group = _parse_group(request.query_params.get("tab"))
+        group = parse_setting_group(request.query_params.get("tab"))
 
         if request.method == "GET":
             return await self._render(request, group)
 
         form = await request.form()
-        group = _parse_group(str(form.get("group") or group.value))
+        group = parse_setting_group(str(form.get("group") or group.value))
 
         if not is_valid_csrf(request, str(form.get("csrf_token", ""))):
             return await self._render(

@@ -8,7 +8,7 @@ from starlette.responses import Response
 
 from fastid.auth.dependencies import UserDep
 from fastid.auth.schemas import UserDTO
-from fastid.auth.server import ServerURLDep
+from fastid.core.dependencies import ServerURLDep
 from fastid.database.dependencies import UOWDep
 
 MAX_UPLOAD = 5 * 1024 * 1024

@@ -5,8 +5,8 @@ from aiogram import Bot
 from aiogram.client.default import DefaultBotProperties
 from fastapi import Depends
 
-from fastid.auth.server import ServerURLDep
 from fastid.core.config import core_settings
+from fastid.core.dependencies import ServerURLDep
 from fastid.core.urls import join_url_path
 from fastid.database.dependencies import UOWDep
 from fastid.integrations.base.oauth import OAuth2Client

@@ -2,10 +2,10 @@ from fastid.auth.exceptions import InvalidTokenError, UserAlreadyExistsError, Us
 from fastid.auth.models import User
 from fastid.auth.repositories import EmailUserSpecification
 from fastid.auth.schemas import UserCreate
-from fastid.auth.server import ServerURLDep
 from fastid.cache.dependencies import CacheDep
 from fastid.cache.exceptions import KeyNotFoundError
 from fastid.core.base import UseCase
+from fastid.core.dependencies import ServerURLDep
 from fastid.database.dependencies import UOWDep
 from fastid.database.exceptions import NoResultFoundError
 from fastid.notify.schemas import UserAction

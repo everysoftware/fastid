@@ -42,13 +42,13 @@ from fastid.auth.schemas import (
     UserCreate,
     UserDTO,
 )
-from fastid.auth.server import ServerURLDep
 from fastid.auth.utils import (
     build_userinfo_response,
     require_auth_feature,
     schedule_login_webhook,
 )
 from fastid.cache.dependencies import CacheDep
+from fastid.core.dependencies import ServerURLDep
 from fastid.database.dependencies import UOWRawDep
 from fastid.database.uow import SQLAlchemyUOW
 from fastid.notify.dependencies import NotifyDep
