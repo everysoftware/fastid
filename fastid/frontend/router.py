@@ -8,9 +8,9 @@ from fastid.auth.dependencies import PasskeyDep, TOTPDep, cookie_transport
 from fastid.auth.grants import AuthorizationCodeGrant
 from fastid.auth.models import User
 from fastid.auth.schemas import JWKS, DiscoveryDocument, OAuth2ConsentRequest
-from fastid.auth.server import ServerURLDep
 from fastid.cache.dependencies import CacheDep
 from fastid.core.config import core_settings
+from fastid.core.dependencies import ServerURLDep
 from fastid.core.urls import join_url_path
 from fastid.frontend.dependencies import (
     get_user,
@@ -30,8 +30,7 @@ from fastid.frontend.utils import (
     create_consent_session,
 )
 from fastid.notify.schemas import UserAction
-from fastid.oauth.dependencies import OAuthAccountsDep
-from fastid.oauth.metadata import ProvidersMetaDep
+from fastid.oauth.dependencies import OAuthAccountsDep, ProvidersMetaDep
 from fastid.settings.dependencies import SystemSettingsDep
 from fastid.settings.utils import runtime_settings
 

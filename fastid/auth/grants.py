@@ -27,7 +27,6 @@ from fastid.auth.schemas import (
     OAuth2RefreshTokenRequest,
     TokenResponse,
 )
-from fastid.auth.server import ServerURLDep
 from fastid.auth.utils import (
     build_app_auth_response,
     build_token_response,
@@ -37,6 +36,7 @@ from fastid.auth.utils import (
 from fastid.cache.dependencies import CacheDep
 from fastid.cache.exceptions import KeyNotFoundError
 from fastid.core.base import UseCase
+from fastid.core.dependencies import ServerURLDep
 from fastid.core.schemas import BaseModel
 from fastid.database.dependencies import UOWDep
 from fastid.database.exceptions import NoResultFoundError

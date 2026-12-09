@@ -11,6 +11,7 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from fastid.admin.auth import admin_auth
+from fastid.admin.utils import resolve_current_browser_user
 from fastid.admin.views.app_tools import AppToolsView
 from fastid.admin.views.entities import (
     NotificationAdmin,
@@ -29,7 +30,7 @@ from fastid.admin.views.settings import (
 )
 from fastid.admin.views.system_settings import SystemSettingsView
 from fastid.admin.views.template_editor import TemplateEditorView
-from fastid.admin.views.tools import UserToolsView, resolve_current_browser_user
+from fastid.admin.views.tools import UserToolsView
 from fastid.admin.views.versioning import (
     AppVersionAdmin,
     EmailTemplateVersionAdmin,

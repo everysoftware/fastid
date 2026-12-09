@@ -3,8 +3,8 @@ import contextlib
 from fastid.auth.models import User
 from fastid.auth.repositories import EmailUserSpecification
 from fastid.auth.schemas import OAuth2Callback, TokenResponse
-from fastid.auth.server import ServerURLDep
 from fastid.core.base import UseCase
+from fastid.core.dependencies import ServerURLDep
 from fastid.database.dependencies import UOWDep
 from fastid.database.exceptions import NoResultFoundError
 from fastid.database.schemas import LimitOffset, Page, Sorting

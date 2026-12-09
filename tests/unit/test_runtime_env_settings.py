@@ -1,8 +1,8 @@
 import pytest
 from starlette.requests import Request
 
-from fastid.auth.server import get_server_url
 from fastid.core.config import CoreSettings
+from fastid.core.dependencies import get_server_url
 from fastid.security.webhooks import generate_headers, verify_headers
 from fastid.settings.constants import SETTING_DEFINITIONS_BY_KEY
 from fastid.settings.utils import runtime_settings

@@ -6,11 +6,10 @@ from fastid.auth.exceptions import EmailNotFoundError, InvalidTokenError
 from fastid.auth.models import User
 from fastid.auth.repositories import EmailUserSpecification
 from fastid.auth.schemas import Contact, ContactType
-from fastid.auth.server import ServerURLDep
 from fastid.cache.dependencies import CacheDep
 from fastid.cache.exceptions import KeyNotFoundError
 from fastid.core.base import UseCase
-from fastid.core.dependencies import log_provider
+from fastid.core.dependencies import ServerURLDep, log_provider
 from fastid.database.dependencies import UOWRawDep, transactional
 from fastid.database.exceptions import NoResultFoundError
 from fastid.database.uow import SQLAlchemyUOW
