@@ -1,0 +1,22 @@
+fastid/auth/router.py
+  h_529fe6ff27bd38 55,67-68,72,76-81,93,99,102-107,181-182,187,190,277,283,286
+fastid/notify/router.py
+  h_529fe6ff27bd38 3,10,39-40,43,47-53,60,63,66-72
+fastid/security/rate_limit.py
+  h_529fe6ff27bd38 1-135
+fastid/settings/constants.py
+  h_529fe6ff27bd38 6,364-433
+tests/api/auth/test_rate_limiting.py
+  h_529fe6ff27bd38 1-98
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a2c6e4c887b050150ce030edc8d4d8c1040fb606",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
