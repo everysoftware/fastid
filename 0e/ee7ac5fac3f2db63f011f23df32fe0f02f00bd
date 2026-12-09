@@ -1,0 +1,38 @@
+docs/docs/tutorial/api.md
+  h_529fe6ff27bd38 28
+docs/docs/tutorial/social.md
+  h_529fe6ff27bd38 24-29
+docs/translations/ru/tutorial/api.md
+  h_529fe6ff27bd38 28
+docs/translations/ru/tutorial/social.md
+  h_529fe6ff27bd38 24-29
+fastid/frontend/router.py
+  h_529fe6ff27bd38 77-81
+fastid/locales/ru.json
+  h_529fe6ff27bd38 840-858
+static/css/fastid.css
+  h_529fe6ff27bd38 254-262,316-318
+templates/pages/base.html
+  h_529fe6ff27bd38 82
+templates/pages/home.html
+  h_529fe6ff27bd38 1-61
+templates/pages/legal-base.html
+  h_529fe6ff27bd38 6
+templates/pages/legal/privacy.ru.html
+  h_529fe6ff27bd38 1-8
+templates/pages/privacy.html
+  h_529fe6ff27bd38 6-13
+tests/api/auth/test_legal_pages.py
+  h_529fe6ff27bd38 66-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0eee7ac5fac3f2db63f011f23df32fe0f02f00bd",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
