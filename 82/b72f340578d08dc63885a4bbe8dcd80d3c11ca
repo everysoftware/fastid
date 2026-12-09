@@ -1,0 +1,42 @@
+fastid/auth/grants.py
+  h_529fe6ff27bd38 47-48,50-51,164-177,180,190-191,200,202-204,207-208,210-215,246-249,255,280-283,295,311-312,317-318,324,326-327
+fastid/auth/router.py
+  h_529fe6ff27bd38 357
+fastid/auth/use_cases.py
+  h_529fe6ff27bd38 94
+fastid/auth/utils.py
+  h_529fe6ff27bd38 9
+fastid/integrations/utils.py
+  h_529fe6ff27bd38 1-8
+fastid/notify/use_cases.py
+  h_529fe6ff27bd38 38,40,224-230,234,236
+fastid/oauth/use_cases.py
+  h_529fe6ff27bd38 67-68
+fastid/security/crypto.py
+  h_529fe6ff27bd38 1-3,23-43
+fastid/security/exceptions.py
+  h_529fe6ff27bd38 11-22
+fastid/security/jwt.py
+  h_529fe6ff27bd38 5,9-11,28-31,33-38,41-48
+fastid/security/manager.py
+  h_529fe6ff27bd38 10,12-20,24,36-223,233,256,290-326,328
+fastid/security/pkce.py
+  h_529fe6ff27bd38 1-46
+fastid/security/schemas.py
+  h_529fe6ff27bd38 3-5,12-51
+tests/unit/test_security_pkce_and_jwt.py
+  h_529fe6ff27bd38 1-92
+tests/unit/test_service_helpers.py
+  h_529fe6ff27bd38 14-15,41,52,54,56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "82b72f340578d08dc63885a4bbe8dcd80d3c11ca",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
