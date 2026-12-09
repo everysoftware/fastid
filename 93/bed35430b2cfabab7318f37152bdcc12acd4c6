@@ -1,0 +1,24 @@
+fastid/auth/client_resolver.py
+  h_529fe6ff27bd38 1-124
+fastid/auth/grants.py
+  h_529fe6ff27bd38 5-7,13,24,30-35,37,39,46,51-52,58,64,67,70,84,179,184-208
+fastid/auth/router.py
+  h_529fe6ff27bd38 18,44-48,74,82,92-95,107,111,117-118,121,130,134,138,147,159,163,174,185,191,219,231,255,264-265,269,272,277,279-283
+fastid/auth/utils.py
+  h_529fe6ff27bd38 5-6,10-19,21-23,26-27,52-128
+fastid/frontend/router.py
+  h_529fe6ff27bd38 2,24-31,43,53,66,73,83,86,90,106,127,136,161-169,239,244,248,255,259,266,270,277,281,288,291-292,299,304,309,314
+fastid/frontend/utils.py
+  h_529fe6ff27bd38 1-130
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "93bed35430b2cfabab7318f37152bdcc12acd4c6",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
