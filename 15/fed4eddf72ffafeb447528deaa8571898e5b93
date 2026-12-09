@@ -1,0 +1,16 @@
+AGENTS.md
+  h_529fe6ff27bd38 16,36,38-42,48,50-55,61
+fastid/frontend/legal.py
+  h_529fe6ff27bd38 8-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "15fed4eddf72ffafeb447528deaa8571898e5b93",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
