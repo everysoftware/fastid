@@ -1,0 +1,42 @@
+AGENTS.md
+  h_529fe6ff27bd38 8
+docs/docs/overview.md
+  h_529fe6ff27bd38 5,22
+docs/docs/tutorial/admin.md
+  h_529fe6ff27bd38 9,15-17
+docs/docs/tutorial/api.md
+  h_529fe6ff27bd38 9-10,15
+docs/docs/tutorial/configuration.md
+  h_529fe6ff27bd38 5-6,64-76
+docs/docs/tutorial/oauth.md
+  h_529fe6ff27bd38 11,68,89-101,113
+docs/docs/tutorial/security.md
+  h_529fe6ff27bd38 15-25,37
+docs/docs/tutorial/social.md
+  h_529fe6ff27bd38 35
+docs/translations/ru/overview.md
+  h_529fe6ff27bd38 5,22
+docs/translations/ru/tutorial/admin.md
+  h_529fe6ff27bd38 9,15-17
+docs/translations/ru/tutorial/api.md
+  h_529fe6ff27bd38 9-10,15
+docs/translations/ru/tutorial/configuration.md
+  h_529fe6ff27bd38 5-6,64-76
+docs/translations/ru/tutorial/oauth.md
+  h_529fe6ff27bd38 11,68,89-101,113
+docs/translations/ru/tutorial/security.md
+  h_529fe6ff27bd38 15-25,37
+docs/translations/ru/tutorial/social.md
+  h_529fe6ff27bd38 35
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f008fe1a00e3e6b92386f6155384770598b0f413",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
