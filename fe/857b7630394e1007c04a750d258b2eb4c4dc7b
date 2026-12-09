@@ -1,0 +1,46 @@
+fastid/apps/dependencies.py
+  h_529fe6ff27bd38 2,12
+fastid/apps/use_cases.py
+  h_529fe6ff27bd38 8,22
+fastid/auth/grants.py
+  h_529fe6ff27bd38 49,209,316,331-333
+fastid/auth/repositories.py
+  h_529fe6ff27bd38 6,34-35,42-43,63-64,71-72
+fastid/auth/use_cases.py
+  h_529fe6ff27bd38 51-52,54,111-112,114
+fastid/database/repository.py
+  h_529fe6ff27bd38 14,28,31,91,93-97,102-106
+fastid/database/schemas.py
+  h_529fe6ff27bd38 6,13,23
+fastid/database/utils.py
+  h_529fe6ff27bd38 8,11-35,39
+fastid/oauth/models.py
+  h_529fe6ff27bd38 16,42-44,48
+fastid/oauth/repositories.py
+  h_529fe6ff27bd38 7,41-42,53-54
+fastid/oauth/schemas.py
+  h_529fe6ff27bd38 2,35
+fastid/profile/dependencies.py
+  h_529fe6ff27bd38 2,12
+fastid/profile/use_cases.py
+  h_529fe6ff27bd38 16,24
+fastid/security/webhooks.py
+  h_529fe6ff27bd38 6,8,77-78,81-82
+fastid/webhooks/repositories.py
+  h_529fe6ff27bd38 5,26-27
+tests/db/test_repository.py
+  h_529fe6ff27bd38 25-31,37-38
+tests/unit/test_database_ids.py
+  h_529fe6ff27bd38 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "fe857b7630394e1007c04a750d258b2eb4c4dc7b",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
