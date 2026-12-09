@@ -3,6 +3,7 @@ from starlette import status
 
 from fastid.apps.router import router as app_router
 from fastid.auth.dependencies import auth_flows
+from fastid.auth.rbac_router import router as rbac_router
 from fastid.auth.router import router as auth_router
 from fastid.core.schemas import ErrorResponse
 from fastid.notify.router import router as notify_router
@@ -25,6 +26,7 @@ secured_router.include_router(oauth_router)
 secured_router.include_router(notify_router)
 secured_router.include_router(profile_router)
 secured_router.include_router(superuser_router)
+secured_router.include_router(rbac_router)
 secured_router.include_router(app_router)
 
 api_router.include_router(auth_router)

@@ -113,3 +113,27 @@ class PasskeyAlreadyRegisteredError(ClientError):
     message = "This passkey is already registered"
     error_code = "passkey_already_registered"
     status_code = status.HTTP_409_CONFLICT
+
+
+class PermissionNotFoundError(ClientError):
+    message = "Permission not found"
+    error_code = "permission_not_found"
+    status_code = status.HTTP_404_NOT_FOUND
+
+
+class PermissionAlreadyExistsError(ClientError):
+    message = "Permission already exists"
+    error_code = "permission_already_exists"
+    status_code = status.HTTP_409_CONFLICT
+
+
+class RoleNotFoundError(ClientError):
+    message = "Role not found"
+    error_code = "role_not_found"
+    status_code = status.HTTP_404_NOT_FOUND
+
+
+class RoleAlreadyExistsError(ClientError):
+    message = "Role already exists"
+    error_code = "role_already_exists"
+    status_code = status.HTTP_409_CONFLICT

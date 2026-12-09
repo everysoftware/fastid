@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, Self
 from uuid import UUID  # noqa: TCH003
 
 import anyio.to_thread
-from sqlalchemy import DateTime, ForeignKey, Integer, LargeBinary
+from sqlalchemy import DateTime, ForeignKey, Integer, LargeBinary, UniqueConstraint
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -203,3 +203,47 @@ class UserPasskey(Entity):
     last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), default=None)
 
     user: Mapped[User] = relationship(back_populates="passkeys")
+
+
+class Permission(Entity):
+    __tablename__ = "permissions"
+    __table_args__ = (UniqueConstraint("code", "app_id"),)
+
+    code: Mapped[str] = mapped_column(index=True)
+    name: Mapped[str]
+    description: Mapped[str | None] = mapped_column(default=None)
+    app_id: Mapped[UUID | None] = mapped_column(ForeignKey("apps.id", ondelete="CASCADE"), default=None, index=True)
+
+
+class Role(Entity):
+    __tablename__ = "roles"
+    __table_args__ = (UniqueConstraint("slug", "app_id"),)
+
+    slug: Mapped[str] = mapped_column(index=True)
+    name: Mapped[str]
+    description: Mapped[str | None] = mapped_column(default=None)
+    app_id: Mapped[UUID | None] = mapped_column(ForeignKey("apps.id", ondelete="CASCADE"), default=None, index=True)
+
+
+class RolePermission(Entity):
+    __tablename__ = "role_permissions"
+    __table_args__ = (UniqueConstraint("role_id", "permission_id"),)
+
+    role_id: Mapped[UUID] = mapped_column(ForeignKey("roles.id", ondelete="CASCADE"), index=True)
+    permission_id: Mapped[UUID] = mapped_column(ForeignKey("permissions.id", ondelete="CASCADE"), index=True)
+
+
+class UserRole(Entity):
+    __tablename__ = "user_roles"
+    __table_args__ = (UniqueConstraint("user_id", "role_id"),)
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    role_id: Mapped[UUID] = mapped_column(ForeignKey("roles.id", ondelete="CASCADE"), index=True)
+
+
+class UserPermission(Entity):
+    __tablename__ = "user_permissions"
+    __table_args__ = (UniqueConstraint("user_id", "permission_id"),)
+
+    user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    permission_id: Mapped[UUID] = mapped_column(ForeignKey("permissions.id", ondelete="CASCADE"), index=True)

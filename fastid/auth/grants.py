@@ -14,6 +14,7 @@ from fastid.auth.exceptions import (
     NotSupportedResponseTypeError,
 )
 from fastid.auth.models import User
+from fastid.auth.rbac_service import RBACService
 from fastid.auth.repositories import EmailUserSpecification
 from fastid.auth.schemas import (
     AuthorizationResponse,
@@ -66,7 +67,15 @@ class Grant(UseCase):
     async def authenticate_client(self, client_id: str, client_secret: str) -> ClientSnapshot:
         return await self.client_resolver.authenticate_client(client_id, client_secret)
 
-    def grant(self, user: User, scope: str, *, oauth_client_id: str | None = None) -> AuthorizationResponse:
+    def grant(
+        self,
+        user: User,
+        scope: str,
+        *,
+        oauth_client_id: str | None = None,
+        roles: tuple[str, ...] = (),
+        permissions: tuple[str, ...] = (),
+    ) -> AuthorizationResponse:
         check_user_scope(user, scope)
         bundle = self.token_backend.issue_user_bundle(
             user.id,
@@ -79,9 +88,28 @@ class Grant(UseCase):
                 family_name=user.last_name,
                 email=user.email,
                 email_verified=user.is_verified,
+                roles=roles,
+                permissions=permissions,
             ),
         )
         return build_user_auth_response(user, bundle, scope, oauth_client_id=oauth_client_id)
+
+    async def grant_with_rbac(
+        self,
+        user: User,
+        scope: str,
+        *,
+        oauth_client_id: str | None = None,
+        app_id: Any = None,
+    ) -> AuthorizationResponse:
+        access = await RBACService(self.uow).get_user_access(user.id, app_id=app_id)
+        return self.grant(
+            user,
+            scope,
+            oauth_client_id=oauth_client_id,
+            roles=tuple(access.roles),
+            permissions=tuple(access.permissions),
+        )
 
 
 class PasswordGrant(Grant):
@@ -89,10 +117,12 @@ class PasswordGrant(Grant):
         user = await self._find_by_email(form.username)
         await user.verify_password(form.password)
         oauth_client_id: str | None = None
+        app_id = None
         if form.client_id:
-            await self.authenticate_client(form.client_id, form.client_secret)
+            app = await self.authenticate_client(form.client_id, form.client_secret)
             oauth_client_id = form.client_id
-        return self.grant(user, form.scope, oauth_client_id=oauth_client_id)
+            app_id = app.id
+        return await self.grant_with_rbac(user, form.scope, oauth_client_id=oauth_client_id, app_id=app_id)
 
     async def _find_by_email(self, email: str) -> User:
         try:
@@ -137,7 +167,7 @@ class AuthorizationCodeGrant(Grant):
         return callback.get_url()
 
     async def authorize(self, form: OAuth2AuthorizationCodeRequest) -> AuthorizationResponse:
-        await self.authenticate_client(form.client_id, form.client_secret)
+        app = await self.authenticate_client(form.client_id, form.client_secret)
         try:
             data = await self.cache.pop(f"ac:{form.client_id}:{form.code}")
         except KeyNotFoundError as e:
@@ -150,7 +180,7 @@ class AuthorizationCodeGrant(Grant):
         except InvalidPKCEVerifierError as e:
             raise InvalidAuthorizationCodeError from e
         user = await self.uow.users.get(record["user_id"])
-        return self.grant(user, record["scope"], oauth_client_id=form.client_id)
+        return await self.grant_with_rbac(user, record["scope"], oauth_client_id=form.client_id, app_id=app.id)
 
 
 class RefreshTokenGrant(Grant):
@@ -158,7 +188,7 @@ class RefreshTokenGrant(Grant):
         self,
         form: OAuth2RefreshTokenRequest,
     ) -> AuthorizationResponse:
-        await self.authenticate_client(form.client_id, form.client_secret)
+        app = await self.authenticate_client(form.client_id, form.client_secret)
         try:
             content = self.token_backend.validate_refresh_token(form.refresh_token, issuer=self.server_url)
         except JWTError as e:
@@ -169,7 +199,12 @@ class RefreshTokenGrant(Grant):
         user = await self.uow.users.get(content.sub)
         if content.oauth_client_id is not None and content.oauth_client_id != form.client_id:
             raise InvalidTokenError
-        return self.grant(user, content.scope, oauth_client_id=content.oauth_client_id)
+        return await self.grant_with_rbac(
+            user,
+            content.scope,
+            oauth_client_id=content.oauth_client_id,
+            app_id=app.id if content.oauth_client_id is not None else None,
+        )
 
 
 class ClientCredentialsGrant(Grant):

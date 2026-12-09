@@ -2,7 +2,17 @@
 from sqlalchemy.orm import configure_mappers
 
 from fastid.apps.models import App
-from fastid.auth.models import User, UserPasskey, UserRecoveryCode, UserTOTP
+from fastid.auth.models import (
+    Permission,
+    Role,
+    RolePermission,
+    User,
+    UserPasskey,
+    UserPermission,
+    UserRecoveryCode,
+    UserRole,
+    UserTOTP,
+)
 from fastid.database.base import BaseOrm
 from fastid.notify.models import EmailTemplate, Notification, TelegramTemplate
 from fastid.oauth.models import OAuthAccount, OAuthProvider
@@ -32,6 +42,11 @@ __all__ = [
     "UserPasskey",
     "UserTOTP",
     "UserRecoveryCode",
+    "Permission",
+    "Role",
+    "RolePermission",
+    "UserRole",
+    "UserPermission",
     "EmailTemplate",
     "TelegramTemplate",
     "Notification",

@@ -12,7 +12,13 @@ from starlette.responses import Response
 
 from fastid.admin.auth import admin_auth
 from fastid.admin.views.app_tools import AppToolsView
-from fastid.admin.views.entities import NotificationAdmin, OAuthAccountAdmin, UserAdmin
+from fastid.admin.views.entities import (
+    NotificationAdmin,
+    OAuthAccountAdmin,
+    PermissionAdmin,
+    RoleAdmin,
+    UserAdmin,
+)
 from fastid.admin.views.oauth_providers import OAuthProvidersView
 from fastid.admin.views.settings import (
     AppAdmin,
@@ -132,6 +138,8 @@ class AdminAppFactory(AppFactory):
         admin.templates.env.globals["get_branding_title"] = runtime_settings.get_branding_title
         # Users & Tools
         admin.add_view(UserAdmin)
+        admin.add_view(RoleAdmin)
+        admin.add_view(PermissionAdmin)
         admin.add_base_view(UserToolsView)
         admin.add_view(OAuthAccountAdmin)
         admin.add_view(NotificationAdmin)
