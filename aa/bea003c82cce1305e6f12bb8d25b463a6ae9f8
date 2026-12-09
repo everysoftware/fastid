@@ -1,0 +1,52 @@
+fastid/admin/factory.py
+  h_529fe6ff27bd38 15-21,141-142
+fastid/admin/views/entities.py
+  h_529fe6ff27bd38 15-24,241-260
+fastid/api/routing.py
+  h_529fe6ff27bd38 6,29
+fastid/auth/dependencies.py
+  h_529fe6ff27bd38 11,27
+fastid/auth/exceptions.py
+  h_529fe6ff27bd38 116-139
+fastid/auth/grants.py
+  h_529fe6ff27bd38 17,70-78,91-92,97-113,120,122,124-125,170,183,191,202-207
+fastid/auth/models.py
+  h_529fe6ff27bd38 8,206-249
+fastid/auth/permissions.py
+  h_529fe6ff27bd38 1-5,9-10,14-16,22-25,30-33,38,46-50,52-60
+fastid/auth/rbac_router.py
+  h_529fe6ff27bd38 1-101
+fastid/auth/rbac_service.py
+  h_529fe6ff27bd38 1-189
+fastid/auth/repositories.py
+  h_529fe6ff27bd38 1-15,96-228
+fastid/auth/router.py
+  h_529fe6ff27bd38 7,36,56,302-329
+fastid/auth/schemas.py
+  h_529fe6ff27bd38 497-542
+fastid/auth/utils.py
+  h_529fe6ff27bd38 116-124
+fastid/database/models.py
+  h_529fe6ff27bd38 5-15,45-49
+fastid/database/uow.py
+  h_529fe6ff27bd38 10-12,14,17,41-45,74-78
+fastid/security/manager.py
+  h_529fe6ff27bd38 36,43-44,47-53,165-166
+fastid/security/schemas.py
+  h_529fe6ff27bd38 26-27,66-67
+migrations/versions/2026_12_09_1900-f6a7b8c9d006_add_rbac_roles_and_permissions.py
+  h_529fe6ff27bd38 1-126
+tests/api/auth/test_rbac_permissions.py
+  h_529fe6ff27bd38 1-155
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "aabea003c82cce1305e6f12bb8d25b463a6ae9f8",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
