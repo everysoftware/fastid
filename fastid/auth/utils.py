@@ -2,15 +2,29 @@ from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 
-from fastapi import Request
+from fastapi import BackgroundTasks, Request
+from starlette.responses import JSONResponse
 from webauthn.helpers import base64url_to_bytes
 from webauthn.helpers.structs import AuthenticatorTransport, PublicKeyCredentialDescriptor
 
-from fastid.auth.exceptions import NoTokenProvidedError, PasskeyVerificationError
+from fastid.apps.schemas import AppDTO, ClientSnapshot
+from fastid.auth.exceptions import NoPermissionError, NoTokenProvidedError, PasskeyVerificationError
+from fastid.auth.schemas import (
+    AuthorizationResponse,
+    PayloadResponse,
+    SubscriberType,
+    TokenResponse,
+    UserDTO,
+)
+from fastid.security.schemas import JWTPayload, TokenBundle
 from fastid.security.transport import Transport
+from fastid.settings.exceptions import AuthFeatureDisabledError
+from fastid.webhooks.models import WebhookType
+from fastid.webhooks.schemas import SendWebhookRequest
 
 if TYPE_CHECKING:
-    from fastid.auth.models import UserPasskey
+    from fastid.auth.models import User, UserPasskey
+    from fastid.webhooks.use_cases import WebhookUseCases
 
 
 class AuthBus:
@@ -33,6 +47,83 @@ class AuthBus:
 
     def __call__(self, request: Request) -> str | None:
         return self.parse_request(request)
+
+
+def check_user_scope(user: "User", scope: str) -> None:
+    if "admin" in scope and not user.is_superuser:
+        raise NoPermissionError
+
+
+def build_payload_response(bundle: TokenBundle) -> PayloadResponse:
+    return PayloadResponse(
+        access_token=bundle.access.claims,
+        id_token=bundle.id_token.claims if bundle.id_token is not None else None,
+        refresh_token=bundle.refresh.claims if bundle.refresh is not None else None,
+    )
+
+
+def build_token_response(bundle: TokenBundle) -> TokenResponse:
+    return TokenResponse(
+        token_id=bundle.token_id,
+        expires_in=bundle.access.expires_in,
+        scope=bundle.scope,
+        access_token=bundle.access.token,
+        id_token=bundle.id_token.token if bundle.id_token is not None else None,
+        refresh_token=bundle.refresh.token if bundle.refresh is not None else None,
+    )
+
+
+def build_user_auth_response(
+    user: "User",
+    bundle: TokenBundle,
+    scope: str,
+    *,
+    oauth_client_id: str | None = None,
+) -> AuthorizationResponse:
+    user_dto = UserDTO.model_validate(user)
+    if oauth_client_id is not None:
+        fields = {"id", "created_at", "updated_at"}
+        scopes = scope.split()
+        if "email" in scopes:
+            fields.update({"email", "is_verified"})
+        if "name" in scopes:
+            fields.update({"first_name", "last_name"})
+        user_dto = UserDTO.model_validate(user_dto.model_dump(include=fields))
+    return AuthorizationResponse(
+        user=user_dto,
+        payload=build_payload_response(bundle),
+        token=build_token_response(bundle),
+    )
+
+
+def build_app_auth_response(app: ClientSnapshot, bundle: TokenBundle) -> AuthorizationResponse:
+    return AuthorizationResponse(
+        app=AppDTO.model_validate(app),
+        payload=build_payload_response(bundle),
+        token=build_token_response(bundle),
+        sub_type=SubscriberType.app,
+    )
+
+
+def build_userinfo_response(user: "User", payload: JWTPayload) -> Any:
+    if payload.oauth_client_id is None:
+        return user
+    fields = {"id"}
+    if "name" in payload.scopes:
+        fields.update({"first_name", "last_name"})
+    if "email" in payload.scopes:
+        fields.update({"email", "is_verified"})
+    return JSONResponse({"sub": str(user.id), **UserDTO.model_validate(user).model_dump(mode="json", include=fields)})
+
+
+def require_auth_feature(enabled: bool, message: str) -> None:  # noqa: FBT001
+    if not enabled:
+        raise AuthFeatureDisabledError(message)
+
+
+def schedule_login_webhook(background: BackgroundTasks, webhooks: "WebhookUseCases", user: UserDTO) -> None:
+    webhook = SendWebhookRequest(type=WebhookType.user_login, payload={"user": user.model_dump(mode="json")})
+    background.add_task(webhooks.send, webhook)  # pragma: nocover
 
 
 def parse_webauthn_rp(server_url: str) -> tuple[str, str]:
