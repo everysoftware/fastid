@@ -5,9 +5,9 @@ from fastid.core.schemas import BaseSettings
 
 
 class LegalSettings(BaseSettings):
-    operator_name: str = "Ivan Stasevich"
-    contact_email: EmailStr = "fastid@evsoft.dev"
-    updated_on: str = "5 December 2026"
+    operator_name: str = "Acme Identity Inc."
+    contact_email: EmailStr = "privacy@example.com"
+    updated_on: str = "1 January 2026"
     is_draft: bool = True
 
     model_config = SettingsConfigDict(env_prefix="fastid_legal_", extra="ignore")
