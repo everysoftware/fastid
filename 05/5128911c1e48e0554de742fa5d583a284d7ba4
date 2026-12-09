@@ -1,0 +1,16 @@
+.gitignore
+  h_529fe6ff27bd38 166
+tests/unit/test_srp.py
+  h_529fe6ff27bd38 4,8,38-39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "055128911c1e48e0554de742fa5d583a284d7ba4",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
