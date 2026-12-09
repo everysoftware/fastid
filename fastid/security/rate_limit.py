@@ -1,15 +1,18 @@
+from __future__ import annotations
+
 import time
-from typing import Annotated
+from typing import TYPE_CHECKING
 
-from fastapi import Depends, Request
 from redis.exceptions import RedisError
-from starlette import status
 
-from fastid.api.exceptions import ClientError
-from fastid.cache.dependencies import CacheDep
 from fastid.cache.storage import CacheStorage, RedisStorage
 from fastid.security.crypto import sha256_hex
+from fastid.security.exceptions import RateLimitExceededError
+from fastid.security.utils import extract_client_ip
 from fastid.settings.utils import runtime_settings
+
+if TYPE_CHECKING:
+    from fastapi import Request
 
 _INCR_WITH_EXPIRE_LUA = """
 local current = redis.call('INCR', KEYS[1])
@@ -21,16 +24,6 @@ return {current, ttl}
 """
 
 _MEMORY_BUCKETS: dict[str, tuple[int, float]] = {}
-
-
-class RateLimitExceededError(ClientError):
-    message = "Too many requests. Please try again later."
-    error_code = "rate_limit_exceeded"
-    status_code = status.HTTP_429_TOO_MANY_REQUESTS
-
-    def __init__(self, *, retry_after: int) -> None:
-        safe_retry = max(1, retry_after)
-        super().__init__(headers={"Retry-After": str(safe_retry)})
 
 
 class RateLimiter:
@@ -114,22 +107,3 @@ class RateLimiter:
     def _build_key(scope: str, identifier: str) -> str:
         digest = sha256_hex(identifier)[:24]
         return f"rl:{scope}:{digest}"
-
-
-def extract_client_ip(request: Request) -> str:
-    if runtime_settings.get_bool("core.behind_proxy"):
-        forwarded = request.headers.get("x-forwarded-for")
-        if forwarded:
-            first = forwarded.split(",", 1)[0].strip()
-            if first:
-                return first
-    if request.client is not None and request.client.host:
-        return request.client.host
-    return "unknown"
-
-
-async def get_rate_limiter(cache: CacheDep) -> RateLimiter:
-    return RateLimiter(cache)
-
-
-RateLimiterDep = Annotated[RateLimiter, Depends(get_rate_limiter)]

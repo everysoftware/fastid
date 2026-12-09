@@ -53,9 +53,9 @@ from fastid.database.dependencies import UOWRawDep
 from fastid.database.uow import SQLAlchemyUOW
 from fastid.notify.dependencies import NotifyDep
 from fastid.notify.schemas import PushNotificationRequest
+from fastid.security.dependencies import RateLimiterDep
 from fastid.security.exceptions import JWTError
 from fastid.security.jwt import jwt_backend
-from fastid.security.rate_limit import RateLimiterDep
 from fastid.settings.utils import runtime_settings
 from fastid.webhooks.dependencies import WebhooksDep
 from fastid.webhooks.models import WebhookType
