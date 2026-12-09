@@ -8,6 +8,7 @@
 | --- | --- |
 | Авторизация и согласие в браузере | `/authorize` |
 | Обмен токенов | `/api/v1/token` |
+| Интроспекция токенов (RFC 7662) | `/api/v1/introspect` |
 | Информация о пользователе | `/api/v1/userinfo` |
 | Discovery | `/.well-known/openid-configuration` |
 | Открытые ключи ID token | `/.well-known/jwks.json` |
@@ -64,7 +65,7 @@ FastID показывает имя приложения, необязатель�
 
 Используйте `name`, а не `profile`. Браузерная авторизация не принимает `admin`. Всегда читайте `scope` из ответа с токенами: пользователь мог отклонить запрошенные разрешения.
 
-Для делегированных токенов userinfo всегда возвращает `sub` и `id`. При `name` добавляются `first_name` и `last_name`, при `email` - `email` и `is_verified`. Эти имена полей следуют API FastID, а не стандартным именам claims OIDC для почты и имени. ID token использует `name`, `given_name`, `family_name`, `email` и `email_verified`, ограниченные выданными scopes. Аватары через этот OAuth-поток не передаются.
+Для делегированных токенов userinfo всегда возвращает `sub`, `id`, `roles` и `permissions` (вычисленные для клиентского приложения токена и глобальных назначений). При `name` добавляются `first_name` и `last_name`, при `email` - `email` и `is_verified`. Эти имена полей следуют API FastID, а не стандартным именам claims OIDC для почты и имени. Access-токены также содержат claims `roles` и `permissions` для авторизации в клиентских сервисах. ID token использует `name`, `given_name`, `family_name`, `email` и `email_verified`, ограниченные выданными scopes. Аватары через этот OAuth-поток не передаются.
 
 ```bash
 curl http://localhost:8012/api/v1/userinfo \
@@ -85,6 +86,19 @@ curl --request POST http://localhost:8012/api/v1/token \
 
 Обновление сохраняет scopes и привязку к клиенту. Безопасно храните возвращённые токены. Текущая реализация не делает предыдущий refresh token недействительным при выдаче замены. Клиент не может расширить разрешения пользователя через обновление.
 
+## Интроспекция токенов (RFC 7662)
+
+Серверы ресурсов и зарегистрированные OAuth-приложения могут проверять access-токены на стороне сервера через `POST /api/v1/introspect` с аутентификацией по `client_id` и `client_secret`:
+
+```bash
+curl --request POST http://localhost:8012/api/v1/introspect \
+  --data-urlencode token=ACCESS_TOKEN \
+  --data-urlencode client_id=CLIENT_ID \
+  --data-urlencode client_secret=CLIENT_SECRET
+```
+
+Для действительного неистёкшего access-токена возвращается `{"active": true, "sub": "...", "scope": "...", "client_id": "...", "iss": "...", "iat": ..., "exp": ..., "roles": [...], "permissions": [...]}`. Для недействительных, повреждённых или истёкших токенов возвращается `{"active": false}`.
+
 ## Другие grants
 
 `POST /api/v1/token` также принимает `password` и `client_credentials`. Они не объявляются в OIDC discovery.
@@ -96,4 +110,4 @@ curl --request POST http://localhost:8012/api/v1/token \
 
 Password grant раскрывает пароль вызывающему приложению и обходит браузерное согласие; используйте для приложений браузерный поток. Client credentials аутентифицирует приложение, а не пользователя, и не предоставляет userinfo. У текущей реализации client credentials нет отдельного списка разрешённых scopes на приложение: воспринимайте строки scopes как метаданные токена, а не доказательство действующей политики авторизации.
 
-`POST /api/v1/login` - собственная конечная точка входа по паролю, также устанавливающая access cookie браузера. `GET /api/v1/logout` очищает cookie аккаунта и подтверждения; уже выданные bearer-токены не отзываются. В текущей реализации нет конечных точек отзыва OAuth-токенов и introspection.
+`POST /api/v1/login` - собственная конечная точка входа по паролю, также устанавливающая access cookie браузера. `GET /api/v1/logout` очищает cookie аккаунта и подтверждения; уже выданные bearer-токены не отзываются. В текущей реализации нет конечной точки отзыва OAuth-токенов.

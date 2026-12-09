@@ -8,6 +8,7 @@ The default local issuer is `http://localhost:8012`. Set `FASTID_PUBLIC_URL` to 
 | --- | --- |
 | Browser authorization and consent | `/authorize` |
 | Token exchange | `/api/v1/token` |
+| Token introspection (RFC 7662) | `/api/v1/introspect` |
 | User information | `/api/v1/userinfo` |
 | Discovery | `/.well-known/openid-configuration` |
 | ID token public keys | `/.well-known/jwks.json` |
@@ -64,7 +65,7 @@ Only the following scopes are accepted by browser authorization:
 
 Use `name`, not `profile`. `admin` is not accepted by browser authorization. Always read `scope` from the token response: requested permissions may have been declined.
 
-For delegated tokens, userinfo always returns `sub` and `id`. With `name`, it adds `first_name` and `last_name`; with `email`, it adds `email` and `is_verified`. These userinfo field names follow FastID's API rather than the standard OIDC email/name claim spelling. An ID token uses `name`, `given_name`, `family_name`, `email` and `email_verified`, restricted by the granted scopes. Avatars are not shared by this OAuth flow.
+For delegated tokens, userinfo always returns `sub`, `id`, `roles` and `permissions` (resolved for the token's client application and global assignments). With `name`, it adds `first_name` and `last_name`; with `email`, it adds `email` and `is_verified`. These userinfo field names follow FastID's API rather than the standard OIDC email/name claim spelling. Access tokens also carry `roles` and `permissions` claims for downstream authorization. An ID token uses `name`, `given_name`, `family_name`, `email` and `email_verified`, restricted by the granted scopes. Avatars are not shared by this OAuth flow.
 
 ```bash
 curl http://localhost:8012/api/v1/userinfo \
@@ -85,6 +86,19 @@ curl --request POST http://localhost:8012/api/v1/token \
 
 Refresh preserves the existing scopes and client binding. Store the returned tokens securely. The current implementation does not invalidate the previous refresh token when issuing a replacement. A client cannot use refresh to expand the user's grant.
 
+## Token introspection (RFC 7662)
+
+Resource servers and registered OAuth applications can validate access tokens server-side using `POST /api/v1/introspect` authenticated with `client_id` and `client_secret`:
+
+```bash
+curl --request POST http://localhost:8012/api/v1/introspect \
+  --data-urlencode token=ACCESS_TOKEN \
+  --data-urlencode client_id=CLIENT_ID \
+  --data-urlencode client_secret=CLIENT_SECRET
+```
+
+A valid, unexpired access token returns `{"active": true, "sub": "...", "scope": "...", "client_id": "...", "iss": "...", "iat": ..., "exp": ..., "roles": [...], "permissions": [...]}`. Invalid, malformed, or expired tokens return `{"active": false}`.
+
 ## Other token grants
 
 `POST /api/v1/token` also accepts `password` and `client_credentials`. They are not advertised in OIDC discovery.
@@ -96,4 +110,4 @@ Refresh preserves the existing scopes and client binding. Store the returned tok
 
 The password grant exposes user credentials to the caller and bypasses browser consent; use the browser flow for applications. Client credentials authenticates the application, not an end user, and does not provide userinfo. The current client-credentials implementation has no per-application scope allowlist: treat scope strings as token metadata, not proof of an enforced authorization policy.
 
-`POST /api/v1/login` is the first-party password login endpoint and also sets the browser access cookie. `GET /api/v1/logout` clears account/verification cookies; it does not revoke already issued bearer tokens. There is no OAuth token revocation or introspection endpoint in the current implementation.
+`POST /api/v1/login` is the first-party password login endpoint and also sets the browser access cookie. `GET /api/v1/logout` clears account/verification cookies; it does not revoke already issued bearer tokens. There is no OAuth token revocation endpoint in the current implementation.

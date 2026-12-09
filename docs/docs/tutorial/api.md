@@ -6,11 +6,13 @@ The running service exposes Swagger UI at `/api/v1/docs` and its OpenAPI schema 
 
 | Area | Default paths and purpose |
 | --- | --- |
-| Authentication | `/api/v1/register`, `/login`, `/token`, `/userinfo`, `/logout` |
+| Authentication | `/api/v1/register`, `/login`, `/login/mfa`, `/token`, `/introspect`, `/userinfo`, `/logout` |
+| MFA & Passkeys | `/api/v1/mfa/totp/*`, `/api/v1/mfa/passkeys/*` |
 | Profile | `/api/v1/users/me/profile`, `/users/me/email`, `/users/me/password`, `/users/me` |
 | Avatar | `/api/v1/users/me/avatar` |
 | Verification | `/api/v1/otp/send`, `/otp/verify` |
 | Provider login/linking | `/api/v1/oauth/login/{provider}`, `/oauth/callback/{provider}`, `/oauth/revoke/{provider}` |
+| RBAC | Privileged `/api/v1/rbac/roles`, `/rbac/permissions`, `/rbac/users/{user_id}/*` |
 | Management | Privileged `/api/v1/apps` and `/users/` routes listed in Swagger |
 
 Paths in a row after the first share the `/api/v1` prefix. Notification-send endpoints are `/api/v1/email/send` and `/api/v1/telegram/send`. Webhook event schemas appear in OpenAPI as outbound webhooks; webhook configuration is managed through the admin panel, not a webhook CRUD API. Browser pages such as `/profile`, `/settings` and `/authorize` are separate from these JSON APIs. Delegated application tokens can read scope-filtered userinfo; they cannot use first-party account management APIs.

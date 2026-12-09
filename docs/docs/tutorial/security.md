@@ -12,7 +12,17 @@ Browser Authorization Code requests validate the registered client, active statu
 
 Delegated OAuth access tokens are bound to a client and restricted to userinfo. They cannot change profiles, email, password, provider links or avatars, delete accounts, or exercise privileged administration APIs. First-party account tokens and application client-credentials tokens have different purposes; avoid treating all bearer tokens as equivalent.
 
-There is no token introspection or revocation endpoint, remembered-consent management or refresh-token reuse detection. Logout clears browser cookies; already issued tokens remain valid according to their lifetime and server checks. Plan token storage and expiry accordingly.
+FastID provides an RFC 7662 token introspection endpoint (`POST /api/v1/introspect`) for registered OAuth clients to validate access tokens and inspect their `roles` and `permissions` claims. There is no token revocation endpoint, remembered-consent management or refresh-token reuse detection. Logout clears browser cookies; already issued tokens remain valid according to their lifetime and server checks. Plan token storage and expiry accordingly.
+
+## Rate limiting and abuse protection
+
+FastID includes Redis-backed sliding-window rate limiting on sensitive authentication and verification endpoints: `/api/v1/register`, `/api/v1/login`, `/api/v1/login/mfa`, `/api/v1/token`, `/api/v1/otp/send`, and `/api/v1/otp/verify`. Limits are enforced both per client IP (respecting `FASTID_BEHIND_PROXY` / `X-Forwarded-For`) and per account identifier (email, login challenge, or OTP contact) where applicable.
+
+Exceeded limits return `HTTP 429 Too Many Requests` with error code `rate_limit_exceeded` and a `Retry-After` header. All rate-limit thresholds and the global toggle can be configured via `FASTID_RATE_LIMIT_*` environment variables or updated live in **Admin → Settings → System Settings**.
+
+## Role-based access control (RBAC)
+
+FastID supports global and per-application **Roles** and custom **Permissions** (`permission_slug`, e.g. `billing:read`). Roles and direct permissions can be assigned to users via **Admin → Entities** or the privileged `/api/v1/rbac/*` API. Effective `roles` and `permissions` are embedded in issued access JWTs and returned by `/api/v1/userinfo` and `POST /api/v1/introspect`. Superusers (`is_superuser`) retain full administrative privileges.
 
 ## Account changes and photos
 
@@ -24,4 +34,4 @@ Consent pages use no-store caching, no-referrer, frame blocking and a constraine
 
 Admin User Tools can generate signed credentials and impersonate active users. Protect access to the panel and inspect records according to your operational policies. Version history captures supported model changes; it is not a complete security-event log. Notification records, webhook payloads and version records can contain personal data, and webhook events may include request/response bodies. Set access, backup and retention policies for those stores.
 
-FastID currently has no built-in MFA/passkey flow, organization/tenant management, configurable rate-limit service or automatic retention/purge scheduler. Do not promise those capabilities to downstream applications. The public terms/privacy templates remain drafts until adapted to the deployment.
+FastID includes built-in TOTP MFA, WebAuthn passkeys, RBAC roles/permissions, RFC 7662 token introspection, and Redis-backed rate limiting, but currently has no organization/tenant management, token revocation endpoint, or automatic retention/purge scheduler. Do not promise those unimplemented capabilities to downstream applications. The public terms/privacy templates remain drafts until adapted to the deployment.
