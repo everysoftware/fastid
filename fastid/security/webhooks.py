@@ -3,8 +3,9 @@ import hmac
 import json
 import time
 from typing import Any
+from uuid import UUID
 
-from fastid.database.utils import UUIDv7, uuid
+from fastid.database.utils import new_id
 from fastid.settings.utils import runtime_settings
 from fastid.webhooks.config import webhook_settings
 from fastid.webhooks.schemas import SignatureAlgorithm
@@ -73,12 +74,12 @@ def verify_headers(
     return hmac.compare_digest(received_signature, expected_signature)
 
 
-def get_event_id() -> UUIDv7:
-    return uuid()
+def get_event_id() -> UUID:
+    return new_id()
 
 
-def get_webhook_id() -> UUIDv7:
-    return uuid()
+def get_webhook_id() -> UUID:
+    return new_id()
 
 
 def get_timestamp() -> int:

@@ -8,7 +8,6 @@ from fastid.cache.exceptions import KeyNotFoundError
 from fastid.core.base import UseCase
 from fastid.database.dependencies import UOWDep
 from fastid.database.exceptions import NoResultFoundError
-from fastid.database.utils import UUIDv7
 from fastid.notify.schemas import UserAction
 from fastid.notify.utils import resolve_valid_verify_contacts
 from fastid.security.exceptions import JWTError
@@ -49,8 +48,10 @@ class AuthUseCases(UseCase):
             raise InvalidTokenError from e
         if payload.oauth_client_id is not None and not allow_delegated:
             raise InvalidTokenError
+        if payload.sub is None:
+            raise InvalidTokenError
         try:
-            return await self.uow.users.get(UUIDv7(payload.sub))
+            return await self.uow.users.get(payload.sub)
         except NoResultFoundError as e:
             raise UserIDNotFoundError from e
 
@@ -107,8 +108,10 @@ class AuthUseCases(UseCase):
         return payload
 
     async def _get_user_by_sub(self, sub: str | None) -> User:
+        if sub is None:
+            raise UserIDNotFoundError
         try:
-            return await self.uow.users.get(UUIDv7(sub))
+            return await self.uow.users.get(sub)
         except NoResultFoundError as e:
             raise UserIDNotFoundError from e
 

@@ -4,7 +4,7 @@ from sqlalchemy import ColumnElement
 
 from fastid.database.repository import SQLAlchemyRepository
 from fastid.database.specification import ClauseSpecification, Specification
-from fastid.database.utils import UUIDv7
+from fastid.database.utils import EntityID, parse_id
 from fastid.oauth.models import OAuthAccount, OAuthProvider
 
 
@@ -38,8 +38,8 @@ class CustomOAuthProvidersSpecification(ClauseSpecification):
 
 
 class UserAccountSpecification(Specification):
-    def __init__(self, user_id: UUIDv7, provider: str) -> None:
-        self.user_id = user_id
+    def __init__(self, user_id: EntityID, provider: str) -> None:
+        self.user_id = parse_id(user_id)
         self.provider = provider
 
     def apply(self, stmt: Any) -> Any:
@@ -50,8 +50,8 @@ class UserAccountSpecification(Specification):
 
 
 class UserAccountPageSpecification(Specification):
-    def __init__(self, user_id: UUIDv7) -> None:
-        self.user_id = user_id
+    def __init__(self, user_id: EntityID) -> None:
+        self.user_id = parse_id(user_id)
 
     def apply(self, stmt: Any) -> Any:
         return stmt.where(OAuthAccount.user_id == self.user_id)

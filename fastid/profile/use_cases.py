@@ -13,7 +13,7 @@ from fastid.core.base import UseCase
 from fastid.database.dependencies import UOWDep
 from fastid.database.exceptions import NoResultFoundError
 from fastid.database.schemas import Page, Pagination, Sorting
-from fastid.database.utils import UUIDv7
+from fastid.database.utils import EntityID
 from fastid.settings.utils import runtime_settings, validate_password_policy
 
 
@@ -21,7 +21,7 @@ class ProfileUseCases(UseCase):
     def __init__(self, uow: UOWDep) -> None:
         self.uow = uow
 
-    async def get(self, user_id: UUIDv7) -> User:
+    async def get(self, user_id: EntityID) -> User:
         try:
             return await self.uow.users.get(user_id)
         except NoResultFoundError as e:

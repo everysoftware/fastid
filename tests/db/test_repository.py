@@ -22,11 +22,20 @@ def test_repository_add(mock_user: User) -> None:
 async def test_repository_get(uow: SQLAlchemyUOW, mock_user: User) -> None:
     user = await uow.users.get(mock_user.id)
     assert user == mock_user
+    user_by_str = await uow.users.get(str(mock_user.id))
+    assert user_by_str == mock_user
+
+
+async def test_repository_get_or_none_accepts_str_and_invalid_id(uow: SQLAlchemyUOW, mock_user: User) -> None:
+    assert await uow.users.get_or_none(str(mock_user.id)) == mock_user
+    assert await uow.users.get_or_none("not-a-valid-uuid") is None
 
 
 async def test_repository_get_not_exists(uow: SQLAlchemyUOW) -> None:
     with pytest.raises(NoResultFoundError):
         await uow.users.get(uuid())
+    with pytest.raises(NoResultFoundError):
+        await uow.users.get("not-a-valid-uuid")
 
 
 async def test_repository_update(uow: SQLAlchemyUOW, mock_user: User) -> None:

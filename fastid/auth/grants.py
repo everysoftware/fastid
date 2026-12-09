@@ -46,7 +46,7 @@ from fastid.core.base import UseCase
 from fastid.database.dependencies import UOWDep
 from fastid.database.exceptions import NoResultFoundError
 from fastid.database.uow import SQLAlchemyUOW
-from fastid.database.utils import UUIDv7, uuid
+from fastid.database.utils import new_id
 from fastid.security.exceptions import JWTError
 from fastid.security.jwt import jwt_backend
 from fastid.security.schemas import JWTPayload
@@ -206,7 +206,7 @@ class Grant(UseCase):
         )
 
     def _get_token_response(self, scope: str, tokens: dict[str, Any]) -> TokenResponse:
-        token_id = str(uuid())
+        token_id = str(new_id())
         expires_in = self.token_backend.get_lifetime("access")
         return TokenResponse(
             token_id=token_id,
@@ -313,7 +313,7 @@ class AuthorizationCodeGrant(Grant):
         if form.redirect_uri != record["redirect_uri"]:
             raise InvalidAuthorizationCodeError
         verify_pkce_verifier(record["code_challenge"], form.code_verifier)
-        user = await self.uow.users.get(UUIDv7(record["user_id"]))
+        user = await self.uow.users.get(record["user_id"])
         return self.grant(user, record["scope"], oauth_client_id=form.client_id)
 
 
@@ -328,7 +328,9 @@ class RefreshTokenGrant(Grant):
         except JWTError as e:
             raise InvalidTokenError from e
         assert content.scope is not None
-        user = await self.uow.users.get(UUIDv7(content.sub))
+        if content.sub is None:
+            raise InvalidTokenError
+        user = await self.uow.users.get(content.sub)
         if content.oauth_client_id is not None and content.oauth_client_id != form.client_id:
             raise InvalidTokenError
         return self.grant(user, content.scope, oauth_client_id=content.oauth_client_id)
