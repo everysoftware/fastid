@@ -8,10 +8,9 @@
         <p class="fa-settings-subtitle">{{ _(subtitle) }}</p>
       </div>
       <div class="fid-oauth-hero-actions">
-        <div class="fa-settings-priority-pill">
-          <i class="fa-solid fa-plug-circle-check" aria-hidden="true"></i>
-          <span>{{ _("%(enabled)s of %(total)s active", enabled=enabled_count, total=total_count) }}</span>
-        </div>
+        <span class="fid-oauth-summary-stat">
+          {{ _("%(enabled)s of %(total)s active", enabled=enabled_count, total=total_count) }}
+        </span>
         <a href="{{ request.url.path }}?custom_form=create#custom-provider-panel"
            class="btn btn-primary"
            data-open-custom-create>
@@ -31,104 +30,103 @@
     </div>
     {% endif %}
 
-    <section class="mb-4">
-      <div class="fid-oauth-section-head">
+    <section class="card fa-settings-card mb-4">
+      <div class="card-header fid-oauth-card-header">
         <div>
-          <h3 class="fid-oauth-section-title">{{ _("Built-in Providers") }}</h3>
+          <h3 class="card-title mb-0">{{ _("Built-in Providers") }}</h3>
           <p class="fid-oauth-section-desc">{{ _("Pre-configured social sign-in integrations. Register the callback URI below in each provider's developer console.") }}</p>
         </div>
       </div>
 
-      <div class="fid-provider-grid">
+      <div class="fid-oauth-list">
         {% for p in builtin_cards %}
-        <article class="card fid-provider-card{% if p.enabled %} is-enabled{% endif %}">
-          <div class="card-body">
-            <div class="fid-provider-head">
-              <div class="fid-provider-identity">
-                <span class="fid-provider-emblem is-{{ p.name }}" aria-hidden="true">
-                  {% if p.name == 'google' %}
-                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                    <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.88Z"/>
-                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3.01c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.27v3.1A12 12 0 0 0 12 24Z"/>
-                    <path fill="#FBBC05" d="M5.28 14.27A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.27V6.63H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.37l4.01-3.1Z"/>
-                    <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.63l4.01 3.1C6.23 6.88 8.88 4.77 12 4.77Z"/>
-                  </svg>
-                  {% elif p.name == 'yandex' %}
-                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                    <rect width="24" height="24" rx="6" fill="#FC3F1D"/>
-                    <path fill="#FFFFFF" d="M13.57 19h2.25V5h-3.19c-3.1 0-4.73 1.59-4.73 3.97 0 2.02.98 3.22 2.75 4.35L7.63 19h2.43l3.27-5.95-1.15-.77c-1.38-.92-2.04-1.69-2.04-3.35 0-1.41.97-2.29 2.55-2.29h.88V19Z"/>
-                  </svg>
-                  {% elif p.name == 'vk' %}
-                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                    <rect width="24" height="24" rx="6" fill="#0077FF"/>
-                    <path fill="#FFFFFF" d="M12.78 16.5c-4.79 0-7.52-3.28-7.63-8.74h2.4c.08 4.01 1.85 5.71 3.25 6.06V7.76h2.26v3.46c1.38-.15 2.83-1.73 3.32-3.46h2.26c-.38 2.13-1.95 3.71-3.07 4.36 1.12.52 2.91 1.89 3.6 4.38h-2.49c-.53-1.67-1.87-2.96-3.63-3.14v3.14h-.27Z"/>
-                  </svg>
-                  {% elif p.name == 'telegram' %}
-                  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                    <circle cx="12" cy="12" r="12" fill="#2AABEE"/>
-                    <path fill="#FFFFFF" d="M17.9 7.2 5.7 11.9c-.8.3-.8.8-.1 1l3.1 1 7.2-4.5c.3-.2.6-.1.4.1l-5.8 5.2-.2 3.3c.3 0 .5-.1.7-.3l1.7-1.6 3.5 2.6c.6.4 1.1.2 1.3-.6l2.3-10.7c.2-.9-.3-1.3-1-.9Z"/>
-                  </svg>
-                  {% endif %}
-                </span>
-                <div class="fid-provider-title-wrap">
-                  <div class="fid-provider-title-row">
-                    <h4 class="fid-provider-name">{{ p.title }}</h4>
-                    <span class="fid-protocol-badge">{{ p.protocol }}</span>
-                  </div>
-                  <code class="fid-provider-slug">{{ p.name }}</code>
+        <article class="fid-oauth-item{% if p.enabled %} is-enabled{% endif %}">
+          <div class="fid-oauth-row">
+            <div class="fid-oauth-main">
+              <span class="fid-provider-emblem is-{{ p.name }}" aria-hidden="true">
+                {% if p.name == 'google' %}
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.88Z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3.01c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.27v3.1A12 12 0 0 0 12 24Z"/>
+                  <path fill="#FBBC05" d="M5.28 14.27A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.27V6.63H1.27A12 12 0 0 0 0 12c0 1.94.46 3.77 1.27 5.37l4.01-3.1Z"/>
+                  <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.58 1.8l3.43-3.43C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.63l4.01 3.1C6.23 6.88 8.88 4.77 12 4.77Z"/>
+                </svg>
+                {% elif p.name == 'yandex' %}
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <rect width="24" height="24" rx="6" fill="#FC3F1D"/>
+                  <path fill="#FFFFFF" d="M13.57 19h2.25V5h-3.19c-3.1 0-4.73 1.59-4.73 3.97 0 2.02.98 3.22 2.75 4.35L7.63 19h2.43l3.27-5.95-1.15-.77c-1.38-.92-2.04-1.69-2.04-3.35 0-1.41.97-2.29 2.55-2.29h.88V19Z"/>
+                </svg>
+                {% elif p.name == 'vk' %}
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <rect width="24" height="24" rx="6" fill="#0077FF"/>
+                  <path fill="#FFFFFF" d="M12.78 16.5c-4.79 0-7.52-3.28-7.63-8.74h2.4c.08 4.01 1.85 5.71 3.25 6.06V7.76h2.26v3.46c1.38-.15 2.83-1.73 3.32-3.46h2.26c-.38 2.13-1.95 3.71-3.07 4.36 1.12.52 2.91 1.89 3.6 4.38h-2.49c-.53-1.67-1.87-2.96-3.63-3.14v3.14h-.27Z"/>
+                </svg>
+                {% elif p.name == 'telegram' %}
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <circle cx="12" cy="12" r="12" fill="#2AABEE"/>
+                  <path fill="#FFFFFF" d="M17.9 7.2 5.7 11.9c-.8.3-.8.8-.1 1l3.1 1 7.2-4.5c.3-.2.6-.1.4.1l-5.8 5.2-.2 3.3c.3 0 .5-.1.7-.3l1.7-1.6 3.5 2.6c.6.4 1.1.2 1.3-.6l2.3-10.7c.2-.9-.3-1.3-1-.9Z"/>
+                </svg>
+                {% endif %}
+              </span>
+
+              <div class="fid-oauth-info">
+                <div class="fid-provider-title-row">
+                  <h4 class="fid-provider-name">{{ p.title }}</h4>
+                  <span class="fid-provider-meta">{{ p.protocol }} · <code>{{ p.name }}</code></span>
+                </div>
+                <p class="fid-provider-desc">{{ _(p.description) }}</p>
+                <div class="fid-callback-inline">
+                  <span class="fid-callback-inline-label">{{ _("Redirect URI") }}:</span>
+                  <code class="fid-callback-uri" id="callback-{{ p.name }}">{{ p.callback_url }}</code>
+                  <button type="button"
+                          class="fid-copy-inline-btn"
+                          data-copy-target="callback-{{ p.name }}"
+                          data-copied-label="{{ _('Copied') }}"
+                          title="{{ _('Copy Redirect URI') }}">
+                    <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                    <span>{{ _("Copy") }}</span>
+                  </button>
                 </div>
               </div>
+            </div>
+
+            <div class="fid-oauth-controls">
               <span class="fid-status-pill {{ p.status_class }}">
                 <span class="fid-status-dot" aria-hidden="true"></span>
                 <span>{{ _(p.status_label) }}</span>
               </span>
-            </div>
 
-            <p class="fid-provider-desc">{{ _(p.description) }}</p>
+              <div class="fid-oauth-btn-group">
+                <form method="post" action="{{ request.url.path }}" class="d-inline">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="action" value="toggle">
+                  <input type="hidden" name="name" value="{{ p.name }}">
+                  <button type="submit"
+                          class="btn btn-sm {{ 'btn-outline-secondary' if p.enabled else 'btn-primary' }}">
+                    {{ _("Disable") if p.enabled else _("Enable") }}
+                  </button>
+                </form>
 
-            <div class="fid-callback-box">
-              <span class="fid-callback-label">{{ _("Redirect URI") }}</span>
-              <div class="fid-callback-row">
-                <code class="fid-callback-uri" id="callback-{{ p.name }}">{{ p.callback_url }}</code>
                 <button type="button"
-                        class="btn btn-sm fid-pill-btn"
-                        data-copy-target="callback-{{ p.name }}"
-                        data-copied-label="{{ _('Copied') }}"
-                        title="{{ _('Copy Redirect URI') }}">
-                  <i class="fa-regular fa-copy me-1" aria-hidden="true"></i>{{ _("Copy") }}
+                        class="btn btn-sm btn-outline-secondary"
+                        data-toggle-drawer="builtin-drawer-{{ p.name }}"
+                        aria-controls="builtin-drawer-{{ p.name }}"
+                        aria-expanded="{{ 'true' if p.is_open else 'false' }}">
+                  {{ _("Configure") }}
                 </button>
               </div>
             </div>
+          </div>
 
-            <div class="fid-provider-footer">
-              <form method="post" action="{{ request.url.path }}" class="d-inline">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <input type="hidden" name="action" value="toggle">
-                <input type="hidden" name="name" value="{{ p.name }}">
-                <button type="submit"
-                        class="btn btn-sm {{ 'btn-outline-secondary' if p.enabled else 'fid-btn-accent' }}">
-                  <i class="fa-solid {{ 'fa-pause' if p.enabled else 'fa-power-off' }} me-1" aria-hidden="true"></i>
-                  {{ _("Disable") if p.enabled else _("Enable") }}
-                </button>
-              </form>
+          <div id="builtin-drawer-{{ p.name }}"
+               class="fid-provider-drawer{% if p.is_open %} is-open{% endif %}">
+            <form method="post" action="{{ request.url.path }}" class="fid-provider-form">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="action" value="configure_builtin">
+              <input type="hidden" name="name" value="{{ p.name }}">
 
-              <button type="button"
-                      class="btn btn-sm fid-pill-btn"
-                      data-toggle-drawer="builtin-drawer-{{ p.name }}"
-                      aria-controls="builtin-drawer-{{ p.name }}"
-                      aria-expanded="{{ 'true' if p.is_open else 'false' }}">
-                <i class="fa-solid fa-sliders me-1" aria-hidden="true"></i>{{ _("Configure") }}
-              </button>
-            </div>
-
-            <div id="builtin-drawer-{{ p.name }}"
-                 class="fid-provider-drawer{% if p.is_open %} is-open{% endif %}">
-              <form method="post" action="{{ request.url.path }}" class="fid-provider-form">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <input type="hidden" name="action" value="configure_builtin">
-                <input type="hidden" name="name" value="{{ p.name }}">
-
-                <div class="mb-3">
+              <div class="row g-3">
+                <div class="col-md-6">
                   <label class="form-label" for="builtin-client-id-{{ p.name }}">{{ _("Client ID") }}</label>
                   <input type="text"
                          class="form-control"
@@ -138,7 +136,7 @@
                          placeholder="{{ _('Enter client ID') }}">
                 </div>
 
-                <div class="mb-3">
+                <div class="col-md-6">
                   <label class="form-label" for="builtin-secret-{{ p.name }}">{{ _("Client Secret") }}</label>
                   <div class="fid-password-field">
                     <input type="password"
@@ -157,8 +155,10 @@
                     </button>
                   </div>
                 </div>
+              </div>
 
-                <div class="form-check form-switch mb-3">
+              <div class="fid-drawer-footer">
+                <div class="form-check form-switch mb-0">
                   <input class="form-check-input"
                          type="checkbox"
                          role="switch"
@@ -172,390 +172,373 @@
                 </div>
 
                 <div class="d-flex gap-2 flex-wrap fid-drawer-actions">
-                  <button type="submit" class="btn btn-sm btn-primary">
-                    <i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>{{ _("Save") }}
-                  </button>
                   <button type="button"
                           class="btn btn-sm btn-outline-secondary"
                           data-close-drawer="builtin-drawer-{{ p.name }}">
                     {{ _("Cancel") }}
                   </button>
+                  <button type="submit" class="btn btn-sm btn-primary">
+                    <i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>{{ _("Save") }}
+                  </button>
                 </div>
-              </form>
-            </div>
+              </div>
+            </form>
           </div>
         </article>
         {% endfor %}
       </div>
     </section>
 
-    <section class="mt-4">
-      <div class="fid-oauth-section-head">
+    <div id="custom-provider-panel"
+         class="card fa-settings-card fid-custom-provider-panel mb-4{% if custom_form_mode %} is-open{% endif %}">
+      <div class="card-header d-flex align-items-center justify-content-between gap-3">
         <div>
-          <h3 class="fid-oauth-section-title">{{ _("Custom OAuth2 / OIDC Providers") }}</h3>
-          <p class="fid-oauth-section-desc">{{ _("Connect Keycloak, Authentik, GitLab, Okta, Auth0, or any standards-compliant OAuth 2.0 / OpenID Connect provider.") }}</p>
+          <h4 class="card-title mb-0" id="custom-panel-title">
+            {{ _("Edit Custom Provider") if custom_form_mode == 'edit' else _("Add Custom Provider") }}
+          </h4>
+          <p class="fid-oauth-section-desc">
+            {{ _("Provide an OIDC Issuer URL for automatic discovery, or enter Authorization, Token, and Userinfo / JWKS endpoints manually.") }}
+          </p>
         </div>
-        <a href="{{ request.url.path }}?custom_form=create#custom-provider-panel"
-           class="btn btn-sm fid-pill-btn"
-           data-open-custom-create>
-          <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>{{ _("Add Custom Provider") }}
-        </a>
+        <button type="button"
+                class="btn btn-sm btn-outline-secondary"
+                data-close-custom-panel
+                aria-label="{{ _('Close') }}">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
       </div>
+      <div class="card-body">
+        <form method="post" action="{{ request.url.path }}" id="custom-provider-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="action" id="custom-form-action"
+                 value="{{ 'update_custom' if custom_form_mode == 'edit' else 'create_custom' }}">
+          <input type="hidden" name="original_name" id="custom-form-original-name"
+                 value="{{ custom_form.name if custom_form_mode == 'edit' else '' }}">
 
-      <div id="custom-provider-panel"
-           class="card fa-settings-card fid-custom-provider-panel mb-4{% if custom_form_mode %} is-open{% endif %}">
-        <div class="card-header d-flex align-items-center justify-content-between">
-          <div>
-            <h4 class="card-title mb-0" id="custom-panel-title">
-              {{ _("Edit Custom Provider") if custom_form_mode == 'edit' else _("Add Custom Provider") }}
-            </h4>
-            <p class="text-muted small mb-0 mt-1">
-              {{ _("Provide an OIDC Issuer URL for automatic discovery, or enter Authorization, Token, and Userinfo / JWKS endpoints manually.") }}
-            </p>
-          </div>
-          <button type="button"
-                  class="btn btn-sm btn-outline-secondary"
-                  data-close-custom-panel
-                  aria-label="{{ _('Close') }}">
-            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-          </button>
-        </div>
-        <div class="card-body">
-          <form method="post" action="{{ request.url.path }}" id="custom-provider-form">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-            <input type="hidden" name="action" id="custom-form-action"
-                   value="{{ 'update_custom' if custom_form_mode == 'edit' else 'create_custom' }}">
-            <input type="hidden" name="original_name" id="custom-form-original-name"
-                   value="{{ custom_form.name if custom_form_mode == 'edit' else '' }}">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label" for="custom-display-name">{{ _("Display Name") }} *</label>
+              <input type="text"
+                     class="form-control"
+                     id="custom-display-name"
+                     name="display_name"
+                     value="{{ custom_form.display_name }}"
+                     placeholder="Keycloak SSO"
+                     required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="custom-slug">{{ _("Slug") }} *</label>
+              <input type="text"
+                     class="form-control font-monospace"
+                     id="custom-slug"
+                     name="name"
+                     value="{{ custom_form.name }}"
+                     placeholder="keycloak"
+                     pattern="^[a-z0-9][a-z0-9_-]{1,31}$"
+                     {% if custom_form_mode == 'edit' %}readonly{% endif %}
+                     required>
+              <small class="text-muted">{{ _("Lowercase letters, digits, hyphens, underscores (2-32 chars). Used in callback URI.") }}</small>
+            </div>
 
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label" for="custom-display-name">{{ _("Display Name") }} *</label>
-                <input type="text"
+            <div class="col-md-6">
+              <label class="form-label" for="custom-client-id">{{ _("Client ID") }} *</label>
+              <input type="text"
+                     class="form-control"
+                     id="custom-client-id"
+                     name="client_id"
+                     value="{{ custom_form.client_id }}"
+                     placeholder="fastid-client"
+                     required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="custom-client-secret">{{ _("Client Secret") }}</label>
+              <div class="fid-password-field">
+                <input type="password"
                        class="form-control"
-                       id="custom-display-name"
-                       name="display_name"
-                       value="{{ custom_form.display_name }}"
-                       placeholder="Keycloak SSO"
-                       required>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label" for="custom-slug">{{ _("Slug") }} *</label>
-                <input type="text"
-                       class="form-control font-monospace"
-                       id="custom-slug"
-                       name="name"
-                       value="{{ custom_form.name }}"
-                       placeholder="keycloak"
-                       pattern="^[a-z0-9][a-z0-9_-]{1,31}$"
-                       {% if custom_form_mode == 'edit' %}readonly{% endif %}
-                       required>
-                <small class="text-muted">{{ _("Lowercase letters, digits, hyphens, underscores (2-32 chars). Used in callback URI.") }}</small>
-              </div>
-
-              <div class="col-md-6">
-                <label class="form-label" for="custom-client-id">{{ _("Client ID") }} *</label>
-                <input type="text"
-                       class="form-control"
-                       id="custom-client-id"
-                       name="client_id"
-                       value="{{ custom_form.client_id }}"
-                       placeholder="fastid-client"
-                       required>
-              </div>
-              <div class="col-md-6">
-                <label class="form-label" for="custom-client-secret">{{ _("Client Secret") }}</label>
-                <div class="fid-password-field">
-                  <input type="password"
-                         class="form-control"
-                         id="custom-client-secret"
-                         name="client_secret"
-                         value=""
-                         autocomplete="new-password"
-                         placeholder="{{ _('•••••••• (configured — leave blank to keep)') if (custom_form_mode == 'edit' and editing_has_secret) else _('Optional for public PKCE clients') }}">
-                  <button type="button"
-                          class="fid-password-toggle"
-                          data-toggle-password="custom-client-secret" {# pragma: allowlist secret #}
-                          aria-pressed="false"
-                          aria-label="{{ _('Show or hide secret') }}">
-                    <i class="fa-regular fa-eye" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="col-12">
-                <label class="form-label" for="custom-issuer-url">{{ _("Issuer URL (OIDC Discovery)") }}</label>
-                <input type="url"
-                       class="form-control font-monospace"
-                       id="custom-issuer-url"
-                       name="issuer_url"
-                       value="{{ custom_form.issuer_url }}"
-                       placeholder="https://sso.example.com/realms/main">
-                <small class="text-muted">{{ _("FastID fetches /.well-known/openid-configuration automatically and caches it.") }}</small>
-              </div>
-
-              <div class="col-12">
-                {% set has_manual_endpoints = custom_form.authorization_url or custom_form.token_url or custom_form.userinfo_url or custom_form.jwks_uri %}
-                <details class="fid-drawer" id="custom-manual-endpoints"{% if has_manual_endpoints %} open{% endif %}>
-                  <summary>{{ _("Manual OAuth2 / OIDC Endpoints (optional when Issuer URL is set)") }}</summary>
-                  <div class="row g-3 mt-1">
-                    <div class="col-md-6">
-                      <label class="form-label" for="custom-auth-url">{{ _("Authorization URL") }}</label>
-                      <input type="url"
-                             class="form-control font-monospace"
-                             id="custom-auth-url"
-                             name="authorization_url"
-                             value="{{ custom_form.authorization_url }}"
-                             placeholder="https://sso.example.com/oauth2/authorize">
-                    </div>
-                    <div class="col-md-6">
-                      <label class="form-label" for="custom-token-url">{{ _("Token URL") }}</label>
-                      <input type="url"
-                             class="form-control font-monospace"
-                             id="custom-token-url"
-                             name="token_url"
-                             value="{{ custom_form.token_url }}"
-                             placeholder="https://sso.example.com/oauth2/token">
-                    </div>
-                    <div class="col-md-6">
-                      <label class="form-label" for="custom-userinfo-url">{{ _("Userinfo URL") }}</label>
-                      <input type="url"
-                             class="form-control font-monospace"
-                             id="custom-userinfo-url"
-                             name="userinfo_url"
-                             value="{{ custom_form.userinfo_url }}"
-                             placeholder="https://sso.example.com/oauth2/userinfo">
-                    </div>
-                    <div class="col-md-6">
-                      <label class="form-label" for="custom-jwks-uri">{{ _("JWKS URI") }}</label>
-                      <input type="url"
-                             class="form-control font-monospace"
-                             id="custom-jwks-uri"
-                             name="jwks_uri"
-                             value="{{ custom_form.jwks_uri }}"
-                             placeholder="https://sso.example.com/.well-known/jwks.json">
-                    </div>
-                  </div>
-                </details>
-              </div>
-
-              <div class="col-12">
-                {% set has_field_mappings = custom_form.token_mapping_json or custom_form.userinfo_mapping_json %}
-                <details class="fid-drawer" id="custom-field-mappings"{% if has_field_mappings %} open{% endif %}>
-                  <summary>{{ _("Custom Field Mapping (optional JSON dot-paths)") }}</summary>
-                  <div class="row g-3 mt-1">
-                    <div class="col-md-6">
-                      <label class="form-label" for="custom-token-mapping">{{ _("Token Response Mapping") }}</label>
-                      <textarea class="form-control font-monospace"
-                                id="custom-token-mapping"
-                                name="token_mapping_json"
-                                rows="3"
-                                spellcheck="false"
-                                placeholder='{"access_token": "data.access_token"}'>{{ custom_form.token_mapping_json }}</textarea>
-                      <small class="text-muted">{{ _("Maps nested token response fields (dot-path) onto standard OAuth2 keys.") }}</small>
-                    </div>
-                    <div class="col-md-6">
-                      <label class="form-label" for="custom-userinfo-mapping">{{ _("Userinfo Claims Mapping") }}</label>
-                      <textarea class="form-control font-monospace"
-                                id="custom-userinfo-mapping"
-                                name="userinfo_mapping_json"
-                                rows="3"
-                                spellcheck="false"
-                                placeholder='{"sub": "user.id", "email": "contact.email"}'>{{ custom_form.userinfo_mapping_json }}</textarea>
-                      <small class="text-muted">{{ _("Maps nested userinfo fields onto OpenID claims (sub, email, given_name, picture, etc.).") }}</small>
-                    </div>
-                  </div>
-                </details>
-              </div>
-
-              <div class="col-md-6">
-                <label class="form-label" for="custom-scopes">{{ _("Scopes") }}</label>
-                <input type="text"
-                       class="form-control font-monospace"
-                       id="custom-scopes"
-                       name="scopes"
-                       value="{{ custom_form.scopes }}"
-                       placeholder="openid email profile">
-              </div>
-
-              <div class="col-md-6">
-                <label class="form-label" for="custom-icon-url">{{ _("Icon URL (optional)") }}</label>
-                <input type="text"
-                       class="form-control font-monospace"
-                       id="custom-icon-url"
-                       name="icon_url"
-                       value="{{ custom_form.icon_url }}"
-                       placeholder="https://sso.example.com/favicon.svg">
-              </div>
-
-              <div class="col-md-4">
-                <label class="form-label" for="custom-button-color">{{ _("Button Color") }}</label>
-                <div class="fa-color-field">
-                  <input type="color"
-                         class="form-control form-control-color"
-                         id="custom-button-color-picker"
-                         value="{{ custom_form.button_color }}"
-                         data-color-sync="custom-button-color">
-                  <input type="text"
-                         class="form-control font-monospace"
-                         id="custom-button-color"
-                         name="button_color"
-                         value="{{ custom_form.button_color }}"
-                         pattern="^#[0-9a-fA-F]{6}$"
-                         maxlength="7">
-                </div>
-              </div>
-
-              <div class="col-md-4 d-flex align-items-end">
-                <div class="form-check form-switch mb-2">
-                  <input class="form-check-input"
-                         type="checkbox"
-                         role="switch"
-                         id="custom-use-pkce"
-                         name="use_pkce"
-                         value="1"
-                         {% if custom_form.use_pkce %}checked{% endif %}>
-                  <label class="form-check-label" for="custom-use-pkce">
-                    {{ _("Use PKCE (S256)") }}
-                  </label>
-                </div>
-              </div>
-
-              <div class="col-md-4 d-flex align-items-end">
-                <div class="form-check form-switch mb-2">
-                  <input class="form-check-input"
-                         type="checkbox"
-                         role="switch"
-                         id="custom-enabled"
-                         name="enabled"
-                         value="1"
-                         {% if custom_form.enabled %}checked{% endif %}>
-                  <label class="form-check-label" for="custom-enabled">
-                    {{ _("Enabled") }}
-                  </label>
-                </div>
-              </div>
-            </div>
-
-            <div class="d-flex gap-2 flex-wrap mt-4 fid-drawer-actions">
-              <button type="submit" class="btn btn-primary" id="custom-submit-btn">
-                <i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>
-                <span id="custom-submit-label">
-                  {{ _("Save changes") if custom_form_mode == 'edit' else _("Create provider") }}
-                </span>
-              </button>
-              <button type="button" class="btn btn-outline-secondary" data-close-custom-panel>
-                {{ _("Cancel") }}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-
-      {% if custom_cards %}
-      <div class="fid-provider-grid">
-        {% for c in custom_cards %}
-        <article class="card fid-provider-card{% if c.enabled %} is-enabled{% endif %}">
-          <div class="card-body">
-            <div class="fid-provider-head">
-              <div class="fid-provider-identity">
-                <span class="fid-provider-emblem is-custom"
-                      style="--fid-provider-accent: {{ c.button_color }};"
-                      aria-hidden="true">
-                  {% if c.icon_url %}
-                  <img src="{{ c.icon_url }}" alt="" class="fid-provider-emblem-img" referrerpolicy="no-referrer"
-                       onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
-                  <span class="fid-provider-emblem-mono" hidden>{{ c.monogram }}</span>
-                  {% else %}
-                  <span class="fid-provider-emblem-mono">{{ c.monogram }}</span>
-                  {% endif %}
-                </span>
-                <div class="fid-provider-title-wrap">
-                  <div class="fid-provider-title-row">
-                    <h4 class="fid-provider-name">{{ c.display_name }}</h4>
-                    <span class="fid-protocol-badge">{{ _(c.protocol) }}</span>
-                    {% if c.use_pkce %}
-                    <span class="fid-protocol-badge">PKCE</span>
-                    {% endif %}
-                  </div>
-                  <code class="fid-provider-slug">{{ c.name }}</code>
-                </div>
-              </div>
-              <span class="fid-status-pill {{ c.status_class }}">
-                <span class="fid-status-dot" aria-hidden="true"></span>
-                <span>{{ _(c.status_label) }}</span>
-              </span>
-            </div>
-
-            <div class="fid-custom-meta">
-              <span class="fid-custom-meta-label">{{ _("Endpoint:") }}</span>
-              <code class="fid-custom-meta-value">{{ c.endpoint_summary }}</code>
-            </div>
-
-            <div class="fid-callback-box">
-              <span class="fid-callback-label">{{ _("Redirect URI") }}</span>
-              <div class="fid-callback-row">
-                <code class="fid-callback-uri" id="callback-{{ c.name }}">{{ c.callback_url }}</code>
+                       id="custom-client-secret"
+                       name="client_secret"
+                       value=""
+                       autocomplete="new-password"
+                       placeholder="{{ _('•••••••• (configured — leave blank to keep)') if (custom_form_mode == 'edit' and editing_has_secret) else _('Optional for public PKCE clients') }}">
                 <button type="button"
-                        class="btn btn-sm fid-pill-btn"
-                        data-copy-target="callback-{{ c.name }}"
-                        data-copied-label="{{ _('Copied') }}"
-                        title="{{ _('Copy Redirect URI') }}">
-                  <i class="fa-regular fa-copy me-1" aria-hidden="true"></i>{{ _("Copy") }}
+                        class="fid-password-toggle"
+                        data-toggle-password="custom-client-secret" {# pragma: allowlist secret #}
+                        aria-pressed="false"
+                        aria-label="{{ _('Show or hide secret') }}">
+                  <i class="fa-regular fa-eye" aria-hidden="true"></i>
                 </button>
               </div>
             </div>
 
-            <div class="fid-provider-footer">
-              <div class="d-flex gap-2 flex-wrap">
+            <div class="col-12">
+              <label class="form-label" for="custom-issuer-url">{{ _("Issuer URL (OIDC Discovery)") }}</label>
+              <input type="url"
+                     class="form-control font-monospace"
+                     id="custom-issuer-url"
+                     name="issuer_url"
+                     value="{{ custom_form.issuer_url }}"
+                     placeholder="https://sso.example.com/realms/main">
+              <small class="text-muted">{{ _("FastID fetches /.well-known/openid-configuration automatically and caches it.") }}</small>
+            </div>
+
+            <div class="col-12">
+              {% set has_manual_endpoints = custom_form.authorization_url or custom_form.token_url or custom_form.userinfo_url or custom_form.jwks_uri %}
+              <details class="fid-drawer" id="custom-manual-endpoints"{% if has_manual_endpoints %} open{% endif %}>
+                <summary>{{ _("Manual OAuth2 / OIDC Endpoints (optional when Issuer URL is set)") }}</summary>
+                <div class="row g-3 mt-1">
+                  <div class="col-md-6">
+                    <label class="form-label" for="custom-auth-url">{{ _("Authorization URL") }}</label>
+                    <input type="url"
+                           class="form-control font-monospace"
+                           id="custom-auth-url"
+                           name="authorization_url"
+                           value="{{ custom_form.authorization_url }}"
+                           placeholder="https://sso.example.com/oauth2/authorize">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="custom-token-url">{{ _("Token URL") }}</label>
+                    <input type="url"
+                           class="form-control font-monospace"
+                           id="custom-token-url"
+                           name="token_url"
+                           value="{{ custom_form.token_url }}"
+                           placeholder="https://sso.example.com/oauth2/token">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="custom-userinfo-url">{{ _("Userinfo URL") }}</label>
+                    <input type="url"
+                           class="form-control font-monospace"
+                           id="custom-userinfo-url"
+                           name="userinfo_url"
+                           value="{{ custom_form.userinfo_url }}"
+                           placeholder="https://sso.example.com/oauth2/userinfo">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="custom-jwks-uri">{{ _("JWKS URI") }}</label>
+                    <input type="url"
+                           class="form-control font-monospace"
+                           id="custom-jwks-uri"
+                           name="jwks_uri"
+                           value="{{ custom_form.jwks_uri }}"
+                           placeholder="https://sso.example.com/.well-known/jwks.json">
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <div class="col-12">
+              {% set has_field_mappings = custom_form.token_mapping_json or custom_form.userinfo_mapping_json %}
+              <details class="fid-drawer" id="custom-field-mappings"{% if has_field_mappings %} open{% endif %}>
+                <summary>{{ _("Custom Field Mapping (optional JSON dot-paths)") }}</summary>
+                <div class="row g-3 mt-1">
+                  <div class="col-md-6">
+                    <label class="form-label" for="custom-token-mapping">{{ _("Token Response Mapping") }}</label>
+                    <textarea class="form-control font-monospace"
+                              id="custom-token-mapping"
+                              name="token_mapping_json"
+                              rows="3"
+                              spellcheck="false"
+                              placeholder='{"access_token": "data.access_token"}'>{{ custom_form.token_mapping_json }}</textarea>
+                    <small class="text-muted">{{ _("Maps nested token response fields (dot-path) onto standard OAuth2 keys.") }}</small>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label" for="custom-userinfo-mapping">{{ _("Userinfo Claims Mapping") }}</label>
+                    <textarea class="form-control font-monospace"
+                              id="custom-userinfo-mapping"
+                              name="userinfo_mapping_json"
+                              rows="3"
+                              spellcheck="false"
+                              placeholder='{"sub": "user.id", "email": "contact.email"}'>{{ custom_form.userinfo_mapping_json }}</textarea>
+                    <small class="text-muted">{{ _("Maps nested userinfo fields onto OpenID claims (sub, email, given_name, picture, etc.).") }}</small>
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="custom-scopes">{{ _("Scopes") }}</label>
+              <input type="text"
+                     class="form-control font-monospace"
+                     id="custom-scopes"
+                     name="scopes"
+                     value="{{ custom_form.scopes }}"
+                     placeholder="openid email profile">
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label" for="custom-icon-url">{{ _("Icon URL (optional)") }}</label>
+              <input type="text"
+                     class="form-control font-monospace"
+                     id="custom-icon-url"
+                     name="icon_url"
+                     value="{{ custom_form.icon_url }}"
+                     placeholder="https://sso.example.com/favicon.svg">
+            </div>
+
+            <div class="col-md-4">
+              <label class="form-label" for="custom-button-color">{{ _("Button Color") }}</label>
+              <div class="fa-color-field">
+                <input type="color"
+                       class="form-control form-control-color"
+                       id="custom-button-color-picker"
+                       value="{{ custom_form.button_color }}"
+                       data-color-sync="custom-button-color">
+                <input type="text"
+                       class="form-control font-monospace"
+                       id="custom-button-color"
+                       name="button_color"
+                       value="{{ custom_form.button_color }}"
+                       pattern="^#[0-9a-fA-F]{6}$"
+                       maxlength="7">
+              </div>
+            </div>
+
+            <div class="col-md-4 d-flex align-items-end">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input"
+                       type="checkbox"
+                       role="switch"
+                       id="custom-use-pkce"
+                       name="use_pkce"
+                       value="1"
+                       {% if custom_form.use_pkce %}checked{% endif %}>
+                <label class="form-check-label" for="custom-use-pkce">
+                  {{ _("Use PKCE (S256)") }}
+                </label>
+              </div>
+            </div>
+
+            <div class="col-md-4 d-flex align-items-end">
+              <div class="form-check form-switch mb-2">
+                <input class="form-check-input"
+                       type="checkbox"
+                       role="switch"
+                       id="custom-enabled"
+                       name="enabled"
+                       value="1"
+                       {% if custom_form.enabled %}checked{% endif %}>
+                <label class="form-check-label" for="custom-enabled">
+                  {{ _("Enabled") }}
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 flex-wrap mt-4 fid-drawer-actions">
+            <button type="submit" class="btn btn-primary" id="custom-submit-btn">
+              <i class="fa-solid fa-floppy-disk me-2" aria-hidden="true"></i>
+              <span id="custom-submit-label">
+                {{ _("Save changes") if custom_form_mode == 'edit' else _("Create provider") }}
+              </span>
+            </button>
+            <button type="button" class="btn btn-outline-secondary" data-close-custom-panel>
+              {{ _("Cancel") }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <section class="card fa-settings-card">
+      <div class="card-header fid-oauth-card-header">
+        <div>
+          <h3 class="card-title mb-0">{{ _("Custom OAuth2 / OIDC Providers") }}</h3>
+          <p class="fid-oauth-section-desc">{{ _("Connect Keycloak, Authentik, GitLab, Okta, Auth0, or any standards-compliant OAuth 2.0 / OpenID Connect provider.") }}</p>
+        </div>
+      </div>
+
+      {% if custom_cards %}
+      <div class="fid-oauth-list">
+        {% for c in custom_cards %}
+        <article class="fid-oauth-item{% if c.enabled %} is-enabled{% endif %}">
+          <div class="fid-oauth-row">
+            <div class="fid-oauth-main">
+              <span class="fid-provider-emblem is-custom"
+                    style="--fid-provider-accent: {{ c.button_color }};"
+                    aria-hidden="true">
+                {% if c.icon_url %}
+                <img src="{{ c.icon_url }}" alt="" class="fid-provider-emblem-img" referrerpolicy="no-referrer"
+                     onerror="this.hidden=true; this.nextElementSibling.hidden=false;">
+                <span class="fid-provider-emblem-mono" hidden>{{ c.monogram }}</span>
+                {% else %}
+                <span class="fid-provider-emblem-mono">{{ c.monogram }}</span>
+                {% endif %}
+              </span>
+
+              <div class="fid-oauth-info">
+                <div class="fid-provider-title-row">
+                  <h4 class="fid-provider-name">{{ c.display_name }}</h4>
+                  <span class="fid-provider-meta">
+                    {{ _(c.protocol) }}{% if c.use_pkce %} · PKCE{% endif %} · <code>{{ c.name }}</code>
+                  </span>
+                </div>
+                <div class="fid-custom-meta">
+                  <span class="fid-custom-meta-label">{{ _("Endpoint:") }}</span>
+                  <code class="fid-custom-meta-value">{{ c.endpoint_summary }}</code>
+                </div>
+                <div class="fid-callback-inline">
+                  <span class="fid-callback-inline-label">{{ _("Redirect URI") }}:</span>
+                  <code class="fid-callback-uri" id="callback-{{ c.name }}">{{ c.callback_url }}</code>
+                  <button type="button"
+                          class="fid-copy-inline-btn"
+                          data-copy-target="callback-{{ c.name }}"
+                          data-copied-label="{{ _('Copied') }}"
+                          title="{{ _('Copy Redirect URI') }}">
+                    <i class="fa-regular fa-copy" aria-hidden="true"></i>
+                    <span>{{ _("Copy") }}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="fid-oauth-controls">
+              <span class="fid-status-pill {{ c.status_class }}">
+                <span class="fid-status-dot" aria-hidden="true"></span>
+                <span>{{ _(c.status_label) }}</span>
+              </span>
+
+              <div class="fid-oauth-btn-group">
                 <form method="post" action="{{ request.url.path }}" class="d-inline">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                   <input type="hidden" name="action" value="toggle">
                   <input type="hidden" name="name" value="{{ c.name }}">
                   <button type="submit"
-                          class="btn btn-sm {{ 'btn-outline-secondary' if c.enabled else 'fid-btn-accent' }}">
-                    <i class="fa-solid {{ 'fa-pause' if c.enabled else 'fa-power-off' }} me-1" aria-hidden="true"></i>
+                          class="btn btn-sm {{ 'btn-outline-secondary' if c.enabled else 'btn-primary' }}">
                     {{ _("Disable") if c.enabled else _("Enable") }}
                   </button>
                 </form>
 
                 <a href="{{ request.url.path }}?edit_custom={{ c.name }}#custom-provider-panel"
-                   class="btn btn-sm fid-pill-btn"
+                   class="btn btn-sm btn-outline-secondary"
                    data-edit-custom="{{ c|tojson|forceescape }}">
-                  <i class="fa-solid fa-pen me-1" aria-hidden="true"></i>{{ _("Edit") }}
+                  {{ _("Edit") }}
                 </a>
-              </div>
 
-              <form method="post" action="{{ request.url.path }}" class="d-inline"
-                    onsubmit="return confirm('{{ _('Delete custom provider %(name)s? Existing linked accounts will remain in history.', name=c.display_name) }}');">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
-                <input type="hidden" name="action" value="delete_custom">
-                <input type="hidden" name="name" value="{{ c.name }}">
-                <button type="submit" class="btn btn-sm fid-btn-danger-soft">
-                  <i class="fa-solid fa-trash me-1" aria-hidden="true"></i>{{ _("Delete") }}
-                </button>
-              </form>
+                <form method="post" action="{{ request.url.path }}" class="d-inline"
+                      onsubmit="return confirm('{{ _('Delete custom provider %(name)s? Existing linked accounts will remain in history.', name=c.display_name) }}');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                  <input type="hidden" name="action" value="delete_custom">
+                  <input type="hidden" name="name" value="{{ c.name }}">
+                  <button type="submit" class="btn btn-sm fid-btn-danger-soft" title="{{ _('Delete') }}" aria-label="{{ _('Delete') }}">
+                    <i class="fa-solid fa-trash" aria-hidden="true"></i>
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
         </article>
         {% endfor %}
       </div>
       {% else %}
-      <div class="card fa-settings-card fid-empty-providers">
-        <div class="card-body text-center py-5">
-          <div class="fid-empty-providers-icon mb-3">
-            <i class="fa-solid fa-puzzle-piece" aria-hidden="true"></i>
-          </div>
-          <h4 class="mb-2">{{ _("No custom providers configured yet") }}</h4>
-          <p class="text-muted mb-3 mx-auto" style="max-width: 480px;">
-            {{ _("Add any OAuth 2.0 or OpenID Connect identity provider such as Keycloak, Authentik, GitLab, Okta, or an enterprise SSO gateway.") }}
-          </p>
-          <a href="{{ request.url.path }}?custom_form=create#custom-provider-panel"
-             class="btn btn-primary"
-             data-open-custom-create>
-            <i class="fa-solid fa-plus me-2" aria-hidden="true"></i>{{ _("Add Custom Provider") }}
-          </a>
-        </div>
+      <div class="fid-oauth-empty-row">
+        <p class="fid-oauth-empty-text">
+          {{ _("No custom providers configured yet") }} — {{ _("Add any OAuth 2.0 or OpenID Connect identity provider such as Keycloak, Authentik, GitLab, Okta, or an enterprise SSO gateway.") }}
+        </p>
+        <a href="{{ request.url.path }}?custom_form=create#custom-provider-panel"
+           class="btn btn-sm btn-outline-secondary"
+           data-open-custom-create>
+          <i class="fa-solid fa-plus me-1" aria-hidden="true"></i>{{ _("Add Custom Provider") }}
+        </a>
       </div>
       {% endif %}
     </section>
