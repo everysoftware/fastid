@@ -52,6 +52,7 @@ from fastid.database.uow import SQLAlchemyUOW
 from fastid.notify.dependencies import NotifyDep
 from fastid.notify.schemas import PushNotificationRequest
 from fastid.security.jwt import jwt_backend
+from fastid.security.rate_limit import RateLimiterDep
 from fastid.settings.utils import runtime_settings
 from fastid.webhooks.dependencies import WebhooksDep
 from fastid.webhooks.models import WebhookType
@@ -63,13 +64,21 @@ router = APIRouter(tags=["Auth"])
 
 
 @router.post("/register", status_code=status.HTTP_201_CREATED, response_model=UserDTO)
-async def register(
+async def register(  # noqa: PLR0913 - FastAPI-injected request dependencies
+    request: Request,
     service: AuthDep,
     notify: NotifyDep,
     webhooks: WebhooksDep,
+    rate_limiter: RateLimiterDep,
     dto: UserCreate,
     background: BackgroundTasks,
 ) -> Any:
+    await rate_limiter.enforce(
+        request,
+        scope="auth:register",
+        limit_setting="security.rate_limit_register_max",
+        identifier=dto.email,
+    )
     user = await service.register(dto)
     background.add_task(notify.push_optional, user, PushNotificationRequest(template="welcome"))  # pragma: nocover
     webhook = SendWebhookRequest(
@@ -81,13 +90,21 @@ async def register(
 
 @router.post("/login", status_code=status.HTTP_200_OK, response_model=TokenResponse)
 async def login(  # noqa: PLR0913 - FastAPI-injected request dependencies
+    request: Request,
     form: Annotated[OAuth2PasswordRequest, Form()],
     password_grant: Annotated[PasswordGrant, Depends()],
     totp: TOTPDep,
     passkeys: PasskeyDep,
     webhooks: WebhooksDep,
+    rate_limiter: RateLimiterDep,
     background: BackgroundTasks,
 ) -> Any:
+    await rate_limiter.enforce(
+        request,
+        scope="auth:login",
+        limit_setting="security.rate_limit_login_max",
+        identifier=form.username,
+    )
     policy = runtime_settings.get_auth_policy()
     if form.grant_type != OAuth2Grant.password:
         raise NotSupportedGrantError
@@ -161,13 +178,16 @@ async def login_mfa_passkey_verify(  # noqa: PLR0913 - FastAPI-injected request 
 
 
 @router.post("/login/mfa", status_code=status.HTTP_200_OK, response_model=TokenResponse)
-async def login_mfa(
+async def login_mfa(  # noqa: PLR0913 - FastAPI-injected request dependencies
+    request: Request,
     dto: MFALoginRequest,
     password_grant: Annotated[PasswordGrant, Depends()],
     totp: TOTPDep,
     webhooks: WebhooksDep,
+    rate_limiter: RateLimiterDep,
     background: BackgroundTasks,
 ) -> Any:
+    await rate_limiter.enforce(request, scope="auth:mfa", limit_setting="security.rate_limit_login_max")
     user = await totp.verify_mfa_challenge(dto.mfa_token, dto.code)
     auth_data = password_grant.grant(user, scope="*")
     assert auth_data.user is not None
@@ -254,13 +274,16 @@ async def delete_passkey(
 
 @router.post("/token", status_code=status.HTTP_200_OK, response_model=TokenResponse)
 async def authorize(  # noqa: PLR0913 - FastAPI-injected request dependencies
+    request: Request,
     form: Annotated[OAuth2TokenRequest, Form()],
     uow: UOWRawDep,
     cache: CacheDep,
     server_url: ServerURLDep,
     sender: SenderDep,
+    rate_limiter: RateLimiterDep,
     background: BackgroundTasks,
 ) -> Any:
+    await rate_limiter.enforce(request, scope="auth:token", limit_setting="security.rate_limit_token_max")
     grant, request_cls = resolve_grant(form.grant_type, uow, cache, server_url)
     if isinstance(grant, ClientCredentialsGrant):
         return await grant.authorize_token(OAuth2ClientCredentialsRequest.model_validate(form))
