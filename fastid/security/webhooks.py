@@ -7,7 +7,6 @@ from uuid import UUID
 
 from fastid.database.utils import new_id
 from fastid.settings.utils import runtime_settings
-from fastid.webhooks.config import webhook_settings
 from fastid.webhooks.schemas import SignatureAlgorithm
 
 HASH_FUNCTIONS = {
@@ -17,19 +16,25 @@ HASH_FUNCTIONS = {
 }
 
 
+def _resolve_signature_algorithm(algorithm: SignatureAlgorithm | None) -> SignatureAlgorithm:
+    if algorithm is not None:
+        return algorithm
+    return SignatureAlgorithm(runtime_settings.get_str("webhooks.signature_algorithm"))
+
+
 def generate_headers(
     payload: dict[str, Any],
     timestamp: int,
     webhook_id: str,
     secret_key: str,
     *,
-    algorithm: SignatureAlgorithm = webhook_settings.signature_algorithm,
+    algorithm: SignatureAlgorithm | None = None,
 ) -> dict[str, str]:
     signature = generate_signature(payload, webhook_id, timestamp, secret_key, algorithm=algorithm)
     return {
-        webhook_settings.id_header: webhook_id,
-        webhook_settings.timestamp_header: str(timestamp),
-        webhook_settings.signature_header: signature,
+        runtime_settings.get_str("webhooks.id_header"): webhook_id,
+        runtime_settings.get_str("webhooks.timestamp_header"): str(timestamp),
+        runtime_settings.get_str("webhooks.signature_header"): signature,
     }
 
 
@@ -39,11 +44,11 @@ def generate_signature(
     timestamp: int,
     secret_key: str,
     *,
-    algorithm: SignatureAlgorithm = webhook_settings.signature_algorithm,
+    algorithm: SignatureAlgorithm | None = None,
 ) -> str:
     payload_str = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     payload_str = f"{webhook_id}.{timestamp}.{payload_str}"
-    hash_func = HASH_FUNCTIONS[algorithm]
+    hash_func = HASH_FUNCTIONS[_resolve_signature_algorithm(algorithm)]
     hmac_obj = hmac.new(key=secret_key.encode(), msg=payload_str.encode(), digestmod=hash_func)
     return hmac_obj.hexdigest()
 
@@ -58,9 +63,9 @@ def verify_headers(
         tolerance_seconds if tolerance_seconds is not None else runtime_settings.get_int("webhooks.tolerance_seconds")
     )
     try:
-        timestamp = int(headers[webhook_settings.timestamp_header])
-        webhook_id = headers[webhook_settings.id_header]
-        received_signature = headers[webhook_settings.signature_header]
+        timestamp = int(headers[runtime_settings.get_str("webhooks.timestamp_header")])
+        webhook_id = headers[runtime_settings.get_str("webhooks.id_header")]
+        received_signature = headers[runtime_settings.get_str("webhooks.signature_header")]
     except (KeyError, ValueError):  # pragma: nocover
         return False
 
