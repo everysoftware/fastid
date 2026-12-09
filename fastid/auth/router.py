@@ -4,6 +4,7 @@ from uuid import UUID
 from fastapi import APIRouter, BackgroundTasks, Body, Depends, Form, Request, status
 from starlette.responses import JSONResponse, Response
 
+from fastid.auth.client_resolver import OAuthClientResolver
 from fastid.auth.dependencies import (
     AuthDep,
     PasskeyDep,
@@ -32,6 +33,7 @@ from fastid.auth.schemas import (
     PasskeyRenameRequest,
     RecoveryCodesResponse,
     SubscriberType,
+    TokenIntrospectResponse,
     TokenResponse,
     TOTPCodeRequest,
     TOTPConfirmResponse,
@@ -51,6 +53,7 @@ from fastid.database.dependencies import UOWRawDep
 from fastid.database.uow import SQLAlchemyUOW
 from fastid.notify.dependencies import NotifyDep
 from fastid.notify.schemas import PushNotificationRequest
+from fastid.security.exceptions import JWTError
 from fastid.security.jwt import jwt_backend
 from fastid.security.rate_limit import RateLimiterDep
 from fastid.settings.utils import runtime_settings
@@ -294,6 +297,34 @@ async def authorize(  # noqa: PLR0913 - FastAPI-injected request dependencies
         webhooks = WebhookUseCases(SQLAlchemyUOW(grant.uow.session_factory), grant.cache, sender)
         schedule_login_webhook(background, webhooks, auth_data.user)
     return auth_data.token
+
+
+@router.post("/introspect", response_model=TokenIntrospectResponse, status_code=status.HTTP_200_OK)
+async def introspect_token(  # noqa: PLR0913 - FastAPI-injected request dependencies
+    token: Annotated[str, Form()],
+    client_id: Annotated[str, Form()],
+    client_secret: Annotated[str, Form()],
+    uow: UOWRawDep,
+    cache: CacheDep,
+    server_url: ServerURLDep,
+) -> TokenIntrospectResponse:
+    resolver = OAuthClientResolver(uow, cache)
+    await resolver.authenticate_client(client_id, client_secret)
+    try:
+        payload = jwt_backend.validate_access_token(token, issuer=server_url)
+    except JWTError:
+        return TokenIntrospectResponse(active=False)
+    return TokenIntrospectResponse(
+        active=True,
+        sub=payload.sub,
+        scope=payload.scope,
+        client_id=payload.oauth_client_id,
+        iss=payload.iss,
+        iat=int(payload.iat.timestamp()) if payload.iat is not None else None,
+        exp=int(payload.exp.timestamp()) if payload.exp is not None else None,
+        roles=list(payload.roles or []),
+        permissions=list(payload.permissions or []),
+    )
 
 
 @router.get("/userinfo", response_model=UserDTO, status_code=status.HTTP_200_OK)

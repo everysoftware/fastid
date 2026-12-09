@@ -113,7 +113,15 @@ def build_userinfo_response(user: "User", payload: JWTPayload) -> Any:
         fields.update({"first_name", "last_name"})
     if "email" in payload.scopes:
         fields.update({"email", "is_verified"})
-    return JSONResponse({"sub": str(user.id), **UserDTO.model_validate(user).model_dump(mode="json", include=fields)})
+    body: dict[str, Any] = {
+        "sub": str(user.id),
+        **UserDTO.model_validate(user).model_dump(mode="json", include=fields),
+    }
+    if payload.roles:
+        body["roles"] = payload.roles
+    if payload.permissions:
+        body["permissions"] = payload.permissions
+    return JSONResponse(body)
 
 
 def require_auth_feature(enabled: bool, message: str) -> None:  # noqa: FBT001

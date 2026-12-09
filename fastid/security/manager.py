@@ -33,16 +33,24 @@ class JWTManager:  # pragma: nocover
         self.config: MutableMapping[str, JWTConfig] = {t.type: t for t in config}
         self._ttl_resolver = ttl_resolver
 
-    def issue_access_token(
+    def issue_access_token(  # noqa: PLR0913
         self,
         sub: str | UUID,
         *,
         issuer: str | None = None,
         scope: str | None = None,
         oauth_client_id: str | None = None,
+        roles: Sequence[str] | None = None,
+        permissions: Sequence[str] | None = None,
         expires_in: datetime.timedelta | None = None,
     ) -> IssuedToken:
-        payload = JWTPayload(sub=str(sub), scope=scope, oauth_client_id=oauth_client_id)
+        payload = JWTPayload(
+            sub=str(sub),
+            scope=scope,
+            oauth_client_id=oauth_client_id,
+            roles=list(roles) if roles else None,
+            permissions=list(permissions) if permissions else None,
+        )
         token, claims = self.create(TokenType.access, payload, issuer=issuer, expires_in=expires_in)
         return IssuedToken(
             token=token,
@@ -154,6 +162,8 @@ class JWTManager:  # pragma: nocover
             issuer=issuer,
             scope=scope,
             oauth_client_id=oauth_client_id,
+            roles=profile.roles or None,
+            permissions=profile.permissions or None,
         )
         refresh = (
             self.issue_refresh_token(sub, issuer=issuer, scope=scope, oauth_client_id=oauth_client_id)

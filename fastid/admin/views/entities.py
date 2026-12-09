@@ -12,7 +12,16 @@ from wtforms import Form, PasswordField
 from wtforms.validators import Optional as OptionalValidator
 
 from fastid.admin.views.base import BaseView
-from fastid.database.models import Notification, OAuthAccount, User, UserPasskey, UserRecoveryCode, UserTOTP
+from fastid.database.models import (
+    Notification,
+    OAuthAccount,
+    Permission,
+    Role,
+    User,
+    UserPasskey,
+    UserRecoveryCode,
+    UserTOTP,
+)
 from fastid.security.crypto import crypt_ctx
 
 
@@ -229,3 +238,23 @@ class NotificationAdmin(BaseView, model=Notification):
         OperationColumnFilter(Notification.user_id),
         OperationColumnFilter(Notification.template),
     ]
+
+
+class RoleAdmin(BaseView, model=Role):
+    name = "Role"
+    name_plural = "Roles"
+    icon = "fa-solid fa-user-shield"
+    category = "Entities"
+
+    column_list = [Role.id, Role.slug, Role.name, Role.app_id, Role.created_at]
+    column_filters = [OperationColumnFilter(Role.slug), OperationColumnFilter(Role.app_id)]
+
+
+class PermissionAdmin(BaseView, model=Permission):
+    name = "Permission"
+    name_plural = "Permissions"
+    icon = "fa-solid fa-key"
+    category = "Entities"
+
+    column_list = [Permission.id, Permission.code, Permission.name, Permission.app_id, Permission.created_at]
+    column_filters = [OperationColumnFilter(Permission.code), OperationColumnFilter(Permission.app_id)]

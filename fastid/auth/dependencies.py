@@ -8,6 +8,7 @@ from fastid.api.exceptions import ClientError
 from fastid.auth.config import auth_settings
 from fastid.auth.models import User
 from fastid.auth.passkey_service import PasskeyUseCases
+from fastid.auth.rbac_service import RBACService
 from fastid.auth.totp_service import TOTPUseCases
 from fastid.auth.use_cases import AuthUseCases
 from fastid.auth.utils import AuthBus
@@ -23,6 +24,7 @@ auth_flows: Iterable[Callable[..., Any]] = [
 AuthDep = Annotated[AuthUseCases, Depends()]
 TOTPDep = Annotated[TOTPUseCases, Depends()]
 PasskeyDep = Annotated[PasskeyUseCases, Depends()]
+RBACDep = Annotated[RBACService, Depends()]
 
 header_transport = HeaderTransport()
 cookie_transport = CookieTransport(name="fastidaccesstoken", max_age=auth_settings.jwt_access_expires_in)

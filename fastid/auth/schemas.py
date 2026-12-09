@@ -494,3 +494,49 @@ class MFAPasskeyVerifyRequest(BaseModel):
     mfa_token: str = Field(min_length=16, max_length=128)
     challenge_id: str = Field(min_length=16, max_length=128)
     credential: dict[str, Any]
+
+
+class PermissionCreate(BaseModel):
+    code: str = Field(min_length=2, max_length=128, pattern=r"^[a-z0-9][a-z0-9:._-]{1,127}$")
+    name: str = Field(min_length=1, max_length=128)
+    description: str | None = Field(default=None, max_length=512)
+    app_id: UUID | None = None
+
+
+class PermissionDTO(EntityDTO):
+    code: str
+    name: str
+    description: str | None = None
+    app_id: UUID | None = None
+
+
+class RoleCreate(BaseModel):
+    slug: str = Field(min_length=2, max_length=128, pattern=r"^[a-z0-9][a-z0-9._-]{1,127}$")
+    name: str = Field(min_length=1, max_length=128)
+    description: str | None = Field(default=None, max_length=512)
+    app_id: UUID | None = None
+
+
+class RoleDTO(EntityDTO):
+    slug: str
+    name: str
+    description: str | None = None
+    app_id: UUID | None = None
+
+
+class UserAccessDTO(BaseModel):
+    user_id: UUID
+    roles: list[str] = Field(default_factory=list)
+    permissions: list[str] = Field(default_factory=list)
+
+
+class TokenIntrospectResponse(BaseModel):
+    active: bool
+    sub: str | None = None
+    scope: str | None = None
+    client_id: str | None = None
+    iss: str | None = None
+    iat: int | None = None
+    exp: int | None = None
+    roles: list[str] = Field(default_factory=list)
+    permissions: list[str] = Field(default_factory=list)

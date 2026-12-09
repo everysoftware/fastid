@@ -7,9 +7,14 @@ from sqlalchemy import select
 
 from fastid.apps.repositories import AppRepository
 from fastid.auth.repositories import (
+    PermissionRepository,
+    RolePermissionRepository,
+    RoleRepository,
     UserPasskeyRepository,
+    UserPermissionRepository,
     UserRecoveryCodeRepository,
     UserRepository,
+    UserRoleRepository,
     UserTOTPRepository,
 )
 from fastid.core.dependencies import log
@@ -33,6 +38,11 @@ class SQLAlchemyUOW:
     user_totp: UserTOTPRepository
     user_recovery_codes: UserRecoveryCodeRepository
     user_passkeys: UserPasskeyRepository
+    permissions: PermissionRepository
+    roles: RoleRepository
+    role_permissions: RolePermissionRepository
+    user_roles: UserRoleRepository
+    user_permissions: UserPermissionRepository
     oauth_accounts: OAuthAccountRepository
     oauth_providers: OAuthProviderRepository
     apps: AppRepository
@@ -61,6 +71,11 @@ class SQLAlchemyUOW:
         self.user_totp = UserTOTPRepository(self.session)
         self.user_recovery_codes = UserRecoveryCodeRepository(self.session)
         self.user_passkeys = UserPasskeyRepository(self.session)
+        self.permissions = PermissionRepository(self.session)
+        self.roles = RoleRepository(self.session)
+        self.role_permissions = RolePermissionRepository(self.session)
+        self.user_roles = UserRoleRepository(self.session)
+        self.user_permissions = UserPermissionRepository(self.session)
         self.oauth_accounts = OAuthAccountRepository(self.session)
         self.oauth_providers = OAuthProviderRepository(self.session)
         self.apps = AppRepository(self.session)

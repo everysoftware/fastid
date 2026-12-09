@@ -23,6 +23,8 @@ class UserTokenClaims:
     family_name: str | None = None
     email: str | None = None
     email_verified: bool | None = None
+    roles: tuple[str, ...] = ()
+    permissions: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,6 +63,8 @@ class JWTPayload(BaseModel):
     email_verified: bool | None = None
     oauth_client_id: str | None = None
     scope: str | None = None
+    roles: list[str] | None = None
+    permissions: list[str] | None = None
 
     iss: str | None = None
     sub: str | None = None
