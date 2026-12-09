@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Final
 
 from fastid.auth.config import auth_settings
-from fastid.core.config import branding_settings, core_settings
+from fastid.core.config import Environment, branding_settings, core_settings
 from fastid.email.config import email_settings
 from fastid.frontend.legal import legal_settings
 from fastid.integrations.config import integration_settings
@@ -360,6 +360,76 @@ SETTING_DEFINITIONS: Final[tuple[SettingDefinition, ...]] = (
         description="Use X-Forwarded-Host and X-Forwarded-Proto when Public URL is empty.",
         input_type=SettingInputType.boolean,
         default=core_settings.behind_proxy,
+    ),
+    SettingDefinition(
+        key="security.rate_limit_enabled",
+        env_var="FASTID_RATE_LIMIT_ENABLED",
+        group=SettingGroup.auth,
+        section="Rate Limiting & Abuse Protection",
+        label="Enable rate limiting",
+        description="Protect registration, login, OTP, and token endpoints against brute-force and spam.",
+        input_type=SettingInputType.boolean,
+        default=core_settings.env != Environment.test,
+    ),
+    SettingDefinition(
+        key="security.rate_limit_window_seconds",
+        env_var="FASTID_RATE_LIMIT_WINDOW_SECONDS",
+        group=SettingGroup.auth,
+        section="Rate Limiting & Abuse Protection",
+        label="Rate limit window (seconds)",
+        description="Time window in seconds for counting requests per IP and per account/email.",
+        input_type=SettingInputType.integer,
+        default=60,
+        min_value=10,
+        max_value=3600,
+    ),
+    SettingDefinition(
+        key="security.rate_limit_register_max",
+        env_var="FASTID_RATE_LIMIT_REGISTER_MAX",
+        group=SettingGroup.auth,
+        section="Rate Limiting & Abuse Protection",
+        label="Max registrations per window",
+        description="Maximum registration attempts per IP or email within one window.",
+        input_type=SettingInputType.integer,
+        default=5,
+        min_value=1,
+        max_value=1000,
+    ),
+    SettingDefinition(
+        key="security.rate_limit_login_max",
+        env_var="FASTID_RATE_LIMIT_LOGIN_MAX",
+        group=SettingGroup.auth,
+        section="Rate Limiting & Abuse Protection",
+        label="Max login / MFA attempts per window",
+        description="Maximum password, passkey, or MFA login attempts per IP or account within one window.",
+        input_type=SettingInputType.integer,
+        default=10,
+        min_value=1,
+        max_value=1000,
+    ),
+    SettingDefinition(
+        key="security.rate_limit_otp_max",
+        env_var="FASTID_RATE_LIMIT_OTP_MAX",
+        group=SettingGroup.auth,
+        section="Rate Limiting & Abuse Protection",
+        label="Max OTP requests per window",
+        description="Maximum OTP send or verification attempts per IP or contact within one window.",
+        input_type=SettingInputType.integer,
+        default=5,
+        min_value=1,
+        max_value=1000,
+    ),
+    SettingDefinition(
+        key="security.rate_limit_token_max",
+        env_var="FASTID_RATE_LIMIT_TOKEN_MAX",
+        group=SettingGroup.auth,
+        section="Rate Limiting & Abuse Protection",
+        label="Max OAuth /token requests per window",
+        description="Maximum OAuth2 token endpoint requests per IP within one window.",
+        input_type=SettingInputType.integer,
+        default=30,
+        min_value=1,
+        max_value=10000,
     ),
     # --- Group 2: Appearance & Branding ---
     SettingDefinition(
