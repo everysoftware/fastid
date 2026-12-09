@@ -163,6 +163,7 @@ compose-prod.yml
 .worktrees/
 .codegraph/
 notes/
+/scripts/
 .codex/
 .impeccable/
 
