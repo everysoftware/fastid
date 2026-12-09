@@ -1,17 +1,22 @@
 from __future__ import annotations
 
 import time
-from typing import Any, ClassVar
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import jwt
 
 from fastid.integrations.base.oauth import OAuth2Client
 from fastid.integrations.constants import MAX_SUCCESS_CODE, MIN_SUCCESS_CODE
 from fastid.integrations.exceptions import DiscoveryError, TokenError, UserinfoError
+from fastid.integrations.schemas import OIDCUserinfoClaims, UserinfoResponse
+from fastid.integrations.utils import apply_field_mapping
+
+if TYPE_CHECKING:
+    from fastid.auth.schemas import OpenID
 
 
 class BaseOIDCClient(OAuth2Client):
-    """Base OpenID Connect client with JWKS fetching, caching, and ID token verification."""
+    """Base OpenID Connect client with JWKS verification, ID-token userinfo fallback, and Pydantic claim parsing."""
 
     default_use_pkce: ClassVar[bool] = True
     supported_algorithms: ClassVar[tuple[str, ...]] = ("RS256", "ES256", "EdDSA", "ES256K")
@@ -39,39 +44,6 @@ class BaseOIDCClient(OAuth2Client):
             msg = "OIDC JWKS contains no keys"
             raise UserinfoError(msg)
         return jwk_set
-
-    async def _get_jwks(self, *, force_refresh: bool = False) -> jwt.PyJWKSet:
-        jwks_uri = self.discovery.jwks_uri
-        if not jwks_uri:
-            msg = "JWKS URI is not configured for OIDC provider"
-            raise DiscoveryError(msg)
-
-        now = time.monotonic()
-        if not force_refresh and jwks_uri in self._jwks_cache:
-            jwk_set, expires_at = self._jwks_cache[jwks_uri]
-            if now < expires_at:
-                return jwk_set
-
-        jwk_set = await self.fetch_jwks(jwks_uri)
-        self._jwks_cache[jwks_uri] = (jwk_set, now + self.jwks_cache_ttl)
-        return jwk_set
-
-    @staticmethod
-    def _select_jwk(jwk_set: jwt.PyJWKSet, *, kid: Any, alg: str) -> jwt.PyJWK | None:
-        if kid is not None:
-            if not isinstance(kid, str) or not kid:
-                return None
-            try:
-                return jwk_set[kid]
-            except KeyError:
-                return None
-
-        matching = [key for key in jwk_set.keys if key.algorithm_name in (None, alg)]
-        if len(matching) == 1:
-            return matching[0]
-        if len(jwk_set.keys) == 1:
-            return jwk_set.keys[0]
-        return None
 
     async def verify_id_token(self, id_token: str, *, default_issuer: str | None = None) -> dict[str, Any]:
         """Verify an OIDC ID token signature, issuer, audience, and expiration using JWKS."""
@@ -124,3 +96,59 @@ class BaseOIDCClient(OAuth2Client):
             msg = "OIDC ID token is missing subject identifier"
             raise TokenError(msg)
         return claims
+
+    async def userinfo(self) -> UserinfoResponse:
+        """Fetch userinfo from userinfo_endpoint, or verify id_token when userinfo_endpoint is absent."""
+        if self.discovery.userinfo_endpoint:
+            return await super().userinfo()
+
+        id_token = self.token.id_token
+        if not id_token:
+            msg = "ID token is missing and userinfo_endpoint is not configured"
+            raise TokenError(msg)
+        claims = await self.verify_id_token(id_token, default_issuer=self._default_issuer())
+        userinfo = await self.convert_userinfo(claims)
+        return UserinfoResponse(userinfo=userinfo, userinfo_raw=claims)
+
+    async def convert_userinfo(self, response: dict[str, Any]) -> OpenID:
+        """Convert OIDC / OAuth2 claims (with optional custom dot-path mapping) into an OpenID object."""
+        mapped = apply_field_mapping(response, self.userinfo_mapping)
+        claims = OIDCUserinfoClaims.model_validate(mapped)
+        fallback_prefix = self.meta.title or self.meta.name or "User"
+        return claims.to_open_id(fallback_prefix=fallback_prefix)
+
+    def _default_issuer(self) -> str | None:
+        return self.meta.discovery.issuer if self.meta.discovery is not None else None
+
+    async def _get_jwks(self, *, force_refresh: bool = False) -> jwt.PyJWKSet:
+        jwks_uri = self.discovery.jwks_uri
+        if not jwks_uri:
+            msg = "JWKS URI is not configured for OIDC provider"
+            raise DiscoveryError(msg)
+
+        now = time.monotonic()
+        if not force_refresh and jwks_uri in self._jwks_cache:
+            jwk_set, expires_at = self._jwks_cache[jwks_uri]
+            if now < expires_at:
+                return jwk_set
+
+        jwk_set = await self.fetch_jwks(jwks_uri)
+        self._jwks_cache[jwks_uri] = (jwk_set, now + self.jwks_cache_ttl)
+        return jwk_set
+
+    @staticmethod
+    def _select_jwk(jwk_set: jwt.PyJWKSet, *, kid: Any, alg: str) -> jwt.PyJWK | None:
+        if kid is not None:
+            if not isinstance(kid, str) or not kid:
+                return None
+            try:
+                return jwk_set[kid]
+            except KeyError:
+                return None
+
+        matching = [key for key in jwk_set.keys if key.algorithm_name in (None, alg)]
+        if len(matching) == 1:
+            return matching[0]
+        if len(jwk_set.keys) == 1:
+            return jwk_set.keys[0]
+        return None

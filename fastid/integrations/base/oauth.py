@@ -21,7 +21,12 @@ from fastid.integrations.exceptions import (
     UserinfoError,
 )
 from fastid.integrations.schemas import LoginResponse, UserinfoResponse
-from fastid.integrations.utils import generate_pkce_challenge, generate_pkce_verifier, generate_random_state
+from fastid.integrations.utils import (
+    apply_field_mapping,
+    generate_pkce_challenge,
+    generate_pkce_verifier,
+    generate_random_state,
+)
 
 
 class OAuth2Client:
@@ -38,6 +43,9 @@ class OAuth2Client:
         scope: Sequence[str] | None = None,
         meta: ProviderMeta | None = None,
         use_pkce: bool | None = None,
+        *,
+        token_mapping: dict[str, str] | None = None,
+        userinfo_mapping: dict[str, str] | None = None,
     ) -> None:
         self.meta = meta or self.default_meta
         self.client_id = client_id
@@ -45,6 +53,8 @@ class OAuth2Client:
         self.redirect_uri = redirect_uri
         self.use_state = self.meta.use_state
         self.use_pkce = self.default_use_pkce if use_pkce is None else use_pkce
+        self.token_mapping = token_mapping
+        self.userinfo_mapping = userinfo_mapping
         self.discovery_url = self.meta.discovery_url
         self._discovery = None
 
@@ -83,7 +93,8 @@ class OAuth2Client:
         return self._client
 
     async def convert_token(self, response: dict[str, Any]) -> TokenResponse:
-        return TokenResponse.model_validate(response)
+        mapped = apply_field_mapping(response, self.token_mapping)
+        return TokenResponse.model_validate(mapped)
 
     async def convert_userinfo(self, response: dict[str, Any]) -> OpenID:  # noqa: ARG002
         return OpenID()
