@@ -87,7 +87,7 @@ class RateLimiter:
 
     async def _increment(self, key: str, window_seconds: int) -> tuple[int, int]:
         if isinstance(self.cache, RedisStorage):
-            redis_key = f"{self.cache.key}:{key}"
+            redis_key = f"ratelimit:{key}"
             try:
                 result = await self.cache.client.eval(_INCR_WITH_EXPIRE_LUA, 1, redis_key, str(window_seconds))  # type: ignore[misc]
             except RedisError:

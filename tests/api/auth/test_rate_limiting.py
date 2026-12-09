@@ -1,3 +1,5 @@
+from collections.abc import Iterator
+
 import pytest
 from httpx import AsyncClient
 from starlette import status
@@ -10,13 +12,25 @@ WRONG_PASSWORD = "wrong-password"  # noqa: S105  # pragma: allowlist secret
 
 
 @pytest.fixture
-def enable_rate_limits(monkeypatch: pytest.MonkeyPatch) -> None:
+def enable_rate_limits(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.setenv("FASTID_RATE_LIMIT_ENABLED", "true")
     monkeypatch.setenv("FASTID_RATE_LIMIT_WINDOW_SECONDS", "60")
     monkeypatch.setenv("FASTID_RATE_LIMIT_REGISTER_MAX", "2")
     monkeypatch.setenv("FASTID_RATE_LIMIT_LOGIN_MAX", "2")
     monkeypatch.setenv("FASTID_RATE_LIMIT_OTP_MAX", "2")
     monkeypatch.setenv("FASTID_BEHIND_PROXY", "true")
+    runtime_settings.reset()
+    RateLimiter.clear_memory_buckets()
+    yield
+    for key in (
+        "FASTID_RATE_LIMIT_ENABLED",
+        "FASTID_RATE_LIMIT_WINDOW_SECONDS",
+        "FASTID_RATE_LIMIT_REGISTER_MAX",
+        "FASTID_RATE_LIMIT_LOGIN_MAX",
+        "FASTID_RATE_LIMIT_OTP_MAX",
+        "FASTID_BEHIND_PROXY",
+    ):
+        monkeypatch.delenv(key, raising=False)
     runtime_settings.reset()
     RateLimiter.clear_memory_buckets()
 
