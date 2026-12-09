@@ -1,0 +1,56 @@
+AGENTS.md
+  h_529fe6ff27bd38 9,42-43,45
+fastid/admin/constants.py
+  h_529fe6ff27bd38 1-2,4-9,11-22,24-64,66,68-70,72-81,83-90,92
+fastid/admin/factory.py
+  h_529fe6ff27bd38 14,33
+fastid/admin/schemas.py
+  h_529fe6ff27bd38 1-11
+fastid/admin/utils.py
+  h_529fe6ff27bd38 1-273
+fastid/admin/views/app_tools.py
+  h_529fe6ff27bd38 17-24,28,90,145-146,211
+fastid/admin/views/oauth_providers.py
+  h_529fe6ff27bd38 16-25,27,43,78,99,118-119,143,176,184,264,266,285,291
+fastid/admin/views/system_settings.py
+  h_529fe6ff27bd38 15-20,30,58,143,149
+fastid/admin/views/template_editor.py
+  h_529fe6ff27bd38 13-28,40-77,92,105,109-110,160,210,234,244
+fastid/admin/views/tools.py
+  h_529fe6ff27bd38 15-27,31,399
+fastid/auth/grants.py
+  h_529fe6ff27bd38 39
+fastid/auth/router.py
+  h_529fe6ff27bd38 51
+fastid/auth/use_cases.py
+  h_529fe6ff27bd38 8
+fastid/core/dependencies.py
+  h_529fe6ff27bd38 1-4,15-40
+fastid/frontend/router.py
+  h_529fe6ff27bd38 13,33
+fastid/integrations/dependencies.py
+  h_529fe6ff27bd38 9
+fastid/notify/use_cases.py
+  h_529fe6ff27bd38 12
+fastid/oauth/dependencies.py
+  h_529fe6ff27bd38 7-9,11,14-15,21-41,71-104
+fastid/oauth/use_cases.py
+  h_529fe6ff27bd38 7
+fastid/profile/avatars.py
+  h_529fe6ff27bd38 11
+scripts/generate_architecture_docs.py
+  h_529fe6ff27bd38 136,140-144,149,155-162
+tests/unit/test_runtime_env_settings.py
+  h_529fe6ff27bd38 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "c1aa36a1b88e14fdd6f82b5ed2bc2e3daed257c5",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
