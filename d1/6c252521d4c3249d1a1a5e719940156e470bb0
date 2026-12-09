@@ -1,0 +1,26 @@
+AGENTS.md
+  h_529fe6ff27bd38 38-42
+fastid/auth/router.py
+  h_529fe6ff27bd38 56
+fastid/notify/router.py
+  h_529fe6ff27bd38 10
+fastid/security/dependencies.py
+  h_529fe6ff27bd38 1-13
+fastid/security/exceptions.py
+  h_529fe6ff27bd38 1-5,28-37
+fastid/security/rate_limit.py
+  h_529fe6ff27bd38 1-2,4,10-11,14-16
+fastid/security/utils.py
+  h_529fe6ff27bd38 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d16c252521d4c3249d1a1a5e719940156e470bb0",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
