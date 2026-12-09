@@ -1,0 +1,18 @@
+fastid/admin/views/entities.py
+  h_529fe6ff27bd38 251-258,269-276
+fastid/locales/ru.json
+  h_529fe6ff27bd38 779-840
+tests/unit/test_i18n_completeness.py
+  h_529fe6ff27bd38 1-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8545c33c51472d2f94f911cdc863fdec899739f0",
+  "prompts": {},
+  "humans": {
+    "h_529fe6ff27bd38": {
+      "author": "Ivan Stasevich <github@evsoft.dev>"
+    }
+  }
+}
