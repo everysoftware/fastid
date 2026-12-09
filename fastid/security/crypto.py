@@ -1,3 +1,6 @@
+import base64
+import hashlib
+import os
 import secrets
 
 from passlib.context import CryptContext
@@ -17,3 +20,24 @@ crypt_ctx = CryptContext(
 
 def generate_otp() -> str:
     return str(secrets.choice(range(100_000, 1_000_000)))
+
+
+def generate_secret_token(nbytes: int = 32) -> str:
+    """Generate a URL-safe cryptographic token."""
+    return secrets.token_urlsafe(nbytes)
+
+
+def generate_random_state(length: int = 64) -> str:
+    """Generate a URL-safe random OAuth state token."""
+    bytes_length = int(length * 3 / 4)
+    return base64.urlsafe_b64encode(os.urandom(bytes_length)).decode("utf-8")
+
+
+def sha256_hex(value: str) -> str:
+    """Return the SHA-256 hex digest of a UTF-8 string."""
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+def constant_time_compare(left: str, right: str) -> bool:
+    """Compare two secrets in constant time."""
+    return secrets.compare_digest(left, right)

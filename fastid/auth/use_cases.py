@@ -91,7 +91,7 @@ class AuthUseCases(UseCase):
         require_contact: bool,
     ) -> JWTPayload:
         try:
-            payload = jwt_backend.validate("verify", token, issuer=self.server_url, audience=self.server_url)
+            payload = jwt_backend.validate_verify_token(token, issuer=self.server_url, audience=self.server_url)
         except JWTError as e:
             raise InvalidTokenError from e
         if (

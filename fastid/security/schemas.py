@@ -1,10 +1,52 @@
 import datetime
 from collections.abc import Sequence
-from typing import Self
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Any, Self
 
 from pydantic import ConfigDict, EmailStr, field_serializer, model_validator
 
 from fastid.core.schemas import BaseModel
+
+
+class TokenType(StrEnum):
+    access = "access"
+    refresh = "refresh"
+    verify = "verify"
+    id = "id"
+
+
+@dataclass(frozen=True, slots=True)
+class UserTokenClaims:
+    name: str | None = None
+    given_name: str | None = None
+    family_name: str | None = None
+    email: str | None = None
+    email_verified: bool | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class VerifyTokenClaims:
+    jti: str
+    action: str
+    contact: str
+
+
+@dataclass(frozen=True, slots=True)
+class IssuedToken:
+    token: str
+    claims: dict[str, Any]
+    token_type: TokenType
+    expires_in: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class TokenBundle:
+    access: IssuedToken
+    refresh: IssuedToken | None = None
+    id_token: IssuedToken | None = None
+    scope: str | None = None
+    token_id: str | None = None
 
 
 class JWTPayload(BaseModel):

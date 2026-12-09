@@ -1,6 +1,5 @@
 import asyncio
 import json
-import secrets
 from abc import abstractmethod
 from typing import Any
 
@@ -38,7 +37,6 @@ from fastid.auth.schemas import (
     UserDTO,
 )
 from fastid.auth.server import ServerURLDep
-from fastid.auth.utils import validate_pkce_challenge, verify_pkce_verifier
 from fastid.cache.dependencies import CacheDep
 from fastid.cache.exceptions import KeyNotFoundError, LockError, LockLostError
 from fastid.cache.locks import DistributedLock
@@ -46,10 +44,11 @@ from fastid.core.base import UseCase
 from fastid.database.dependencies import UOWDep
 from fastid.database.exceptions import NoResultFoundError
 from fastid.database.uow import SQLAlchemyUOW
-from fastid.database.utils import new_id
-from fastid.security.exceptions import JWTError
+from fastid.security.crypto import generate_secret_token
+from fastid.security.exceptions import InvalidPKCEChallengeError, InvalidPKCEVerifierError, JWTError
 from fastid.security.jwt import jwt_backend
-from fastid.security.schemas import JWTPayload
+from fastid.security.pkce import validate_pkce_challenge, verify_pkce_verifier
+from fastid.security.schemas import TokenBundle, UserTokenClaims
 from fastid.settings.utils import runtime_settings
 
 _CLIENT_CACHE_FILLS: dict[tuple[int, str, str], asyncio.Task[ClientSnapshot]] = {}
@@ -161,24 +160,24 @@ class Grant(UseCase):
         return app
 
     def grant(self, user: User, scope: str, *, oauth_client_id: str | None = None) -> AuthorizationResponse:
-        tokens = self._issue_tokens(user, scope, oauth_client_id=oauth_client_id)
-        return self._get_auth_response(scope, tokens, user, oauth_client_id=oauth_client_id)
-
-    def _issue_tokens(self, user: User, scope: str, *, oauth_client_id: str | None = None) -> dict[str, dict[str, Any]]:
         self._check_scope(user, scope)
-        tokens = {
-            token_type: {"is_issued": False, "token": None, "payload": None}
-            for token_type in ["access", "refresh", "id"]
-        }
-        self._issue_at(user, scope, tokens, oauth_client_id=oauth_client_id)
-        if "offline_access" in scope.split():
-            self._issue_rt(user, scope, tokens, oauth_client_id=oauth_client_id)
-        if "openid" in scope.split():
-            self._issue_it(user, scope, tokens, oauth_client_id=oauth_client_id)
-        return tokens
+        bundle = self.token_backend.issue_user_bundle(
+            user.id,
+            scope=scope,
+            issuer=self.server_url,
+            oauth_client_id=oauth_client_id,
+            user_claims=UserTokenClaims(
+                name=user.display_name,
+                given_name=user.first_name,
+                family_name=user.last_name,
+                email=user.email,
+                email_verified=user.is_verified,
+            ),
+        )
+        return self._get_auth_response(scope, bundle, user, oauth_client_id=oauth_client_id)
 
     def _get_auth_response(
-        self, scope: str, tokens: dict[str, Any], user: User, *, oauth_client_id: str | None = None
+        self, scope: str, bundle: TokenBundle, user: User, *, oauth_client_id: str | None = None
     ) -> AuthorizationResponse:
         user_dto = UserDTO.model_validate(user)
         if oauth_client_id is not None:
@@ -188,8 +187,8 @@ class Grant(UseCase):
             if "name" in scope.split():
                 fields.update({"first_name", "last_name"})
             user_dto = UserDTO.model_validate(user_dto.model_dump(include=fields))
-        payload = self._get_payload_response(tokens)
-        token = self._get_token_response(scope, tokens)
+        payload = self._get_payload_response(bundle)
+        token = self._get_token_response(bundle)
         return AuthorizationResponse(user=user_dto, payload=payload, token=token)
 
     @staticmethod
@@ -198,60 +197,23 @@ class Grant(UseCase):
             raise NoPermissionError
 
     @staticmethod
-    def _get_payload_response(tokens: dict[str, Any]) -> PayloadResponse:
+    def _get_payload_response(bundle: TokenBundle) -> PayloadResponse:
         return PayloadResponse(
-            access_token=tokens["access"]["payload"],
-            id_token=tokens["id"]["payload"],
-            refresh_token=tokens["refresh"]["payload"],
+            access_token=bundle.access.claims,
+            id_token=bundle.id_token.claims if bundle.id_token is not None else None,
+            refresh_token=bundle.refresh.claims if bundle.refresh is not None else None,
         )
 
-    def _get_token_response(self, scope: str, tokens: dict[str, Any]) -> TokenResponse:
-        token_id = str(new_id())
-        expires_in = self.token_backend.get_lifetime("access")
+    @staticmethod
+    def _get_token_response(bundle: TokenBundle) -> TokenResponse:
         return TokenResponse(
-            token_id=token_id,
-            expires_in=expires_in,
-            scope=scope,
-            access_token=tokens["access"]["token"],
-            id_token=tokens["id"]["token"],
-            refresh_token=tokens["refresh"]["token"],
+            token_id=bundle.token_id,
+            expires_in=bundle.access.expires_in,
+            scope=bundle.scope,
+            access_token=bundle.access.token,
+            id_token=bundle.id_token.token if bundle.id_token is not None else None,
+            refresh_token=bundle.refresh.token if bundle.refresh is not None else None,
         )
-
-    def _issue_at(
-        self, user: User, scope: str, tokens: dict[str, dict[str, Any]], *, oauth_client_id: str | None = None
-    ) -> None:
-        schema = JWTPayload(sub=str(user.id), scope=scope, oauth_client_id=oauth_client_id)
-        token, payload = self.token_backend.create("access", schema, issuer=self.server_url)
-        tokens["access"]["is_issued"] = True
-        tokens["access"]["token"] = token
-        tokens["access"]["payload"] = payload
-
-    def _issue_rt(
-        self, user: User, scope: str, tokens: dict[str, dict[str, Any]], *, oauth_client_id: str | None = None
-    ) -> None:
-        schema = JWTPayload(sub=str(user.id), scope=scope, oauth_client_id=oauth_client_id)
-        token, payload = self.token_backend.create("refresh", schema, issuer=self.server_url)
-        tokens["refresh"]["is_issued"] = True
-        tokens["refresh"]["token"] = token
-        tokens["refresh"]["payload"] = payload
-
-    def _issue_it(
-        self, user: User, scope: str, tokens: dict[str, dict[str, Any]], *, oauth_client_id: str | None = None
-    ) -> None:
-        scopes = scope.split()
-        schema = JWTPayload(
-            sub=str(user.id),
-            aud=oauth_client_id or self.server_url,
-            name=user.display_name if "name" in scopes else None,
-            given_name=user.first_name if "name" in scopes else None,
-            family_name=user.last_name if "name" in scopes else None,
-            email=user.email if "email" in scopes else None,
-            email_verified=user.is_verified if "email" in scopes else None,
-        )
-        token, payload = self.token_backend.create("id", schema, issuer=self.server_url)
-        tokens["id"]["is_issued"] = True
-        tokens["id"]["token"] = token
-        tokens["id"]["payload"] = payload
 
 
 class PasswordGrant(Grant):
@@ -281,13 +243,16 @@ class AuthorizationCodeGrant(Grant):
         if not scopes or not set(scopes) <= {"openid", "email", "name", "offline_access"}:
             raise InvalidScopeError
         consent.scope = " ".join(dict.fromkeys(scopes))
-        validate_pkce_challenge(consent.code_challenge, consent.code_challenge_method)
+        try:
+            validate_pkce_challenge(consent.code_challenge, consent.code_challenge_method)
+        except InvalidPKCEChallengeError as e:
+            raise InvalidConsentError from e
         app = await self.validate_client(consent.client_id)
         app.verify_redirect_uri(consent.redirect_uri)
         return consent
 
     async def approve_consent(self, consent: OAuth2ConsentRequest, user: User) -> str:
-        code = secrets.token_urlsafe(32)
+        code = generate_secret_token(32)
         await self.cache.set(
             f"ac:{consent.client_id}:{code}",
             json.dumps(
@@ -312,7 +277,10 @@ class AuthorizationCodeGrant(Grant):
         record = json.loads(data)
         if form.redirect_uri != record["redirect_uri"]:
             raise InvalidAuthorizationCodeError
-        verify_pkce_verifier(record["code_challenge"], form.code_verifier)
+        try:
+            verify_pkce_verifier(record["code_challenge"], form.code_verifier)
+        except InvalidPKCEVerifierError as e:
+            raise InvalidAuthorizationCodeError from e
         user = await self.uow.users.get(record["user_id"])
         return self.grant(user, record["scope"], oauth_client_id=form.client_id)
 
@@ -324,7 +292,7 @@ class RefreshTokenGrant(Grant):
     ) -> AuthorizationResponse:
         await self.authenticate_client(form.client_id, form.client_secret)
         try:
-            content = self.token_backend.validate("refresh", form.refresh_token, issuer=self.server_url)
+            content = self.token_backend.validate_refresh_token(form.refresh_token, issuer=self.server_url)
         except JWTError as e:
             raise InvalidTokenError from e
         assert content.scope is not None
@@ -340,33 +308,21 @@ class ClientCredentialsGrant(Grant):
     async def authorize_token(self, form: OAuth2ClientCredentialsRequest) -> TokenResponse:
         app = await self.authenticate_client(form.client_id, form.client_secret)
         self._check_app_scope(app, form.scope)
-        tokens = await self._issue_app_tokens(app, form.scope)
-        return self._get_token_response(form.scope, tokens)
+        bundle = await self.token_backend.issue_app_bundle(app.id, scope=form.scope, issuer=self.server_url)
+        return self._get_token_response(bundle)
 
     async def authorize(self, form: OAuth2ClientCredentialsRequest) -> AuthorizationResponse:
         app = await self.authenticate_client(form.client_id, form.client_secret)
         self._check_app_scope(app, form.scope)
-        tokens = await self._issue_app_tokens(app, form.scope)
-        return self._get_app_auth_response(form.scope, tokens, app)
+        bundle = await self.token_backend.issue_app_bundle(app.id, scope=form.scope, issuer=self.server_url)
+        return self._get_app_auth_response(bundle, app)
 
     @staticmethod
     def _check_app_scope(app: ClientSnapshot, scope: str) -> None:
         pass
 
-    async def _issue_app_tokens(self, app: ClientSnapshot, scope: str) -> dict[str, dict[str, Any]]:
-        tokens: dict[str, Any] = {
-            token_type: {"is_issued": False, "token": None, "payload": None}
-            for token_type in ["access", "refresh", "id"]
-        }
-        schema = JWTPayload(sub=str(app.id), scope=scope)
-        token, payload = await self.token_backend.create_async("access", schema, issuer=self.server_url)
-        tokens["access"]["is_issued"] = True
-        tokens["access"]["token"] = token
-        tokens["access"]["payload"] = payload
-        return tokens
-
-    def _get_app_auth_response(self, scope: str, tokens: dict[str, Any], app: ClientSnapshot) -> AuthorizationResponse:
+    def _get_app_auth_response(self, bundle: TokenBundle, app: ClientSnapshot) -> AuthorizationResponse:
         app_dto = AppDTO.model_validate(app)
-        payload = self._get_payload_response(tokens)
-        token = self._get_token_response(scope, tokens)
+        payload = self._get_payload_response(bundle)
+        token = self._get_token_response(bundle)
         return AuthorizationResponse(app=app_dto, payload=payload, token=token, sub_type=SubscriberType.app)

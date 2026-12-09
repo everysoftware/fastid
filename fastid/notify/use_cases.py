@@ -1,5 +1,4 @@
 import json
-import secrets
 import smtplib
 from uuid import UUID
 
@@ -36,9 +35,9 @@ from fastid.notify.schemas import (
 )
 from fastid.notify.templating import jinja_env
 from fastid.notify.utils import format_otp_contact, resolve_user_contact, verify_stored_otp
-from fastid.security.crypto import generate_otp
+from fastid.security.crypto import generate_otp, generate_secret_token
 from fastid.security.jwt import jwt_backend
-from fastid.security.schemas import JWTPayload
+from fastid.security.schemas import VerifyTokenClaims
 from fastid.settings.utils import runtime_settings
 
 logger = log_provider.logger(__name__)
@@ -222,24 +221,19 @@ class NotificationUseCases(UseCase):
         return await self._issue_verify_token(user, dto.action, contact)
 
     async def _issue_verify_token(self, user: User, action: UserAction, contact: str) -> str:
-        jti = secrets.token_urlsafe(32)
+        jti = generate_secret_token(32)
+        issued = jwt_backend.issue_verify_token(
+            user.id,
+            VerifyTokenClaims(jti=jti, action=str(action), contact=contact),
+            issuer=self.server_url,
+            audience=self.server_url,
+        )
         await self.cache.set(
             f"verify:jti:{jti}",
             json.dumps({"sub": str(user.id), "action": str(action), "contact": contact}),
-            expire=jwt_backend.get_lifetime("verify"),
+            expire=issued.expires_in,
         )
-        token_data = jwt_backend.create(
-            "verify",
-            JWTPayload(
-                sub=str(user.id),
-                jti=jti,
-                action=str(action),
-                contact=contact,
-                aud=self.server_url,
-            ),
-            issuer=self.server_url,
-        )
-        return token_data[0]
+        return issued.token
 
     @transactional
     async def _get_user_by_email(self, email: str) -> User:

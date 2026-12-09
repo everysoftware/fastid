@@ -354,7 +354,7 @@ async def authorize(  # noqa: PLR0913 - FastAPI-injected request dependencies
 
 @router.get("/userinfo", response_model=UserDTO, status_code=status.HTTP_200_OK)
 def me(user: UserInfoDep, token: Annotated[str, Depends(auth_bus)], server_url: ServerURLDep) -> Any:
-    payload = jwt_backend.validate("access", token, issuer=server_url)
+    payload = jwt_backend.validate_access_token(token, issuer=server_url)
     if payload.oauth_client_id is None:
         return user
     fields = {"id"}
