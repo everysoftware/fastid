@@ -21,6 +21,12 @@ FastID включает встроенные интеграции с **Google**,
 
 Для удалённой установки замените localhost публичным HTTPS origin. Изменение пути API меняет путь callback. Согласуйте `FASTID_PUBLIC_URL`, регистрацию у провайдера и конфигурацию прокси. Включённые провайдеры автоматически появляются на `/login`, `/register` и `/settings`.
 
+Для прохождения **Google OAuth Branding Verification** укажите в Google Cloud Console следующие публичные URL (а также задайте `FASTID_LEGAL_IS_DRAFT=false`, реальное имя оператора и контактный email):
+
+- **Application home page:** `{public_url}/home` (публичная страница с описанием сервиса без редиректа на `/login`, при этом `/` сохраняет редирект на `/login`)
+- **Privacy policy link:** `{public_url}/privacy` (содержит раздел о данных Google и Google API Services User Data Policy / Limited Use)
+- **Terms of service link:** `{public_url}/terms`
+
 ## Пользовательские OAuth2 / OIDC провайдеры
 
 Нажмите **Add Custom Provider** в **Admin → Settings → OAuth Providers**, чтобы подключить любой совместимый OAuth 2.0 или OpenID Connect провайдер:

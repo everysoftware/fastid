@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "ui-icons.html" import icon %}
+{% block title %}{{ brand_title }} — {{ _("Identity & Single Sign-On") }}{% endblock %}
+{% block body_class %}{% if not request.state.user %}scenic-page{% endif %}{% endblock %}
+{% block main %}
+<main class="home-shell">
+    <nav class="account-tabs" aria-label="{{ _('FastID policies') }}">
+        <a href="/home" aria-current="page">{{ icon('id') }} {{ _("About") }}</a>
+        <a href="/terms">{{ icon('id') }} {{ _("Terms") }}</a>
+        <a href="/privacy">{{ icon('shield') }} {{ _("Privacy") }}</a>
+    </nav>
+
+    <article class="card legal-document home-document">
+        <header class="home-hero">
+            <div class="home-brand-mark">
+                <img src="{{ favicon_url }}" alt="" width="40" height="40">
+                <div>
+                    <h1>{{ brand_title }}</h1>
+                    <p class="home-lead">{{ _("Centralized authentication, account management, and OpenID Connect Single Sign-On operated by %(operator)s.", operator=legal.operator_name) }}</p>
+                </div>
+            </div>
+            <div class="home-actions">
+                {% if request.state.user %}
+                <a href="/profile" class="btn btn-primary">{{ _("Open Profile") }}</a>
+                <a href="/settings" class="btn btn-outline-secondary">{{ _("Account Settings") }}</a>
+                {% else %}
+                <a href="/login" class="btn btn-primary">{{ _("Sign in") }}</a>
+                {% if auth_policy.allow_registration %}
+                <a href="/register" class="btn btn-outline-secondary">{{ _("Create account") }}</a>
+                {% endif %}
+                {% endif %}
+            </div>
+        </header>
+
+        <section>
+            <h2>{{ _("What this service does") }}</h2>
+            <p>{{ _("%(title)s is an identity provider and OAuth 2.0 / OpenID Connect authorization server. It lets users sign in once and securely authorize access to connected web and mobile applications operated by or integrated with %(operator)s.", title=brand_title, operator=legal.operator_name) }}</p>
+            <ul>
+                <li><strong>{{ _("Single Sign-On (OAuth 2.0 / OIDC):") }}</strong> {{ _("Authenticate into connected applications with explicit per-application consent before any profile information is shared.") }}</li>
+                <li><strong>{{ _("Account & Security Management:") }}</strong> {{ _("Manage your name, email address, profile photo, password, TOTP two-factor authentication, WebAuthn passkeys, and linked external sign-in accounts.") }}</li>
+                <li><strong>{{ _("Verification & Recovery:") }}</strong> {{ _("Confirm sensitive account changes and recover access using short-lived verification codes delivered through configured channels.") }}</li>
+            </ul>
+        </section>
+
+        <section>
+            <h2>{{ _("How external sign-in and Google data are used") }}</h2>
+            <p>{{ _("When external sign-in providers such as Google are enabled on this instance, %(title)s requests only basic OpenID Connect identity scopes (openid, email, and profile) to identify your account, prefill your name and email address, and link your sign-in method.", title=brand_title) }}</p>
+            <p>{{ _("This service is strictly an authentication and identity management server. Google user data is never sold, never used for advertising, never shared with third parties beyond applications you explicitly authorize on the consent screen, and never used for AI content or image generation. Use of information received from Google APIs adheres to the Google API Services User Data Policy, including the Limited Use requirements.") }}</p>
+        </section>
+
+        <section>
+            <h2>{{ _("Policies and operator contact") }}</h2>
+            <p>{{ _("Review how account data is collected, protected, and deleted in our") }} <a href="/privacy">{{ _("Privacy Policy") }}</a> {{ _("and read the rules governing account use in our") }} <a href="/terms">{{ _("Terms of Service") }}</a>.</p>
+            <div class="legal-operator home-operator">
+                <span>{{ icon('user', 16) }} {{ _("Operator:") }} <strong>{{ legal.operator_name }}</strong></span>
+                <a href="mailto:{{ legal.contact_email }}">{{ icon('mail', 16) }} {{ legal.contact_email }}</a>
+            </div>
+        </section>
+    </article>
+</main>
+{% endblock %}

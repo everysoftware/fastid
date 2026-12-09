@@ -25,4 +25,4 @@ Authenticated first-party clients upload with `POST /api/v1/users/me/avatar`. Se
 
 ## Discovery and policies
 
-OIDC metadata and RSA public keys are served at `/.well-known/openid-configuration` and `/.well-known/jwks.json`. Public `/terms` and `/privacy` describe FastID itself; client policies are configured separately in the app record. See [customization](customization.md).
+OIDC metadata and RSA public keys are served at `/.well-known/openid-configuration` and `/.well-known/jwks.json`. Public `/home`, `/terms` and `/privacy` describe FastID itself (including OAuth/Google verification information without requiring sign-in); client policies are configured separately in the app record. See [customization](customization.md).
