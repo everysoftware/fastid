@@ -13,35 +13,34 @@ on:
       - 'release-please-config.json'
       - 'CITATION.cff'
       - 'LICENSE'
-      - '.github/workflows/docs.yml'
-      - '.github/workflows/codeql.yml'
-      - '.github/workflows/release-please.yml'
-      - '.github/workflows/deploy.yml'
-      - '.github/workflows/deploy-dev.yml'
   pull_request:
-    types:
-      - opened
-      - synchronize
-      - reopened
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
-      - 'notes/**'
-      - '.release-please-manifest.json'
-      - 'release-please-config.json'
-      - 'CITATION.cff'
-      - 'LICENSE'
-      - '.github/workflows/docs.yml'
-      - '.github/workflows/codeql.yml'
-      - '.github/workflows/release-please.yml'
-      - '.github/workflows/deploy.yml'
-      - '.github/workflows/deploy-dev.yml'
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  secrets-scan:
+    name: Gitleaks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Scan tracked files with a verified binary
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o scan.tgz
+          echo '551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  scan.tgz' | sha256sum -c -
+          tar xzf scan.tgz gitleaks
+          ./gitleaks dir --redact --no-banner "$GITHUB_WORKSPACE"
+
   checks:
     name: Static checks
     runs-on: ubuntu-latest
@@ -75,6 +74,8 @@ jobs:
           uv sync --locked
 
       - name: Run checks
+        env:
+          SKIP: gitleaks  # CI scans the entire checkout above.
         run: |
           uv run --locked make check-all
 

@@ -69,7 +69,7 @@ FastID показывает имя приложения, необязатель�
 
 ```bash
 curl http://localhost:8012/api/v1/userinfo \
-  --header 'Authorization: Bearer ACCESS_TOKEN'
+  --header "Authorization: Bearer $ACCESS_TOKEN"
 ```
 
 Проверяйте подпись ID token по JWKS, разрешайте RS256, проверяйте issuer, audience, обязательные claims и срок действия. JWKS публикует RSA-ключ проверки ID token; публичного ключа для проверки access или refresh token HS256 он не предоставляет.

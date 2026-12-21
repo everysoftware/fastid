@@ -22,7 +22,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  tested:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Require successful CI for this exact develop revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/actions/workflows/test.yml/runs?head_sha=$GITHUB_SHA&branch=develop"
+          for _ in {1..120}; do
+            state=$(gh api "$endpoint" --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")] | max_by(.id) | .conclusion // "pending"')
+            case "$state" in
+              success) test "$(gh api "repos/$GITHUB_REPOSITORY/branches/develop" --jq .commit.sha)" = "$GITHUB_SHA"; exit ;;
+              pending) sleep 10 ;;
+              *) echo "CI result: $state"; exit 1 ;;
+            esac
+          done
+          exit 1
+
   build-prod:
+    needs: tested
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -57,6 +82,7 @@ jobs:
           cache-to: type=gha,mode=max,scope=prod
 
   build-demo:
+    needs: tested
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

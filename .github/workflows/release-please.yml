@@ -18,6 +18,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      actions: write
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
@@ -29,6 +30,16 @@ jobs:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
           target-branch: master
+
+      - name: Run required checks on the release bot branch
+        if: steps.release.outputs.prs_created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          branch=release-please--branches--master
+          test "$(gh pr list --base master --head "$branch" --json author --jq '.[0].author.login')" = 'app/github-actions'
+          gh workflow run test.yml --ref "$branch"
 
   publish:
     needs: release-please

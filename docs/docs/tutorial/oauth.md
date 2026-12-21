@@ -69,7 +69,7 @@ For delegated tokens, userinfo always returns `sub`, `id`, `roles` and `permissi
 
 ```bash
 curl http://localhost:8012/api/v1/userinfo \
-  --header 'Authorization: Bearer ACCESS_TOKEN'
+  --header "Authorization: Bearer $ACCESS_TOKEN"
 ```
 
 Validate ID token signature using JWKS, allow RS256, and check issuer, audience, required claims and expiry. JWKS publishes the RSA ID-token verification key; it does not provide a public verification key for HS256 access or refresh tokens.
