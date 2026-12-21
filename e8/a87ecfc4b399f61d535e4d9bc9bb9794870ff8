@@ -1,0 +1,14 @@
+.github/workflows/check-deploy.yml
+  h_6c295763dbae95 1-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "e8a87ecfc4b399f61d535e4d9bc9bb9794870ff8",
+  "prompts": {},
+  "humans": {
+    "h_6c295763dbae95": {
+      "author": "Ivan Stasevich <22497421+everysoftware@users.noreply.github.com>"
+    }
+  }
+}
