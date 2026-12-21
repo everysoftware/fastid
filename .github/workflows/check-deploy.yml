@@ -1,0 +1,33 @@
+name: Check deployment access
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master, develop]
+    paths: ['.github/workflows/check-deploy.yml']
+
+permissions: {}
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref == 'refs/heads/master' && 'production' || 'development' }}
+    steps:
+      - name: Verify the restricted SSH command without deploying
+        env:
+          TARGET: ${{ github.ref == 'refs/heads/master' && 'production' || 'development' }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$dir/key"
+          printf '%s\n' "$KNOWN_HOSTS" > "$dir/known_hosts"
+          answer=$(ssh -i "$dir/key" -o IdentitiesOnly=yes -o BatchMode=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$dir/known_hosts" \
+            -o ConnectTimeout=30 "root@$DEPLOY_HOST" "check $TARGET")
+          test "$answer" = "ready $TARGET"
