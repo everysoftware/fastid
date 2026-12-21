@@ -1,0 +1,29 @@
+.github/workflows/deploy-dev.yml
+  s_cba91e1b8abf2c::t_8d44907310c493 25-48,50,85
+.github/workflows/release-please.yml
+  s_cba91e1b8abf2c::t_4999a42b7cb437 21,34-43
+.github/workflows/test.yml
+  s_cba91e1b8abf2c::t_34b02a9ea9443a 17-21,28-43,77-78
+.pre-commit-config.yaml
+  s_cba91e1b8abf2c::t_af3ceba90e14bd 14-19
+docs/docs/tutorial/oauth.md
+  s_cba91e1b8abf2c::t_44f5ac22f2a039 72
+docs/translations/ru/tutorial/oauth.md
+  s_cba91e1b8abf2c::t_3bad9b71153cad 72
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "76771692776fe597801c3a605b5818fac2e2620e",
+  "prompts": {},
+  "sessions": {
+    "s_cba91e1b8abf2c": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29907-13f0-7ed3-be8c-d4ea6b731b6d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Ivan Stasevich <22497421+everysoftware@users.noreply.github.com>"
+    }
+  }
+}
